@@ -54,6 +54,7 @@ import { canSendMarketing } from "@/lib/marketing-consent";
 import { preferenceCenterUrl } from "@/lib/email-token";
 import { reportError } from "@/lib/report-error";
 import { cardIsOffline } from "@/lib/card-active";
+import { REPLY_PAUSE_TAG } from "@/lib/lead-tags";
 import { drainCrmOutbox } from "@/lib/crm-outbox-drain";
 import { runDemoTick } from "@/lib/demo/tick";
 
@@ -111,6 +112,13 @@ function channelPaused(tags: string[] | null | undefined, channel: "email" | "sm
   return (tags ?? []).includes(channel === "email" ? "email-paused" : "sms-paused");
 }
 
+/** They texted back, so this channel waits for the owner (lib/pause-on-reply).
+ *  A legacy step names no channel: a pause on either one holds it. */
+function pausedByReply(tags: string[] | null | undefined, channel: string | undefined): boolean {
+  const t = tags ?? [];
+  return (channel !== "sms" && t.includes(REPLY_PAUSE_TAG.email)) || (channel !== "email" && t.includes(REPLY_PAUSE_TAG.sms));
+}
+
 type SeqStep = {
   day: number;
   time?: string;
@@ -161,7 +169,7 @@ async function stampStep(
 ): Promise<{ ok: boolean; seq: SeqStep[] | null }> {
   const { data, error: readErr } = await supabase
     .from("leads")
-    .select("follow_up_sequence")
+    .select("follow_up_sequence, tags")
     .eq("id", leadId)
     .single();
   if (readErr || !data) return { ok: false, seq: null };
@@ -181,6 +189,8 @@ async function stampStep(
   // write time (the update matches only while the row still holds that step
   // with sent_at null), so the second run updates nothing and stands down.
   if (sentAt && current.sent_at) return { ok: false, seq: fresh };
+  // They may have texted back since this run read its list, minutes ago.
+  if (sentAt && pausedByReply(data.tags as string[] | null, step.channel)) return { ok: false, seq: fresh };
   const next = fresh.map((s) => (sameStep(s, step) ? { ...s, sent_at: sentAt } : s));
   let write = supabase
     .from("leads")
@@ -776,6 +786,8 @@ export async function GET(req: NextRequest) {
         : item.channel === "email" ? "email"
         : legacyPrefersSms ? "sms"
         : (seqLead.email ? "email" : "sms");
+      // They replied by text: this channel waits until the owner switches it on.
+      if (pausedByReply(seqLead.tags, item.channel)) continue;
       // SMS is OPT-IN (TCPA): an automated text sends ONLY to a contact who
       // affirmatively consented — the sms-ok tag (checked the SMS box, or the
       // owner turned texts on for them). No consent tag, or an explicit

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
+import { beforeNextUpdate, db, failing, fakeAdmin, resetDb } from "./helpers/fake-db";
 
 // ── What happens when a contact texts back ───────────────────────────────────
 //
@@ -8,61 +9,7 @@ import { NextRequest } from "next/server";
 // list, so a contact who answered "Want to grab coffee?" with "Yes" was treated
 // as opting in. The reply was never saved and the owner was never told.
 
-type Row = Record<string, unknown>;
-const db: Record<string, Row[]> = {};
-/** Tables whose next calls answer with an error, like a database blip. */
-const failing = new Set<string>();
-
-class Query {
-  private filters: ((r: Row) => boolean)[] = [];
-  private mode: "select" | "insert" | "update" | "delete" | "upsert" = "select";
-  private patch: Row = {};
-  private max: number | null = null;
-  private newestFirst = false;
-  constructor(private table: string) {}
-  select() { return this; }
-  insert(r: Row) { this.mode = "insert"; this.patch = r; return this; }
-  upsert(r: Row) { this.mode = "upsert"; this.patch = r; return this; }
-  update(r: Row) { this.mode = "update"; this.patch = r; return this; }
-  delete() { this.mode = "delete"; return this; }
-  eq(c: string, v: unknown) { this.filters.push((r) => r[c] === v); return this; }
-  in(c: string, vs: unknown[]) { this.filters.push((r) => vs.includes(r[c])); return this; }
-  is(c: string, v: unknown) { this.filters.push((r) => (r[c] ?? null) === v); return this; }
-  contains(c: string, a: string[]) { this.filters.push((r) => Array.isArray(r[c]) && a.every((x) => (r[c] as string[]).includes(x))); return this; }
-  containedBy(c: string, a: string[]) { this.filters.push((r) => Array.isArray(r[c]) && (r[c] as string[]).every((x) => a.includes(x))); return this; }
-  ilike(c: string, pattern: string) {
-    const re = new RegExp(`^${pattern.split("%").map((p) => p.replace(/[^\d\w]/g, "\\$&")).join(".*")}$`, "i");
-    this.filters.push((r) => re.test(String(r[c] ?? "")));
-    return this;
-  }
-  order() { this.newestFirst = true; return this; }
-  limit(n: number) { this.max = n; return this; }
-  async maybeSingle() { const { data, error } = await this.run(); return { data: (data as Row[] | null)?.[0] ?? null, error }; }
-  single() { return this.maybeSingle(); }
-  then<T>(ok: (v: { data: unknown; error: unknown }) => T, bad?: (e: unknown) => T) { return this.run().then(ok, bad); }
-  private async run(): Promise<{ data: unknown; error: unknown }> {
-    if (failing.has(this.table)) return { data: null, error: { code: "57014", message: "statement timeout" } };
-    const rows = (db[this.table] ??= []);
-    if (this.mode === "insert" || this.mode === "upsert") {
-      rows.push({ id: `${this.table}-${rows.length + 1}`, ...this.patch });
-      return { data: null, error: null };
-    }
-    let hit = rows.filter((r) => this.filters.every((f) => f(r)));
-    if (this.mode === "delete") {
-      db[this.table] = rows.filter((r) => !hit.includes(r));
-      return { data: hit, error: null };
-    }
-    if (this.mode === "update") {
-      for (const r of hit) Object.assign(r, structuredClone(this.patch));
-      return { data: hit.map((r) => ({ id: r.id })), error: null };
-    }
-    if (this.newestFirst) hit = [...hit].reverse();
-    if (this.max != null) hit = hit.slice(0, this.max);
-    return { data: hit.map((r) => structuredClone(r)), error: null };
-  }
-}
-
-vi.mock("@/lib/supabase-admin", () => ({ getAdminSupabase: () => ({ from: (t: string) => new Query(t) }) }));
+vi.mock("@/lib/supabase-admin", () => ({ getAdminSupabase: () => fakeAdmin }));
 const push = vi.fn<(...a: unknown[]) => Promise<void>>(async () => undefined);
 vi.mock("@/lib/push", () => ({ sendPushToUser: (...a: unknown[]) => push(...a) }));
 const bell = vi.fn<(...a: unknown[]) => Promise<string>>(async () => "written");
@@ -87,8 +34,7 @@ const thread = () => (db.lead_messages ?? []).filter((m) => m.direction === "in"
 const optOuts = () => db.message_opt_outs ?? [];
 
 beforeEach(() => {
-  for (const k of Object.keys(db)) delete db[k];
-  failing.clear();
+  resetDb();
   push.mockClear();
   bell.mockClear();
   reported.mockClear();
@@ -129,7 +75,7 @@ describe('a contact who answers "Yes"', () => {
 
   it("when the opt-out check fails, the reply is kept and the opt-out stands", async () => {
     db.message_opt_outs = [{ id: "o1", channel: "sms", contact: "2125550134" }];
-    failing.add("message_opt_outs");
+    failing.set("message_opt_outs", { code: "57014", message: "statement timeout" });
     await text("Yes");
     expect(optOuts()).toHaveLength(1);
     expect(thread()).toHaveLength(1);
@@ -159,5 +105,91 @@ describe("the carrier keywords still work as before", () => {
   it("HELP answers with the program details", async () => {
     expect((await text("help")).body).toContain("Reply STOP to opt out");
     expect(thread()).toHaveLength(0);
+  });
+});
+
+// ── "Paused: they replied" ───────────────────────────────────────────────────
+describe("a text reply pauses the follow-ups still to come", () => {
+  const step = (day: number, channel: string | undefined, sent = false) =>
+    ({ day, message: "hi", ...(channel ? { channel } : {}), sent_at: sent ? "2026-12-01T18:00:00Z" : null });
+  const lead = () => db.leads[0];
+  const tags = () => lead().tags as string[];
+
+  it("pauses both channels, keeps permission to text, and changes nothing else", async () => {
+    lead().tags = ["VIP, \"NYC\"", "sms-ok"];
+    lead().follow_up_sequence = [step(1, "sms", true), step(14, "sms"), step(28, "email")];
+    const before = structuredClone(lead().follow_up_sequence);
+    await text("Sounds good, call me Friday");
+    expect(tags()).toEqual(["VIP, \"NYC\"", "sms-ok", "flow-replied-email", "flow-replied-sms"]);
+    expect(lead().follow_up_sequence).toEqual(before);
+    expect(bell).toHaveBeenCalledTimes(1);
+    expect(reported).not.toHaveBeenCalled();
+  });
+
+  it('a "Yes" pauses too', async () => {
+    lead().follow_up_sequence = [step(14, "sms")];
+    await text("Yes");
+    expect(tags()).toEqual(["sms-ok", "flow-replied-sms"]);
+  });
+
+  it.each([
+    ["nothing is set up", null],
+    ["everything already went out", [step(1, "sms", true), step(1, "email", true)]],
+  ])("leaves the contact alone when %s", async (_why, seq) => {
+    lead().follow_up_sequence = seq;
+    await text("Thanks!");
+    expect(tags()).toEqual(["sms-ok"]);
+  });
+
+  it("leaves a channel the owner switched off as the owner's own Off", async () => {
+    lead().tags = ["sms-ok", "email-paused"];
+    lead().follow_up_sequence = [step(14, "sms"), step(14, "email")];
+    await text("Hi");
+    expect(tags()).toEqual(["sms-ok", "email-paused", "flow-replied-sms"]);
+  });
+
+  it("works on a contact with no tags at all", async () => {
+    lead().tags = null;
+    lead().follow_up_sequence = [step(14, "email")];
+    await text("Hi");
+    expect(tags()).toEqual(["flow-replied-email"]);
+  });
+
+  it("stops a legacy step that names no channel", async () => {
+    lead().follow_up_sequence = [step(14, undefined)];
+    await text("Hi");
+    expect(tags()).toEqual(["sms-ok", "flow-replied-email", "flow-replied-sms"]);
+  });
+
+  it.each(["STOP", "START", "HELP"])("%s is not a reply and pauses nothing", async (word) => {
+    lead().follow_up_sequence = [step(14, "email")];
+    await text(word);
+    expect(tags()).toEqual(["sms-ok"]);
+  });
+
+  it("keeps a label the owner added at the same moment", async () => {
+    lead().follow_up_sequence = [step(14, "email")];
+    beforeNextUpdate(() => { lead().tags = ["sms-ok", "warm intro"]; });
+    await text("Hi");
+    expect(tags()).toEqual(["sms-ok", "warm intro", "flow-replied-email"]);
+  });
+
+  it("a redelivered text whose first attempt died before logging still pauses", async () => {
+    lead().follow_up_sequence = [step(14, "email")];
+    await text("Hi", PHONE, "SMsame");
+    await text("Hi", PHONE, "SMsame");
+    expect(tags()).toEqual(["sms-ok", "flow-replied-email"]);
+    expect(bell).toHaveBeenCalledTimes(1);
+  });
+
+  it("touches only the account whose text was answered", async () => {
+    db.leads = [
+      { id: "lead-1", card_owner: "jane", name: "Sam", phone: "2125550134", tags: ["sms-ok"], follow_up_sequence: [step(14, "sms")] },
+      { id: "lead-2", card_owner: "bob", name: "Sam", phone: "(212) 555-0134", tags: ["sms-ok"], follow_up_sequence: [step(14, "sms")] },
+    ];
+    db.lead_messages = [{ id: "m1", lead_id: "lead-2", direction: "out", channel: "sms" }];
+    await text("Hi");
+    expect(db.leads[0].tags).toEqual(["sms-ok"]);
+    expect(db.leads[1].tags).toEqual(["sms-ok", "flow-replied-sms"]);
   });
 });

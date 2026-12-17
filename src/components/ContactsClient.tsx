@@ -11,6 +11,8 @@ import { BlurredPlace } from "@/components/NotificationBody";
 import type { GeoAccuracy } from "@/lib/request-geo";
 import { CRON_HOUR_UTC } from "@/lib/cron-schedule";
 import { autoTextable } from "@/lib/sms-number";
+import { FOLLOW_UP_COPY, followUpState } from "@/lib/lead-followup";
+import { REPLY_PAUSE_TAG } from "@/lib/lead-tags";
 import AddContactModal from "@/components/AddContactModal";
 import ContactQuickActions from "@/components/ContactQuickActions";
 import ShareMyInfoButton, { type CardSigner } from "@/components/ShareMyInfoButton";
@@ -209,7 +211,7 @@ function outDeliveryLabel(status: string | null | undefined): { text: string; to
   }
 }
 
-function FlowBadge({ sequence }: { sequence: Lead["follow_up_sequence"] }) {
+function FlowBadge({ sequence, tags }: { sequence: Lead["follow_up_sequence"]; tags: Lead["tags"] }) {
   const seq = sequence ?? [];
   if (seq.length === 0) {
     return <span className="text-[0.625rem] px-2 py-0.5 rounded-full bg-gray-800 text-gray-600">no flow</span>;
@@ -224,7 +226,7 @@ function FlowBadge({ sequence }: { sequence: Lead["follow_up_sequence"] }) {
   }
   return (
     <span className="text-[0.625rem] font-semibold px-2 py-0.5 rounded-full bg-amber-900/50 text-amber-300 border border-amber-800/40">
-      mid-flow
+      {followUpState(seq, tags) === "replied" ? FOLLOW_UP_COPY.replied.label : "mid-flow"}
     </span>
   );
 }
@@ -486,6 +488,7 @@ export default function ContactsClient({
   // interaction also clears a legacy flow-paused tag so old contacts unblock.)
   function channelPausedFor(ch: "email" | "sms") {
     const tags = selected?.tags ?? [];
+    if (tags.includes(REPLY_PAUSE_TAG[ch])) return true; // they texted back
     if (ch === "email") return tags.includes("email-paused");
     // SMS is opt-IN: it's only "active" when the contact has affirmative
     // consent (sms-ok) and isn't paused. No consent → shown as off, because the
@@ -496,8 +499,9 @@ export default function ContactsClient({
     if (!selected) return;
     const tags = (selected.tags ?? []).filter((t) => t !== "flow-paused");
     if (ch === "email") {
-      const next = tags.includes("email-paused") ? tags.filter((t) => t !== "email-paused") : [...tags, "email-paused"];
-      if (!(await updateTags(selected.id, next))) fail("Couldn't change the email setting — please try again.");
+      const turningOn = channelPausedFor("email");
+      const next = turningOn ? tags.filter((t) => t !== "email-paused") : [...tags, "email-paused"];
+      if (!(await updateTags(selected.id, next, undefined, turningOn))) fail("Couldn't change the email setting — please try again.");
       return;
     }
     // Turning SMS ON asserts consent to text this contact (grants sms-ok);
@@ -785,8 +789,10 @@ export default function ContactsClient({
     let tagsOk = true;
     if (draftCh === "sms") {
       tagsOk = await updateTags(selected.id, curTags.filter((t) => t !== "sms-paused" && t !== "flow-paused"), true);
-    } else if (curTags.includes(pauseTag) || curTags.includes("flow-paused")) {
-      tagsOk = await updateTags(selected.id, curTags.filter((t) => t !== pauseTag && t !== "flow-paused"));
+    } else {
+      // Always, like SMS: they may have replied since this page was opened, and
+      // the pause that put on would hold the new automation without a word.
+      tagsOk = await updateTags(selected.id, curTags.filter((t) => t !== pauseTag && t !== "flow-paused"), undefined, true);
     }
     if (!tagsOk) {
       // Was an alert(), on the reasoning that this component had no inline
@@ -925,15 +931,17 @@ export default function ContactsClient({
   // to text this contact — the server sets the server-owned sms-ok tag from it
   // (the one tag the cron requires to send an automated text). Reflected in the
   // optimistic local tags so the toggle shows the right state immediately.
-  async function updateTags(leadId: string, tags: string[], smsConsent?: boolean): Promise<boolean> {
-    let nextTags = tags;
-    if (smsConsent === true) nextTags = Array.from(new Set([...tags.filter((t) => t !== "sms-paused"), "sms-ok"]));
+  // `resumeEmail` is the owner switching email back on: with a text's
+  // smsConsent, the only thing that lifts "Paused: they replied".
+  async function updateTags(leadId: string, tags: string[], smsConsent?: boolean, resumeEmail?: boolean): Promise<boolean> {
+    let nextTags = resumeEmail ? tags.filter((t) => t !== REPLY_PAUSE_TAG.email) : tags;
+    if (smsConsent === true) nextTags = Array.from(new Set([...tags.filter((t) => t !== "sms-paused" && t !== REPLY_PAUSE_TAG.sms), "sms-ok"]));
     else if (smsConsent === false) nextTags = Array.from(new Set([...tags.filter((t) => t !== "sms-ok"), "sms-paused"]));
     try {
       const res = await fetch(`/api/leads/${leadId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tags, ...(typeof smsConsent === "boolean" ? { sms_consent: smsConsent } : {}) }),
+        body: JSON.stringify({ tags, ...(typeof smsConsent === "boolean" ? { sms_consent: smsConsent } : {}), ...(resumeEmail ? { resume_email: true } : {}) }),
       });
       if (!res.ok) return false;
     } catch {
@@ -1238,7 +1246,7 @@ export default function ContactsClient({
                       {getSourceLabel(selected.source)}
                     </span>
                   )}
-                  <FlowBadge sequence={selected.follow_up_sequence} />
+                  <FlowBadge sequence={selected.follow_up_sequence} tags={selected.tags} />
                 </div>
               </div>
               <button
@@ -1594,6 +1602,7 @@ export default function ContactsClient({
                   const allSent = hasActive && activeItems.every((i) => i.sent_at);
                   const running = hasActive && !allSent;
                   const chPaused = channelPausedFor(ch);
+                  const chReplied = (selected.tags ?? []).includes(REPLY_PAUSE_TAG[ch]);
                   const presetName = PRESET_FROM_COUNT(activeItems.length);
                   const switchOn = isDrafting || (running && !chPaused);
                   // TEXT is Pro; EMAIL is every plan (owner, 2026-09-11).
@@ -1623,6 +1632,7 @@ export default function ContactsClient({
                           </p>
                           <p className="text-gray-600 text-[0.6875rem] mt-0.5">
                             {locked ? (ch === "sms" && selected.phone ? "This number can't get automated texts" : `No ${ch === "email" ? "email" : "phone"} on file for this contact`)
+                              : running && chReplied ? `${FOLLOW_UP_COPY.replied.label}. Switch on to send the remaining ${noun}.`
                               : running && chPaused ? `Off — remaining ${noun} won't send. Switch on to resume.`
                               : running ? `On · ${presetName} · auto-sending ${noun}`
                               : allSent ? `Completed · all ${activeItems.length} ${noun} sent`
@@ -1760,7 +1770,7 @@ export default function ContactsClient({
                       {!isDrafting && running && (
                         <div className="mt-3 pt-3 border-t border-gray-800">
                           <p className={`text-[0.6875rem] font-semibold mb-2 ${!chPaused ? (ch === "sms" ? "text-emerald-400" : "text-blue-400") : "text-amber-400"}`}>
-                            {!chPaused ? `● On — ${presetName}` : `⏸ Off — ${presetName}`} · {activeItems.length} {noun}
+                            {!chPaused ? `● On — ${presetName}` : `⏸ ${chReplied ? "Paused" : "Off"} — ${presetName}`} · {activeItems.length} {noun}
                           </p>
                           <div className="space-y-2">
                             {activeItems.map((it, i) => (

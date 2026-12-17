@@ -21,8 +21,8 @@ const mk = (i: number) => ({
   tags: null,
   // Derived server-side from the contact's follow-up sequence — the column
   // that replaced the CRM status nothing could set (lib/lead-followup.ts).
-  // Cycled so the widest badge ("No follow-up") is measured alongside the rest.
-  followUp: (["none", "running", "paused", "done"] as const)[i % 4],
+  // Cycled so the widest badge ("Paused: they replied") is measured with the rest.
+  followUp: (["none", "running", "replied", "paused", "done"] as const)[i % 5],
 });
 
 async function render(browser: Browser, width: number, props: Record<string, unknown>) {

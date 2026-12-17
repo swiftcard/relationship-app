@@ -8,6 +8,7 @@ import { reportError } from "@/lib/report-error";
 import { isLockedLead } from "@/lib/lead-access";
 import { isPaidProfile, PLAN_COLUMNS, type PlanRow } from "@/lib/effective-plan";
 import { markName } from "@/lib/contact-privacy";
+import { pauseFollowUpsOnReply } from "@/lib/pause-on-reply";
 
 const STOP_WORDS = new Set(["stop", "stopall", "unsubscribe", "cancel", "end", "quit", "stop all"]);
 const START_WORDS = new Set(["start", "unstop", "unsubscribe off"]);
@@ -159,6 +160,9 @@ export async function POST(req: NextRequest) {
       }
 
       if (target) {
+        // Before the reply is logged: a redelivery stops at the MessageSid
+        // check above once it is, and must not find the pause still undone.
+        await pauseFollowUpsOnReply(target.id);
         await logMessage({ leadId: target.id, cardOwner: target.card_owner, direction: "in", channel: "sms", body: bodyText, status: "received", providerSid: messageSid });
 
         // A lead answering a follow-up is a live conversation, and the reply is

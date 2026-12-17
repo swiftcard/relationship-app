@@ -28,12 +28,14 @@ import {
 export const FOLLOW_UP_TONE: Record<FollowUpState, string> = {
   none: "bg-gray-500/10 text-gray-400 border-gray-500/20",
   running: "bg-green-500/10 text-green-400 border-green-500/20",
+  replied: "bg-amber-500/10 text-amber-400 border-amber-500/20",
   paused: "bg-amber-500/10 text-amber-400 border-amber-500/20",
   done: "bg-blue-500/10 text-blue-300 border-blue-500/20",
 };
 export const FOLLOW_UP_DOT: Record<FollowUpState, string> = {
   none: "bg-gray-500",
   running: "bg-green-400",
+  replied: "bg-amber-400",
   paused: "bg-amber-400",
   done: "bg-blue-400",
 };

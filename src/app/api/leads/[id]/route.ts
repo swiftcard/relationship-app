@@ -2,7 +2,7 @@ import { contactFieldProblem } from "@/lib/contact-limits";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server";
 import { getAdminSupabase } from "@/lib/supabase-admin";
-import { mergeClientTags } from "@/lib/lead-tags";
+import { mergeClientTags, REPLY_PAUSE_TAG } from "@/lib/lead-tags";
 import { isLockedLead } from "@/lib/lead-access";
 import { isPaidUser } from "@/lib/notification-privacy";
 import { after } from "next/server";
@@ -145,6 +145,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     } else if (rawSmsConsent === false) {
       reconciled = Array.from(new Set([...reconciled.filter((x) => x !== "sms-ok"), "sms-paused"]));
     }
+    // "Paused: they replied" (lib/pause-on-reply) comes off only when the owner
+    // switches that channel on, said outright: `sms_consent` for texts,
+    // `resume_email` for email. A tag list that merely lacks it proves nothing.
+    // It may be from a page opened before they replied.
+    if (rawSmsConsent === true) reconciled = reconciled.filter((x) => x !== REPLY_PAUSE_TAG.sms);
+    if (raw.resume_email === true) reconciled = reconciled.filter((x) => x !== REPLY_PAUSE_TAG.email);
     body.tags = reconciled;
   }
 

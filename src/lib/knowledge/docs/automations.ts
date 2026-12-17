@@ -52,7 +52,7 @@ export const automationDocs = defineDocs([
       "resume", "restart", "reset automation", "stop sending",
     ],
     answer:
-      "The switch on the \"Email automation\" or \"Text automation\" row pauses just that channel — steps stop and stay unsent, and switching it back on picks up where it left off. \"Reset ↺\" (visible only when the channel is off) clears that channel's messages and closes the row; the switch stays off. To start a new one, switch it on and choose a cadence.",
+      "The switch on the \"Email automation\" or \"Text automation\" row pauses just that channel — steps stop and stay unsent, and switching it back on picks up where it left off. \"Reset ↺\" (visible only when the channel is off) clears that channel's messages and closes the row; the switch stays off. To start a new one, switch it on and choose a cadence. If the contact texts back, SwiftCard pauses both for you and the row reads \"Paused: they replied\"; switch a row back on to send the rest.",
     detail:
       "One thing worth knowing: the TEXT switch is where permission lives. Switching it on is you confirming that contact agreed you could text them (the screen says so), and it is the only thing that allows a text to them at all; switching it off withdraws that, which blocks manual texts to them as well until you switch it back on. Email and text are independent, so pausing one leaves the other running.",
   },
@@ -65,9 +65,9 @@ export const automationDocs = defineDocs([
       "why did it stop", "sequences paused",
     ],
     answer:
-      "A sequence skips steps if the contact was marked \"Closed\" or \"Not interested\", if the card it came through was taken offline, if the recipient replied STOP or unsubscribed, or if the account dropped to Free. Nothing is deleted — the steps stay unsent and resume if the cause is reversed.",
+      "A sequence skips steps if the contact was marked \"Closed\" or \"Not interested\", if the card it came through was taken offline, if the contact texted back (the row reads \"Paused: they replied\"), if the recipient replied STOP or unsubscribed, or if the account dropped to Free. Nothing is deleted — the steps stay unsent and resume if the cause is reversed.",
     detail:
-      "A downgrade sends one in-app notification titled \"Follow-up sequences paused\". Re-subscribing resumes everything automatically, from where it stopped.",
+      "A text reply pauses everything still waiting for that contact, emails included, so nobody who has already answered gets an automatic message. It stays paused until you switch the Email or Text row back on, each on its own. Any text counts, even an automatic one like \"I'm driving\". A reply to one of your EMAILS does not pause anything: it goes straight to your own inbox and SwiftCard never sees it, so switch the follow-up off yourself. A downgrade sends one in-app notification titled \"Follow-up sequences paused\". Re-subscribing resumes everything automatically, from where it stopped.",
   },
   {
     id: "what-messages-look-like",
@@ -118,7 +118,7 @@ export const automationDocs = defineDocs([
       "not delivered", "did it send", "can i reply",
     ],
     answer:
-      "When someone texts back, their reply appears in that contact's \"Conversation\" tab. Each message you've sent shows a status underneath — Sending, Sent, Delivered, Not delivered or Failed. The conversation is read-only, so you can't reply from inside SwiftCard; use the Call button or your own phone.",
+      "When someone texts back, their reply appears in that contact's \"Conversation\" tab. Each message you've sent shows a status underneath — Sending, Sent, Delivered, Not delivered or Failed. The conversation is read-only, so you can't reply from inside SwiftCard; use the Call button or your own phone. A text reply also pauses that contact's remaining follow-ups.",
     detail:
       "\"Sent\" means the carrier accepted it, not that it landed — don't promise delivery on \"Sent\" alone; \"Delivered\" is the one that confirms it. A reply is matched to a contact by phone number, so in the rare case where two different SwiftCard users hold the same number and neither has texted them, an inbound reply can't be attributed and won't appear.",
   },

@@ -1,6 +1,7 @@
 import { getAdminSupabase } from "@/lib/supabase-admin";
 import { resolveOfficeContactScope, scopedOfficeLeads } from "@/lib/office-leads";
 import { followUpState, type FollowUpStep } from "@/lib/lead-followup";
+import { REPLY_PAUSE_TAG } from "@/lib/lead-tags";
 import { CRON_HOUR_UTC } from "@/lib/cron-schedule";
 import { isOwnersOwnDetails, ownerContactKeys, samePersonLeadIds } from "@/lib/known-contact";
 import { VIEW_VISIT_WINDOW_MS } from "@/lib/view-window";
@@ -343,7 +344,7 @@ export async function getOfficeContactDetail(opts: {
           return {
             channel,
             sendsAt: stepRunsAt(s.anchor ?? createdAt, s.day as number),
-            paused: t.includes("flow-paused") || t.includes(channel === "sms" ? "sms-paused" : "email-paused"),
+            paused: t.includes("flow-paused") || t.includes(channel === "sms" ? "sms-paused" : "email-paused") || t.includes(REPLY_PAUSE_TAG[channel]),
           };
         })
         .sort((a, b) => a.sendsAt.localeCompare(b.sendsAt))

@@ -11,6 +11,14 @@
 // can't forge consent by PATCHing it, and so it survives unrelated tag edits.
 export const RESERVED_LEAD_TAG = /^(sc-office-|sc-locked$|flow-|email-paused$|sms-paused$|sms-ok$|preset-)/;
 
+/**
+ * "Paused: they replied" — the contact texted back, so this channel's remaining
+ * follow-ups wait (lib/pause-on-reply). One tag per channel, so switching email
+ * back on leaves the texts paused. Inside the reserved `flow-` namespace: a tag
+ * edit can neither set nor clear it, only the owner switching the channel on.
+ */
+export const REPLY_PAUSE_TAG = { email: "flow-replied-email", sms: "flow-replied-sms" } as const;
+
 // Merge a client-supplied tag array with the row's existing tags so that the
 // server-owned (reserved) tags are preserved exactly as they were and only
 // non-reserved tags from the client are honored. Order: kept reserved tags
