@@ -42,8 +42,10 @@ export class Query {
   gt(c: string, v: string) { this.filters.push((r) => String(r[c]) > v); return this; }
   lte(c: string, v: string) { this.filters.push((r) => String(r[c]) <= v); return this; }
   not(c: string, op: string, v: unknown) {
-    if (op !== "is") throw new Error(`fake-db: not.${op}`);
-    this.filters.push((r) => (r[c] ?? null) !== v);
+    if (op === "is") this.filters.push((r) => (r[c] ?? null) !== v);
+    // `tags not cs {a,b}`: a text[] without every one of them.
+    else if (op === "cs") this.filters.push((r) => !String(v).slice(1, -1).split(",").every((t) => Array.isArray(r[c]) && (r[c] as unknown[]).includes(t)));
+    else throw new Error(`fake-db: not.${op}`);
     return this;
   }
   /** The one `or` the sequence sender uses: statuses that stop a follow-up. */

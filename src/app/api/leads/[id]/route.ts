@@ -7,6 +7,7 @@ import { isLockedLead } from "@/lib/lead-access";
 import { isPaidUser } from "@/lib/notification-privacy";
 import { after } from "next/server";
 import { isPaidPlan } from "@/lib/plan";
+import { reportError } from "@/lib/report-error";
 import { cleanSequence } from "@/lib/follow-up-sequence";
 import { syncLeadToAllCrms } from "@/lib/crm-sync";
 import { CRM_LEAD_COLUMNS, crmChanges, loadCrmLead } from "@/lib/crm-lead";
@@ -30,6 +31,16 @@ const ALLOWED_PATCH_FIELDS = new Set([
   "status", "notes", "tags", "follow_up_date", "name", "email", "phone", "company", "message",
   "where_met", "convo_details", "company_description", "follow_up_sequence",
 ]);
+
+/**
+ * The database said no. Its own words (column names, constraints, the value it
+ * choked on) go to our log; the person gets a sentence they can act on.
+ */
+function databaseRefused(where: string, error: { code?: string; message: string }, message: string) {
+  const why = new Error(`${error.code}: ${error.message}`);
+  after(() => reportError(where, why));
+  return NextResponse.json({ error: "server_error", message }, { status: 500 });
+}
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -162,7 +173,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if ("follow_up_sequence" in body) {
     const { data: saved, error: readError } = await admin
       .from("leads").select("follow_up_sequence").eq("id", id).in("card_owner", usernames).maybeSingle();
-    if (readError) return NextResponse.json({ error: "save_failed", message: "Couldn't save the automation — please try again." }, { status: 500 });
+    if (readError) return databaseRefused("leads.edit.read-sequence", readError, "Couldn't save the automation — please try again.");
     const checked = cleanSequence(body.follow_up_sequence, saved?.follow_up_sequence);
     if (!checked.ok) return NextResponse.json({ error: "invalid", message: checked.message }, { status: 400 });
     body.follow_up_sequence = checked.sequence;
@@ -182,7 +193,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     .eq("id", id)
     .in("card_owner", usernames);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return databaseRefused("leads.edit", error, "We couldn't save that. Please try again.");
 
   // ── CRM stays current with EDITS, not just captures (owner order
   // 2026-08-27, the Blinq-parity work). Editing a contact's details, notes or
@@ -274,6 +285,6 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     .eq("id", id)
     .in("card_owner", usernames);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return databaseRefused("leads.delete", error, "We couldn't delete that contact. Please try again.");
   return NextResponse.json({ success: true });
 }

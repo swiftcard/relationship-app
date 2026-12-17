@@ -4,12 +4,14 @@ import { db, failing, fakeAdmin, resetDb } from "./helpers/fake-db";
 
 // ── Saving a contact, RUN: PATCH /api/leads/[id] ─────────────────────────────
 
-vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), after: () => {} }));
+vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), after: (f: unknown) => { if (typeof f === "function") f(); } }));
+const reported = vi.fn<(where: string, e: Error) => Promise<void>>(async () => undefined);
+vi.mock("@/lib/report-error", () => ({ reportError: (w: string, e: Error) => reported(w, e) }));
 vi.mock("@/lib/supabase-admin", () => ({ getAdminSupabase: () => fakeAdmin }));
 vi.mock("@/lib/supabase-server", () => ({ createClient: async () => ({ auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) } }) }));
 vi.mock("@/lib/crm-sync", () => ({ syncLeadToAllCrms: async () => {} }));
 
-const { PATCH } = await import("@/app/api/leads/[id]/route");
+const { PATCH, DELETE } = await import("@/app/api/leads/[id]/route");
 
 async function save(body: Record<string, unknown>, id = "lead-1") {
   const res = await PATCH(
@@ -23,6 +25,7 @@ const tags = () => lead().tags as string[];
 
 beforeEach(() => {
   resetDb();
+  reported.mockClear();
   db.profiles = [{ id: "u1", username: "jane", plan: "pro" }];
   db.cards = [{ user_id: "u1", username: "jane" }];
   db.leads = [{ id: "lead-1", card_owner: "jane", name: "Sam", phone: "2125550134", tags: ["sms-ok", "flow-replied-email", "flow-replied-sms"], follow_up_sequence: null }];
@@ -94,5 +97,39 @@ describe("the sequence is checked by the server", () => {
 
   it("an ordinary edit answers as it always did", async () => {
     expect((await save({ name: "Sam O" })).body).toEqual({ success: true });
+  });
+});
+
+describe("a database error stays on the server", () => {
+  const RAW = { code: "23514", message: 'new row for relation "leads" violates check constraint "leads_status_check"' };
+  const leaked = (body: unknown) => /relation|constraint|leads|23514/i.test(JSON.stringify(body));
+
+  it("a save that fails says so plainly, and the log has the real reason", async () => {
+    failing.set("leads", RAW);
+    const r = await save({ notes: "Met at the expo" });
+    expect(r.status).toBe(500);
+    expect(r.body.message).toBe("We couldn't save that. Please try again.");
+    expect(leaked(r.body)).toBe(false);
+    expect(reported).toHaveBeenCalledTimes(1);
+    expect(reported.mock.calls[0][0]).toBe("leads.edit");
+    expect(reported.mock.calls[0][1].message).toBe(`23514: ${RAW.message}`);
+  });
+
+  it("so does a follow-up that fails", async () => {
+    failing.set("leads", RAW);
+    const r = await save({ follow_up_sequence: [] });
+    expect(r.status).toBe(500);
+    expect(leaked(r.body)).toBe(false);
+    expect(reported.mock.calls[0][0]).toBe("leads.edit.read-sequence");
+  });
+
+  it("and a delete that fails", async () => {
+    failing.set("leads", RAW);
+    const res = await DELETE(new NextRequest("http://localhost/api/leads/lead-1", { method: "DELETE" }), { params: Promise.resolve({ id: "lead-1" }) });
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(res.status).toBe(500);
+    expect(body.message).toBe("We couldn't delete that contact. Please try again.");
+    expect(leaked(body)).toBe(false);
+    expect(reported.mock.calls[0][0]).toBe("leads.delete");
   });
 });

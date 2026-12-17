@@ -30,6 +30,9 @@ import { sameContactFill } from "@/lib/same-contact";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://swiftcard.me";
 
+/** What a visitor is told when their details couldn't be saved, whatever the reason. */
+const NOT_SAVED = "We couldn't send your details. Please try again.";
+
 /**
  * Is this browser already known as THIS contact? Its first share stamped the
  * contact with its visitor id, or bound it in contact_devices (the binding a
@@ -404,8 +407,11 @@ export async function POST(req: NextRequest) {
     }
 
     if (error) {
-      console.error("Supabase insert error:", error.message);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      // The database's own words (column names, constraints) go to the log,
+      // never to a stranger on a public card.
+      const why = new Error(`${error.code}: ${error.message}`);
+      after(() => reportError("leads.capture.insert", why));
+      return NextResponse.json({ error: NOT_SAVED }, { status: 500 });
     }
 
     // ── Everything past this point is BEST-EFFORT ──────────────────────────
@@ -604,8 +610,10 @@ export async function POST(req: NextRequest) {
 
     return attachVisitIdentity(NextResponse.json({ success: true }), visitIdentity);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    console.error("API route error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    // A body that isn't JSON is somebody poking at a public address, not a
+    // fault: a log line, no alert.
+    if (err instanceof SyntaxError) console.error("[leads] unreadable request body");
+    else after(() => reportError("leads.capture", err));
+    return NextResponse.json({ error: NOT_SAVED }, { status: 500 });
   }
 }
