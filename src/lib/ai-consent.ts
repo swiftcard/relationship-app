@@ -130,7 +130,7 @@ export function aiConsentAskReady(account: { hasCard: boolean; awaitingPlan: boo
 /**
  * The exact disclosure shown before anything is sent.
  *
- * Built from the live provider name (see aiProviderName) so swapping providers
+ * Built from the live provider names (see aiRecipientNames) so swapping providers
  * cannot silently make this sentence false — which is the failure mode that
  * produced the rejection in the first place.
  */

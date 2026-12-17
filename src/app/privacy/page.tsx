@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 // match the code. Update LAST_UPDATED whenever the policy meaningfully changes
 // (CalOPPA requires an effective date).
 
-const LAST_UPDATED = "November 5, 2026";
+const LAST_UPDATED = "December 17, 2026";
 
 function H2({ children }: { children: React.ReactNode }) {
   return <h2 className="text-[1.25rem] font-bold tracking-[-0.01em] text-slate-900 mt-12 mb-3">{children}</h2>;
@@ -88,7 +88,7 @@ export default function PrivacyPage() {
           <LI><strong>Card content:</strong> everything you choose to put on your card or Swift Links page: name, title, company, phone numbers, email, website, address, photo, logo, bio, and social links. This content is public by design. Anyone with your card link can see it.</LI>
           <LI><strong>Contacts you collect:</strong> when someone fills out the &quot;share your info&quot; form on your card, their name, phone, email, company, and message are stored in your account&apos;s contact list.</LI>
           <LI><strong>Payment details:</strong> handled entirely by Stripe. We never see or store your card number.</LI>
-          <LI><strong>Business-card photos:</strong> if you use the AI card scanner, the photo you take is sent to Google (our AI provider) to extract the contact details, then used only to create the contact. Because the card belongs to someone else, that photo can contain their personal details; we ask your permission before the first time anything is sent, and you can decline.</LI>
+          <LI><strong>Business-card photos:</strong> if you use the AI card scanner, the photo you take is sent to one of our AI providers (OpenAI, Google or Anthropic, described under &quot;Who we share it with&quot;) to extract the contact details, then used only to create the contact. Because the card belongs to someone else, that photo can contain their personal details; we ask your permission before the first time anything is sent, and you can decline.</LI>
           <LI><strong>Messages to us:</strong> anything you send through the contact form, feedback, or support.</LI>
         </ul>
 
@@ -170,11 +170,15 @@ export default function PrivacyPage() {
           <LI><strong>PostHog:</strong> product analytics.</LI>
           <LI><strong>Upstash:</strong> rate limiting (helps stop abuse of our forms and APIs).</LI>
           <LI>
-            <strong>Google</strong> (the Gemini API): our AI provider. Data reaches Google only when you use a feature that needs it,
-            and only the data that feature needs: the photograph you take when you scan a business card; a contact&apos;s name, company,
-            where you met and your notes, together with your own name, title, company and About text, when AI drafts a follow-up for
-            them; the design photo you upload to rebuild a card, including your photo, logo and contact details shown on it; and the
-            messages you type to the in-app assistant. Google processes it to return the result and we do not send it anywhere else.
+            <strong>OpenAI</strong>, <strong>Google</strong> (the Gemini API) and <strong>Anthropic</strong> (the Claude API): our AI
+            providers. Data reaches them only when you use a feature that needs it, and only the data that feature needs: the
+            photograph you take when you scan a business card; a contact&apos;s name, company, where you met and your notes, together
+            with your own name, title, company and About text, when AI drafts a follow-up for them; the design photo you upload to
+            rebuild a card, including your photo, logo and contact details shown on it; and the messages you type to the in-app
+            assistant or to the chat on our website. Each of these goes to the one provider we are using at the time, which can be any
+            of the three. Rebuilding a card design also sends the design photo to Google, which redraws it. The provider processes the
+            data to return the result and we do not send it anywhere else. The permission notice in the app, and the AI features switch
+            in its Settings, name the providers in use.
             We ask for your permission in the app before any of this is sent, and you can decline. The rest of SwiftCard keeps working
             and AI features stay off. We use the Gemini API under{" "}
             <a href="https://ai.google.dev/gemini-api/terms" className="underline" target="_blank" rel="noopener noreferrer">
@@ -185,6 +189,10 @@ export default function PrivacyPage() {
             does not use it to train its models.
           </LI>
         </ul>
+        <P>
+          Our own team&apos;s internal tools also use Anthropic and OpenAI: to research businesses from public information, to
+          read public posts, and to sort technical error reports, which have email addresses and phone numbers removed first.
+        </P>
         <P>
           To place a visit or a shared contact on the map, we also send the visitor&apos;s IP address, and nothing else,
           to an IP-location service (ipinfo.io, or ipwho.is when ipinfo.io is not set up), which returns an approximate

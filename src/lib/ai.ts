@@ -28,6 +28,20 @@ export function aiProviderName(): string | null {
 }
 
 /**
+ * EVERY company that can receive people's data with the keys set right now,
+ * for the consent notice and the Settings switch ("OpenAI and Google").
+ *
+ * One name was not enough: text and photo reading go to the first key above,
+ * but redrawing an uploaded card design (aiImageEdit) always goes to Google.
+ * With both keys set the notice said "OpenAI, and no one else" while the
+ * owner's design also went to Google.
+ */
+export function aiRecipientNames(): string | null {
+  const names = new Set([aiProviderName(), hasImageEditProvider() ? "Google" : null].filter((n) => n !== null));
+  return names.size ? [...names].join(" and ") : null;
+}
+
+/**
  * A configured provider that answered nothing — a 429, a 5xx, an expired key,
  * an empty reply — used to vanish: every feature quietly fell back to its
  * generic template and nothing anywhere said the key had stopped working

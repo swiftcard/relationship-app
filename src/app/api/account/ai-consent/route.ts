@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase-server";
 import { getAdminSupabase } from "@/lib/supabase-admin";
 import { aiConsentAskReady, aiConsentCopy, readAiConsent } from "@/lib/ai-consent";
 import { awaitingPlanChoice } from "@/lib/card-active";
-import { aiProviderName } from "@/lib/ai";
+import { aiRecipientNames } from "@/lib/ai";
 
 // Stores the account's decision on sending data to the AI provider.
 //
@@ -48,7 +48,7 @@ export async function GET() {
   const hasCard = cardsError ? true : (cardCount ?? 0) > 0 || (!cust._migrated && !!profile?.name);
   const ready = aiConsentAskReady({ hasCard, awaitingPlan: awaitingPlanChoice(profile) });
 
-  const provider = aiProviderName();
+  const provider = aiRecipientNames();
   return NextResponse.json({
     consent: readAiConsent(profile?.customization),
     ready,
