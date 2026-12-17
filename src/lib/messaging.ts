@@ -233,14 +233,23 @@ export async function addOptOut(channel: "sms" | "email", contact: string): Prom
   return false;
 }
 
-export async function removeOptOut(channel: "sms" | "email", contact: string): Promise<void> {
+/**
+ * Lift an opt-out. Returns whether there WAS one to lift, as the database saw
+ * it in the same request — so a caller can tell "opting back in" from a word
+ * that only looks like it. False on any error: the opt-out, if any, stands.
+ */
+export async function removeOptOut(channel: "sms" | "email", contact: string): Promise<boolean> {
   try {
-    await getAdminSupabase()
+    const { data, error } = await getAdminSupabase()
       .from("message_opt_outs")
       .delete()
       .eq("channel", channel)
-      .eq("contact", normContact(channel, contact));
-  } catch { /* ignore */ }
+      .eq("contact", normContact(channel, contact))
+      .select("id");
+    return !error && !!data?.length;
+  } catch {
+    return false;
+  }
 }
 
 // Append a message to a contact's conversation thread (best-effort).

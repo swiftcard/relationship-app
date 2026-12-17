@@ -10,7 +10,11 @@ import { isPaidProfile, PLAN_COLUMNS, type PlanRow } from "@/lib/effective-plan"
 import { markName } from "@/lib/contact-privacy";
 
 const STOP_WORDS = new Set(["stop", "stopall", "unsubscribe", "cancel", "end", "quit", "stop all"]);
-const START_WORDS = new Set(["start", "unstop", "yes", "unsubscribe off"]);
+const START_WORDS = new Set(["start", "unstop", "unsubscribe off"]);
+// "Yes" opts a number back in ONLY if it had opted out. From anyone else it is
+// an answer ("Want to grab coffee?" "Yes"), and it used to be swallowed here:
+// never saved, never announced.
+const YES = "yes";
 const HELP_WORDS = new Set(["help", "info"]);
 
 // HELP response (CTIA): program name, support contact, and opt-out reminder.
@@ -75,6 +79,10 @@ export async function POST(req: NextRequest) {
   }
   if (START_WORDS.has(keyword)) {
     await removeOptOut("sms", from);
+    return twiml();
+  }
+  // Nothing lifted (never opted out, or the check failed) → an ordinary reply.
+  if (keyword === YES && (await removeOptOut("sms", from))) {
     return twiml();
   }
   if (HELP_WORDS.has(keyword)) {

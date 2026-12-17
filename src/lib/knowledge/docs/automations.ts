@@ -93,7 +93,7 @@ export const automationDocs = defineDocs([
     answer:
       "If someone replies STOP to a SwiftCard text, that number stops receiving SwiftCard texts entirely — from every user, not just you — until they reply START. Clicking Unsubscribe in a follow-up email does the same for that email address across the platform. Neither one is something you can undo from your side.",
     detail:
-      "STOP does not stop emails, and unsubscribing from emails does not stop texts; they're separate lists. If a contact says they aren't getting your messages, an earlier STOP or unsubscribe from a different SwiftCard user is a real possibility. They opt back in themselves — by replying START, or by ticking the consent box again next time they share their info.",
+      "STOP does not stop emails, and unsubscribing from emails does not stop texts; they're separate lists. If a contact says they aren't getting your messages, an earlier STOP or unsubscribe from a different SwiftCard user is a real possibility. They opt back in themselves — by replying START, or by ticking the consent box again next time they share their info. A one-word \"Yes\" only opts someone back in if they had opted out; from anyone else it reaches you as an ordinary reply.",
   },
   {
     id: "which-numbers-get-texts",
