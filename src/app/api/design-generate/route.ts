@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSupabase } from "@/lib/supabase-admin";
 import { createClient } from "@/lib/supabase-server";
-import { aiComplete, hasAiProvider } from "@/lib/ai";
+import { aiComplete, aiRecipients, hasAiProvider } from "@/lib/ai";
 import { isPaidPlan } from "@/lib/plan";
 import { isRateLimited } from "@/lib/rate-limit";
 import { aiConsentBlock, aiConsentDeclinedResponse } from "@/lib/ai-consent-server";
@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
       }
       // Consent from the profile already read (a failed read is "unset": the
       // web proceeds, the app gets the engine — aiConsentBlock's own rule).
-      const consent = readAiConsent(profile?.customization);
+      const consent = readAiConsent(profile?.customization, aiRecipients());
       if (consent === "declined") return aiConsentDeclinedResponse();
       useModel = aiConsentPermits(consent, isShellRequest(request));
       if (await isRateLimited(`design-generate:${user.id}`, 20, HOUR)) return tooFast();

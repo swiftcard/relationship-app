@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase-server";
 import { getAdminSupabase } from "@/lib/supabase-admin";
 import { aiConsentAskReady, aiConsentCopy, readAiConsent } from "@/lib/ai-consent";
 import { awaitingPlanChoice } from "@/lib/card-active";
-import { aiRecipientNames } from "@/lib/ai";
+import { AI_COMPANIES, aiRecipientNames, aiRecipients } from "@/lib/ai";
 
 // Stores the account's decision on sending data to the AI provider.
 //
@@ -49,10 +49,14 @@ export async function GET() {
   const ready = aiConsentAskReady({ hasCard, awaitingPlan: awaitingPlanChoice(profile) });
 
   const provider = aiRecipientNames();
+  const providers = aiRecipients();
   return NextResponse.json({
-    consent: readAiConsent(profile?.customization),
+    // "unset" too when an earlier "yes" named fewer companies than can receive data now.
+    consent: readAiConsent(profile?.customization, providers),
     ready,
     provider,
+    // What the prompt names, so the answer can say what it agreed to.
+    providers,
     copy: aiConsentCopy(provider ?? "our AI provider"),
   });
 }
@@ -66,6 +70,12 @@ export async function POST(req: NextRequest) {
   // No body → "accepted", so an older shell build still records acceptance the
   // way it always did rather than silently failing to store anything.
   const decision = body?.decision === "declined" ? "declined" : "accepted";
+  // The companies the person was shown, so a "yes" covers those and no more
+  // (lib/ai-consent consentCovers). A prompt that sent none (an older page)
+  // showed the companies in use now.
+  const shown: string[] = Array.isArray(body?.companies)
+    ? body.companies.filter((c: unknown): c is string => (AI_COMPANIES as readonly unknown[]).includes(c))
+    : aiRecipients();
 
   const admin = getAdminSupabase();
   const { data: profile } = await admin
@@ -84,6 +94,7 @@ export async function POST(req: NextRequest) {
         // Kept in sync so anything still reading the old flag agrees with the
         // new one instead of contradicting it.
         _aiConsentAccepted: decision === "accepted",
+        ...(decision === "accepted" ? { _aiConsentFor: [...new Set(shown)] } : {}),
       },
     })
     .eq("id", user.id);

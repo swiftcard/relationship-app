@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getAdminSupabase } from "@/lib/supabase-admin";
 import { aiConsentPermits, readAiConsent } from "@/lib/ai-consent";
 import { isShellRequest } from "@/lib/shell-request";
+import { aiRecipients } from "@/lib/ai";
 
 // Server-side half of the AI consent gate. Separate from lib/ai-consent.ts
 // because that module is imported (type-only) by a client component, and this
@@ -49,7 +50,8 @@ export async function aiConsentBlock(userId: string, req: NextRequest): Promise<
   // A lookup error fails OPEN on the web (feature works, the blip passes) but
   // CLOSED for the shell: the app may never send personal data unasked.
   if (error) return isShellRequest(req) ? consentRequired("unset") : null;
-  const consent = readAiConsent(data?.customization);
+  // A "yes" that named fewer companies than can receive data now reads as unset.
+  const consent = readAiConsent(data?.customization, aiRecipients());
   if (aiConsentPermits(consent, isShellRequest(req))) return null;
 
   return consentRequired(consent === "declined" ? "declined" : "unset");
@@ -73,7 +75,7 @@ export async function aiConsentAllowsFor(userId: string, req: NextRequest): Prom
     .eq("id", userId)
     .single();
   if (error) return !isShellRequest(req); // web fails open; the shell never sends unasked
-  return aiConsentPermits(readAiConsent(data?.customization), isShellRequest(req));
+  return aiConsentPermits(readAiConsent(data?.customization, aiRecipients()), isShellRequest(req));
 }
 
 /**

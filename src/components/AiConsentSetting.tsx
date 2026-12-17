@@ -19,6 +19,7 @@ export default function AiConsentSetting() {
   const native = useIsNativeApp();
   const [consent, setConsent] = useState<AiConsent | null>(null);
   const [provider, setProvider] = useState<string | null>(null);
+  const [companies, setCompanies] = useState<string[] | undefined>(undefined);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -31,6 +32,7 @@ export default function AiConsentSetting() {
         const data = await res.json();
         setConsent(data.consent);
         setProvider(data.provider);
+        if (Array.isArray(data.providers)) setCompanies(data.providers);
       } catch {
         /* row simply doesn't render */
       }
@@ -53,7 +55,7 @@ export default function AiConsentSetting() {
       await fetch("/api/account/ai-consent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ decision }),
+        body: JSON.stringify({ decision, ...(companies ? { companies } : {}) }),
       });
     } catch {
       /* optimistic state stands; stored on the next successful toggle */

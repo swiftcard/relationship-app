@@ -12,6 +12,8 @@ type ConsentState = {
   /** The account has finished Get Started (card + plan) — see aiConsentAskReady. */
   ready?: boolean;
   provider: string | null;
+  /** Every company `provider` names, sent back with the answer. */
+  providers?: string[];
   copy: { title: string; what: string[]; who: string; control: string };
 };
 
@@ -120,6 +122,7 @@ export default function GlobalAiConsent() {
       <AiConsentGate
         consent={state.consent}
         provider={state.provider}
+        companies={state.providers}
         copy={state.copy}
         hold={hold}
       />

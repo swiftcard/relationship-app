@@ -28,7 +28,10 @@ export default function AiConsentGate({
   provider,
   copy,
   hold = false,
+  companies,
 }: {
+  /** The companies the copy names (the API's `providers`), stored with a "yes". */
+  companies?: string[];
   /** Keep the dialog closed for now — a Get Started step (building the card,
    *  creating the account, choosing a plan) is on screen, or the account has
    *  not finished it. The ask waits for the app proper; see GlobalAiConsent. */
@@ -76,7 +79,7 @@ export default function AiConsentGate({
       await fetch("/api/account/ai-consent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ decision }),
+        body: JSON.stringify({ decision, ...(companies ? { companies } : {}) }),
       });
     } catch {
       /* stored on the next successful call; the choice holds for this session */

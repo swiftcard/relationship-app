@@ -37,8 +37,16 @@ export function aiProviderName(): string | null {
  * owner's design also went to Google.
  */
 export function aiRecipientNames(): string | null {
-  const names = new Set([aiProviderName(), hasImageEditProvider() ? "Google" : null].filter((n) => n !== null));
-  return names.size ? [...names].join(" and ") : null;
+  const names = aiRecipients();
+  return names.length ? names.join(" and ") : null;
+}
+
+/** Every AI company the product can send people's data to, by the names the notice uses. */
+export const AI_COMPANIES = ["OpenAI", "Google", "Anthropic"] as const;
+
+/** The same companies as aiRecipientNames, as a list: the first key in use, then Google if it redraws designs. */
+export function aiRecipients(): string[] {
+  return [...new Set([aiProviderName(), hasImageEditProvider() ? "Google" : null].filter((n) => n !== null))];
 }
 
 /**

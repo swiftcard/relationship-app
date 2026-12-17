@@ -37,10 +37,26 @@ export type AiConsent = "accepted" | "declined" | "unset";
  * Everything new writes `_aiConsent`, which the new dialog is the only
  * author of.
  */
-export function readAiConsent(customization: unknown): AiConsent {
+export function readAiConsent(customization: unknown, recipients?: readonly string[]): AiConsent {
   const c = (customization ?? {}) as Record<string, unknown>;
-  if (c._aiConsent === "accepted" || c._aiConsent === "declined") return c._aiConsent;
-  return "unset";
+  if (c._aiConsent === "declined") return "declined";
+  if (c._aiConsent !== "accepted") return "unset";
+  // A "yes" covers the companies it named. When more can receive data now
+  // (lib/ai aiRecipients), it is no answer at all: the person is asked again,
+  // with every company named, and the app sends nothing until they answer.
+  if (recipients && !consentCovers(c._aiConsentFor, recipients)) return "unset";
+  return "accepted";
+}
+
+/**
+ * Did this "yes" name every company in `recipients`? `_aiConsentFor` is the
+ * list the person was shown when they agreed. A "yes" from before that list
+ * was kept has none, and the notice then named exactly one company, so it
+ * covers one: enough while only one company can receive data, not beyond.
+ */
+export function consentCovers(agreedTo: unknown, recipients: readonly string[]): boolean {
+  if (!Array.isArray(agreedTo)) return recipients.length <= 1;
+  return recipients.every((r) => agreedTo.includes(r));
 }
 
 /**

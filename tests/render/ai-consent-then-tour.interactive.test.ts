@@ -83,7 +83,7 @@ afterAll(async () => { await browser?.close(); if (tmp) rmSync(tmp, { recursive:
 type Opts = {
   native: boolean;
   /** The consent API's GET answer, or a status to fail with. */
-  consent?: { consent: "unset" | "accepted" | "declined"; ready?: boolean; provider?: string | null } | number;
+  consent?: { consent: "unset" | "accepted" | "declined"; ready?: boolean; provider?: string | null; providers?: string[] } | number;
   path?: string;
   entry?: "dashboard" | "admin";
 };
@@ -147,6 +147,18 @@ describe("a brand-new account in the app", () => {
       await page.getByRole("button", { name: "Don't allow" }).click();
       await page.waitForFunction(() => sessionStorage.getItem("sc_tour_running") === "1", null, { timeout: 3000 });
       expect(posts).toEqual([JSON.stringify({ decision: "declined" })]);
+    } finally { await page.context().close(); }
+  });
+
+  // Asked again because another AI company was added: the "yes" is stored
+  // with the companies it was given, so it is not asked a third time.
+  it("an Allow sends back the companies the prompt named", async () => {
+    const { page, posts } = await open({ native: true, consent: { consent: "unset", provider: "OpenAI and Google", providers: ["OpenAI", "Google"] } });
+    try {
+      await sheet(page).waitFor({ timeout: 10_000 });
+      await page.getByRole("button", { name: "Allow", exact: true }).click();
+      await expect.poll(() => posts.length).toBe(1);
+      expect(posts).toEqual([JSON.stringify({ decision: "accepted", companies: ["OpenAI", "Google"] })]);
     } finally { await page.context().close(); }
   });
 });
