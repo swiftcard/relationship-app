@@ -41,7 +41,7 @@ export const automationDocs = defineDocs([
     answer:
       "After you pick a cadence, every step appears as an editable draft — text you can rewrite, and for email a subject line too. On Pro the messages are written for you from what you noted about the contact, and \"Regenerate ↺\" asks for another version; on the Free plan an email follow-up starts from built-in wording you edit yourself, so there is no Regenerate button. Nothing is scheduled until you press \"Submit & activate\".",
     detail:
-      "So a sequence sitting in draft has not started; people sometimes assume picking the cadence was enough. Re-submitting a sequence that is part-way through keeps the steps that already went out, so nothing double-sends.",
+      "So a sequence sitting in draft has not started; people sometimes assume picking the cadence was enough. Re-submitting a sequence that is part-way through keeps the steps that already went out, so nothing double-sends. If a message is too long to save, the screen says how much to cut and keeps the draft.",
   },
   {
     id: "pausing-automations",

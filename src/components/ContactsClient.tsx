@@ -754,8 +754,9 @@ export default function ContactsClient({
         anchor: prior ? prior.anchor : nowIso,
       };
     });
-    const payload = [...otherChannel, ...mine];
+    let payload = [...otherChannel, ...mine];
     let ok = false;
+    let reason = "";
     try {
       const res = await fetch(`/api/leads/${selected.id}`, {
         method: "PATCH",
@@ -763,11 +764,15 @@ export default function ContactsClient({
         body: JSON.stringify({ follow_up_sequence: payload }),
       });
       ok = res.ok;
+      const data = (await res.json().catch(() => ({}))) as { message?: string; follow_up_sequence?: typeof payload };
+      if (ok && Array.isArray(data.follow_up_sequence)) payload = data.follow_up_sequence;
+      // Too long, too many: say which, or trying again can't help.
+      else if (!ok && data.message) reason = data.message;
     } catch { /* network error */ }
     if (!ok) {
       // Keep the draft on screen so nothing is lost — the user can retry.
       setSeqSaving("idle");
-      fail("Couldn't save the automation — please try again.");
+      fail(reason || "Couldn't save the automation — please try again.", reason ? 8000 : undefined);
       return;
     }
     setLeads((prev) => prev.map((l) => (l.id === selected.id ? { ...l, follow_up_sequence: payload } : l)));

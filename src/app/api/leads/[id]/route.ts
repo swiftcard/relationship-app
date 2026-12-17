@@ -7,6 +7,7 @@ import { isLockedLead } from "@/lib/lead-access";
 import { isPaidUser } from "@/lib/notification-privacy";
 import { after } from "next/server";
 import { isPaidPlan } from "@/lib/plan";
+import { cleanSequence } from "@/lib/follow-up-sequence";
 import { syncLeadToAllCrms } from "@/lib/crm-sync";
 import { CRM_LEAD_COLUMNS, crmChanges, loadCrmLead } from "@/lib/crm-lead";
 
@@ -154,6 +155,19 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     body.tags = reconciled;
   }
 
+  // The sequence the sender will work from: checked here, and what has already
+  // been SENT taken from the saved row, never from the browser
+  // (lib/follow-up-sequence). Read this late so the copy is fresh, and refused
+  // if it can't be read: without it, sent steps would look unsent.
+  if ("follow_up_sequence" in body) {
+    const { data: saved, error: readError } = await admin
+      .from("leads").select("follow_up_sequence").eq("id", id).in("card_owner", usernames).maybeSingle();
+    if (readError) return NextResponse.json({ error: "save_failed", message: "Couldn't save the automation — please try again." }, { status: 500 });
+    const checked = cleanSequence(body.follow_up_sequence, saved?.follow_up_sequence);
+    if (!checked.ok) return NextResponse.json({ error: "invalid", message: checked.message }, { status: 400 });
+    body.follow_up_sequence = checked.sequence;
+  }
+
   // The contact as the CRM last saw it — read BEFORE the write, so the sync
   // below can tell what this edit actually changed (and the email it had).
   const CRM_VISIBLE = ["name", "email", "phone", "company", "notes", "tags", "message", "where_met"];
@@ -228,7 +242,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
   }
 
-  return NextResponse.json({ success: true });
+  return NextResponse.json({
+    success: true,
+    // As stored, so the page goes on from what the sender will really do.
+    ...("follow_up_sequence" in body ? { follow_up_sequence: body.follow_up_sequence } : {}),
+  });
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {

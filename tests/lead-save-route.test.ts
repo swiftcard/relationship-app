@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
-import { db, fakeAdmin, resetDb } from "./helpers/fake-db";
+import { db, failing, fakeAdmin, resetDb } from "./helpers/fake-db";
 
 // ── Saving a contact, RUN: PATCH /api/leads/[id] ─────────────────────────────
 
@@ -56,5 +56,43 @@ describe('only switching a channel back on lifts "Paused: they replied"', () => 
     db.leads[0].card_owner = "bob";
     await save({ tags: [], resume_email: true, sms_consent: true });
     expect(tags()).toEqual(["sms-ok", "flow-replied-email", "flow-replied-sms"]);
+  });
+});
+
+describe("the sequence is checked by the server", () => {
+  const A = "2026-12-01T12:00:00.000Z";
+  const step = (day: number, o: Record<string, unknown> = {}) => ({ day, message: `day ${day}`, channel: "email", sent_at: null, anchor: A, ...o });
+
+  it("an old tab saving its copy keeps the sender's mark, and is told what is stored", async () => {
+    lead().follow_up_sequence = [step(1, { sent_at: "2026-12-02T18:00:00Z" }), step(14)];
+    const r = await save({ follow_up_sequence: [step(1), step(14)] });
+    expect(r.status).toBe(200);
+    expect(lead().follow_up_sequence).toEqual([step(1, { sent_at: "2026-12-02T18:00:00Z" }), step(14)]);
+    expect(r.body.follow_up_sequence).toEqual(lead().follow_up_sequence);
+  });
+
+  it("refuses a bad one with words for the person, and stores nothing from that save", async () => {
+    lead().follow_up_sequence = [step(1)];
+    const r = await save({ name: "New name", follow_up_sequence: [step(1, { message: "x".repeat(6001) })] });
+    expect(r.status).toBe(400);
+    expect(r.body.message).toBe("Keep each email under 6,000 characters.");
+    expect(lead()).toMatchObject({ name: "Sam", follow_up_sequence: [step(1)] });
+  });
+
+  it("stores nothing when the saved copy can't be read", async () => {
+    lead().follow_up_sequence = [step(1, { sent_at: "2026-12-02T18:00:00Z" })];
+    failing.set("leads", { code: "57014", message: "canceling statement due to statement timeout" });
+    const r = await save({ follow_up_sequence: [step(1)] });
+    expect(r.status).toBe(500);
+    expect((lead().follow_up_sequence as { sent_at: string }[])[0].sent_at).toBe("2026-12-02T18:00:00Z");
+  });
+
+  it("still refuses texts without Pro", async () => {
+    db.profiles[0].plan = "free";
+    expect((await save({ follow_up_sequence: [step(1, { channel: "sms" })] })).status).toBe(402);
+  });
+
+  it("an ordinary edit answers as it always did", async () => {
+    expect((await save({ name: "Sam O" })).body).toEqual({ success: true });
   });
 });
