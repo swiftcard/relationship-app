@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase-server";
 import { aiVision, hasAiProvider } from "@/lib/ai";
 import { isPaidPlan } from "@/lib/plan";
 import { isRateLimited } from "@/lib/rate-limit";
-import { aiConsentBlock } from "@/lib/ai-consent-server";
+import { aiConsentAnsweredBlock, aiConsentBlock } from "@/lib/ai-consent-server";
 
 export async function POST(request: NextRequest) {
   const userSupabase = await createClient();
@@ -17,6 +17,10 @@ export async function POST(request: NextRequest) {
   // see lib/ai-consent-server.ts (App Review 5.1.1(i)/5.1.2(i)).
   const consentBlocked = await aiConsentBlock(user.id, request);
   if (consentBlocked) return consentBlocked;
+  // …and the scanner needs an answered "yes" on the website too: a photo of
+  // somebody else's card leaves only once its owner has said so.
+  const notAnswered = await aiConsentAnsweredBlock(user.id);
+  if (notAnswered) return notAnswered;
 
   const adminSupabase = getAdminSupabase();
   const { data: profile } = await adminSupabase

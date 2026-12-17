@@ -21,7 +21,11 @@ export type ScannedCard = {
  *  Settings" sent a web user hunting for a switch that is not on their screen
  *  (audit 2026-09-29). This sentence is true on both platforms. */
 export class AiConsentRequiredError extends Error {
-  constructor(message = "AI features are off for your account. Turn them back on in the SwiftCard app, under Settings → Notifications and preferences.") { super(message); this.name = "AiConsentRequiredError"; }
+  /** "unset": never answered (or the answer named fewer AI companies than are used now). */
+  reason?: "declined" | "unset";
+  constructor(message = "AI features are off for your account. Turn them back on in the SwiftCard app, under Settings → Notifications and preferences.", reason?: "declined" | "unset") {
+    super(message); this.name = "AiConsentRequiredError"; this.reason = reason;
+  }
 }
 
 export class ProRequiredError extends Error {
@@ -67,8 +71,8 @@ export async function scanBusinessCard(photo: Blob, opts: { prepared?: boolean }
     // 403 = the scanner isn't on this plan (it's Pro-only). 402 is kept for
     // safety in case a metered response ever comes back from an older deploy.
     if (res.status === 402 || res.status === 403) {
-      const data = await res.json().catch(() => ({} as { message?: string; code?: string }));
-      if (data.code === "AI_CONSENT_REQUIRED") throw new AiConsentRequiredError(data.message || undefined);
+      const data = await res.json().catch(() => ({} as { message?: string; code?: string; reason?: "declined" | "unset" }));
+      if (data.code === "AI_CONSENT_REQUIRED") throw new AiConsentRequiredError(data.message || undefined, data.reason);
       throw new ProRequiredError(data.message || undefined);
     }
     if (res.status === 429 || res.status === 413 || res.status === 503) {

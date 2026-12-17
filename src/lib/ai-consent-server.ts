@@ -58,6 +58,27 @@ export async function aiConsentBlock(userId: string, req: NextRequest): Promise<
 }
 
 /**
+ * The card scanner's rule, on EVERY platform: only an answered "yes" that
+ * names every AI company in use passes. The website used to send the photo
+ * with no question at all, while the privacy page said we ask first; it asks
+ * now (components/AddContactModal), and this is the half a page can't skip.
+ * Fails CLOSED: a photo of someone else's card never leaves on a blip.
+ */
+export async function aiConsentAnsweredBlock(userId: string): Promise<NextResponse | null> {
+  // No AI company set up: nothing can be sent, so there is nothing to ask.
+  if (!aiRecipients().length) return null;
+  const { data, error } = await getAdminSupabase()
+    .from("profiles")
+    .select("customization")
+    .eq("id", userId)
+    .single();
+  if (error) return consentRequired("unset");
+  const consent = readAiConsent(data?.customization, aiRecipients());
+  if (consent === "accepted") return null;
+  return consentRequired(consent);
+}
+
+/**
  * Boolean form, for the one surface that should DEGRADE rather than refuse.
  *
  * The in-app assistant answers most questions from the local knowledge base

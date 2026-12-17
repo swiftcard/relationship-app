@@ -89,6 +89,23 @@ export default function AiConsentGate({
 
   if (!open) return null;
 
+  return <AiConsentDialog copy={copy} saving={saving} choose={choose} />;
+}
+
+/**
+ * The permission prompt itself: what is sent, who receives it, Allow or
+ * Don't allow. The app asks with it through AiConsentGate; the website's card
+ * scanner asks with it before a photo leaves (components/AddContactModal).
+ */
+export function AiConsentDialog({
+  copy,
+  saving,
+  choose,
+}: {
+  copy: { title: string; what: string[]; who: string; control: string };
+  saving: boolean;
+  choose: (decision: "accepted" | "declined") => void;
+}) {
   return (
     <div
       role="dialog"

@@ -8,6 +8,12 @@ import { scanBusinessCard, ProRequiredError, AiConsentRequiredError, EmptyScanEr
 import { PlanGate } from "@/components/PlanGate";
 import { LEADS_CAP_NATIVE_COPY } from "@/lib/plan";
 import CardScanCamera from "@/components/CardScanCamera";
+import { AiConsentDialog } from "@/components/AiConsentGate";
+import { useIsNativeApp } from "@/lib/platform";
+
+type ConsentCopy = { title: string; what: string[]; who: string; control: string };
+/** The prompt on screen, and what to do on "Allow": open the camera, or send the photo already taken. */
+type ConsentAsk = { copy: ConsentCopy; companies?: string[]; next: { photo: Blob; prepared: boolean } | null };
 
 export default function AddContactModal({
   cardOwner,
@@ -53,10 +59,19 @@ export default function AddContactModal({
   // The photo being read, shown while it reads so the wait has a face.
   const [thumb, setThumb] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  // THE WEBSITE ASKS BEFORE A PHOTO LEAVES. The app asks once for every AI
+  // feature (GlobalAiConsent); the website never asked anything, while the
+  // privacy page said we ask before the scanner sends a photo. So here, on the
+  // web, a scan waits for the same prompt and the same stored answer
+  // (/api/account/ai-consent), and the server refuses the photo without it.
+  const native = useIsNativeApp();
+  const [consentAsk, setConsentAsk] = useState<ConsentAsk | null>(null);
+  const [consentSaving, setConsentSaving] = useState(false);
   // Escape closes (same as the × and the backdrop), focus lands in the modal
   // and returns to "Add contact" afterwards. With the camera up, Escape closes
-  // only the camera — the person lands back in the form.
-  useDialogA11y(open, () => { if (camera) setCamera(false); else { setOpen(false); reset(); } }, panelRef);
+  // only the camera — the person lands back in the form. The prompt the same:
+  // Escape answers nothing and sends nothing.
+  useDialogA11y(open, () => { if (consentAsk) setConsentAsk(null); else if (camera) setCamera(false); else { setOpen(false); reset(); } }, panelRef);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => { if (thumb) URL.revokeObjectURL(thumb); }, [thumb]);
@@ -74,10 +89,55 @@ export default function AddContactModal({
     setScanned(false);
     setCamera(false);
     setThumb(null);
+    setConsentAsk(null);
   }
 
-  // Free → say "Pro" now. Anyone else → the camera.
-  function openScanner() {
+  /**
+   * The prompt, when this account hasn't said yes to every AI company in use.
+   * null = go ahead: already allowed, no AI set up, or the answer couldn't be
+   * read (then the server decides, and a refusal brings the prompt back).
+   */
+  async function consentNeeded(next: ConsentAsk["next"]): Promise<ConsentAsk | null> {
+    try {
+      const res = await fetch("/api/account/ai-consent");
+      if (!res.ok) return null;
+      const d = (await res.json()) as { consent?: string; provider?: string | null; providers?: string[]; copy?: ConsentCopy };
+      if (d.consent === "accepted" || !d.provider || !d.copy) return null;
+      return { copy: d.copy, companies: Array.isArray(d.providers) ? d.providers : undefined, next };
+    } catch {
+      return null;
+    }
+  }
+
+  async function answerConsent(decision: "accepted" | "declined") {
+    const ask = consentAsk;
+    if (!ask) return;
+    setConsentSaving(true);
+    let saved = false;
+    try {
+      const res = await fetch("/api/account/ai-consent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ decision, ...(ask.companies ? { companies: ask.companies } : {}) }),
+      });
+      saved = res.ok;
+    } catch { /* said below */ }
+    setConsentSaving(false);
+    setConsentAsk(null);
+    if (decision === "declined") {
+      setScanState("blocked");
+      setScanMsg("Nothing was sent. Scanning reads the card with AI, so it needs your permission; type their details in below instead.");
+      return;
+    }
+    // The server checks the stored answer, so the photo waits until it is stored.
+    if (!saved) { setScanState("error"); setScanMsg("Couldn't save your answer, so nothing was sent."); return; }
+    if (ask.next) handleScan(ask.next.photo, ask.next.prepared);
+    else setCamera(true);
+  }
+
+  // Free → say "Pro" now. Anyone else → the camera; on the website, after
+  // the permission prompt if the account hasn't answered it yet.
+  async function openScanner() {
     if (canScan === false) {
       setScanState("pro");
       setScanMsg(new ProRequiredError().message);
@@ -85,6 +145,10 @@ export default function AddContactModal({
     }
     setScanState("idle");
     setScanMsg("");
+    if (!native) {
+      const ask = await consentNeeded(null);
+      if (ask) { setConsentAsk(ask); return; }
+    }
     setCamera(true);
   }
 
@@ -115,6 +179,12 @@ export default function AddContactModal({
       setScanned(true);
       setScanState("idle");
     } catch (err) {
+      // The website: no answer on file after all. Ask, keeping the photo; it
+      // goes up only on "Allow".
+      if (err instanceof AiConsentRequiredError && !native) {
+        const ask = await consentNeeded({ photo, prepared });
+        if (ask) { setScanState("idle"); setConsentAsk(ask); return; }
+      }
       // "blocked": AI is switched off — a setting, so no "Try again".
       if (err instanceof AiConsentRequiredError) { setScanState("blocked"); setScanMsg(err.message); }
       else if (err instanceof ProRequiredError) { setScanState("pro"); setScanMsg(err.message); }
@@ -377,6 +447,8 @@ export default function AddContactModal({
               </div>
             </form>
           </div>
+
+          {consentAsk && <AiConsentDialog copy={consentAsk.copy} saving={consentSaving} choose={answerConsent} />}
 
           {camera && (
             <CardScanCamera
