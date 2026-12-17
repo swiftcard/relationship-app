@@ -36,6 +36,8 @@ import IapProbe from "@/components/IapProbe";
 import ReviewPromptTrigger from "@/components/ReviewPromptTrigger";
 import FirstLeadNudge from "@/components/FirstLeadNudge";
 import RateUsBanner from "@/components/RateUsBanner";
+import AiProvidersNotice from "@/components/AiProvidersNotice";
+import { showsAiProvidersNotice } from "@/lib/ai-providers-notice";
 import TourBanner from "@/components/TourBanner";
 import PendingInviteBanner from "@/components/PendingInviteBanner";
 import { findPendingInviteForEmail } from "@/lib/pending-invite";
@@ -209,6 +211,8 @@ export default async function DashboardPage({
   // 2026-10-02, asked for more than once). After that it never appears here;
   // the days left are in Settings → Profile.
   const trialBubble = !!freePeriod && showsTrialBubble(user.created_at);
+  // "Our AI providers have changed": once, for accounts older than the change.
+  const aiProvidersNotice = showsAiProvidersNotice({ createdAt: user.created_at, customization: profileCust });
 
   // Pro ended and the choice is still open (components/ProEndedPanel): which
   // card stays live, and what Free changes about the design. Named with the
@@ -1018,6 +1022,8 @@ export default async function DashboardPage({
               load right after the first card is created (the banner reads the
               params, hence the Suspense useSearchParams wants). */}
           <Suspense><TourBanner /></Suspense>
+
+          {aiProvidersNotice && <AiProvidersNotice />}
 
           {/* "Rate us on the App Store" — only after a real lead or 5+ views,
               snoozed 60 days per user once dismissed or clicked (lib/rate-us.ts).
