@@ -7,7 +7,8 @@ import { isRateLimited } from "@/lib/rate-limit";
 // per 10 min, 60 messages an hour, 60 shares an hour) stop a runaway client but
 // stack to ~300 sends an hour, every hour, on a brand-new Free account — a
 // real bill, and a spam relay on our sending reputation (security audit
-// 2026-09-24). This is the day-long cap all three send routes share.
+// 2026-09-24). This is the day-long cap all three send routes share, and the
+// daily follow-up run (api/reminders) counts toward it too.
 export const OUTBOUND_DAILY_CAP = 150;
 
 export const OUTBOUND_CAP_MESSAGE =

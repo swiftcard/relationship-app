@@ -153,6 +153,17 @@ describe("setting a follow-up up", () => {
     } finally { await page.context().close(); }
   });
 
+  it("drafting too many at once says to wait, not to tap again", async () => {
+    const message = "You've drafted a lot of follow-ups in a short time. Wait a few minutes, then tap a cadence again.";
+    const { page } = await open(390, { lead: fresh, answer: (_m, url) =>
+      url.endsWith("/generate-sequence") ? { status: 429, body: { error: "rate_limited", message } } : null });
+    try {
+      await page.locator('[role="switch"][title="Set up a email follow-up"]').click();
+      await page.getByRole("button", { name: /Light/ }).click();
+      await page.getByText(message).waitFor({ timeout: 5000 });
+    } finally { await page.context().close(); }
+  });
+
   it("a saved one shows what the server stored, and switches email on", async () => {
     const stored = [{ ...drafted.sequence[0], channel: "email", sent_at: null, anchor: "2026-12-01T12:00:00.000Z" }];
     const { page, saves } = await open(390, { lead: fresh, answer: (m, url) =>

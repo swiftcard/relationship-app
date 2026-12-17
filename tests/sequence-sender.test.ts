@@ -33,6 +33,7 @@ const deliver = vi.fn<(o: Sent) => Promise<{ status: string }>>(async () => ({ s
 vi.mock("@/lib/messaging", () => ({ deliverToLead: (o: Sent) => deliver(o) }));
 
 const { GET } = await import("@/app/api/reminders/route");
+const { OUTBOUND_DAILY_CAP, outboundDailyCapHit } = await import("@/lib/outbound-cap");
 process.env.CRON_SECRET = "test-secret";
 
 const NOW = "2026-12-17T18:05:00.000Z"; // inside the texting window
@@ -100,6 +101,60 @@ describe("a contact who texted back", () => {
     await run();
     expect(sent()).toEqual(["a:email"]);
     expect(stepsOf("b").every((s) => s.sent_at === null)).toBe(true);
+  });
+});
+
+describe("the daily sending limit", () => {
+  // The real limiter (in memory here), so every test uses its own account.
+  const account = (id: string, card: string) => {
+    db.cards.push({ user_id: id, username: card, name: "Jo Bell", email: "jo@example.com" });
+    db.profiles.push({ id, username: card, plan: "pro" });
+  };
+  const sentByHand = async (id: string, n: number) => { for (let i = 0; i < n; i++) await outboundDailyCapHit(id); };
+
+  it("counts what was sent by hand, and what doesn't fit goes out the next day", async () => {
+    account("cap-1", "jo");
+    await sentByHand("cap-1", OUTBOUND_DAILY_CAP - 2);
+    db.leads = ["a", "b", "c", "d"].map((id) => lead(id, [step(1, "email")], [], "jo"));
+    await run();
+    expect(sent()).toEqual(["a:email", "b:email"]);
+    expect(stepsOf("c")[0].sent_at).toBeNull();
+    expect(stepsOf("d")[0].sent_at).toBeNull();
+
+    vi.setSystemTime(new Date("2026-12-18T18:06:00.000Z"));
+    await run();
+    expect(sent()).toEqual(["a:email", "b:email", "c:email", "d:email"]);
+  });
+
+  it("the follow-ups count against messages sent by hand too", async () => {
+    account("cap-2", "jo");
+    await sentByHand("cap-2", OUTBOUND_DAILY_CAP - 1);
+    db.leads = [lead("a", [step(1, "email")], [], "jo")];
+    await run();
+    expect(deliver).toHaveBeenCalledTimes(1);
+    expect(await outboundDailyCapHit("cap-2")).toBe(true);
+  });
+
+  it("is each account's own, and logged once however many are waiting", async () => {
+    account("cap-3", "jo");
+    await sentByHand("cap-3", OUTBOUND_DAILY_CAP);
+    db.leads = [...["a", "b", "c"].map((id) => lead(id, [step(1, "email")], [], "jo")), lead("z", [step(1, "email")])];
+    await run();
+    expect(sent()).toEqual(["z:email"]);
+    expect(reported.mock.calls.map(([where]) => where)).toEqual(["reminders.sequences.daily-cap"]);
+  });
+
+  it("a step that isn't going out anyway uses none of it", async () => {
+    account("cap-4", "jo");
+    await sentByHand("cap-4", OUTBOUND_DAILY_CAP - 1);
+    db.leads = [
+      lead("a", [step(1, "email")], ["flow-replied-email"], "jo"),
+      lead("b", [step(90, "email")], [], "jo"),
+      lead("c", [step(1, "sms")], ["sms-paused"], "jo"),
+      lead("d", [step(1, "email")], [], "jo"),
+    ];
+    await run();
+    expect(sent()).toEqual(["d:email"]);
   });
 });
 

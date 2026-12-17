@@ -15,7 +15,7 @@ export const automationDocs = defineDocs([
     answer:
       "Sends are processed once a day, so a step goes out on the day it falls due rather than at a precise clock time. The times shown next to each cadence (10:06 AM and so on) describe the shape of the schedule, not the minute the message leaves.",
     detail:
-      "The daily run is in the evening UTC. Texts have an extra restriction: they only go out inside a window that is between 8am and 9pm across every US timezone, so a text due on a day the run falls outside that window waits for the next one. Email has no such restriction. If someone is waiting on a message that hasn't arrived, check first whether the step is even due yet — each step in the contact's automation panel shows \"Sends <date>\" or \"Sent <date>\".",
+      "The daily run is in the evening UTC. Texts have an extra restriction: they only go out inside a window that is between 8am and 9pm across every US timezone, so a text due on a day the run falls outside that window waits for the next one. Email has no such restriction. There is also a daily limit on how many messages one account can send, follow-ups and messages sent by hand counted together; follow-ups over it are not lost, they go out on the next daily runs. If someone is waiting on a message that hasn't arrived, check first whether the step is even due yet — each step in the contact's automation panel shows \"Sends <date>\" or \"Sent <date>\".",
   },
   {
     id: "automations-by-plan",
@@ -41,7 +41,7 @@ export const automationDocs = defineDocs([
     answer:
       "After you pick a cadence, every step appears as an editable draft — text you can rewrite, and for email a subject line too. On Pro the messages are written for you from what you noted about the contact, and \"Regenerate ↺\" asks for another version; on the Free plan an email follow-up starts from built-in wording you edit yourself, so there is no Regenerate button. Nothing is scheduled until you press \"Submit & activate\".",
     detail:
-      "So a sequence sitting in draft has not started; people sometimes assume picking the cadence was enough. Re-submitting a sequence that is part-way through keeps the steps that already went out, so nothing double-sends. If a message is too long to save, the screen says how much to cut and keeps the draft.",
+      "So a sequence sitting in draft has not started; people sometimes assume picking the cadence was enough. Re-submitting a sequence that is part-way through keeps the steps that already went out, so nothing double-sends. If a message is too long to save, the screen says how much to cut and keeps the draft. Drafting many follow-ups within a few minutes can bring up a message asking you to wait a little before drafting more.",
   },
   {
     id: "pausing-automations",

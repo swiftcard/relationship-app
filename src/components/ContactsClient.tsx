@@ -702,7 +702,8 @@ export default function ContactsClient({
       // A failure must never look like a dead button — surface it so the user
       // can tap the preset again instead of assuming the feature is broken.
       if (!res.ok || items.length === 0) {
-        setDraftError("Couldn't write the messages just now — tap a cadence to try again.");
+        // Tapping again straight away can't help with the limit, so say that one as it is.
+        setDraftError(res.status === 429 && data.message ? data.message : "Couldn't write the messages just now — tap a cadence to try again.");
         setDraftItems(null);
         setDraftPreset(null);
         return;

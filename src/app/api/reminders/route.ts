@@ -55,6 +55,7 @@ import { preferenceCenterUrl } from "@/lib/email-token";
 import { reportError } from "@/lib/report-error";
 import { cardIsOffline } from "@/lib/card-active";
 import { REPLY_PAUSE_TAG } from "@/lib/lead-tags";
+import { outboundDailyCapHit } from "@/lib/outbound-cap";
 import { drainCrmOutbox } from "@/lib/crm-outbox-drain";
 import { runDemoTick } from "@/lib/demo/tick";
 
@@ -684,6 +685,8 @@ export async function GET(req: NextRequest) {
   };
   // Notify each downgraded owner at most once per run about paused sequences.
   const seqPausedNotified = new Set<string>();
+  // Owners who reached today's sending limit during this run.
+  const cappedOwners = new Set<string>();
 
   for (const seqLead of seqLeads ?? []) {
     // One bad lead must not kill the whole run. deliverToLead swallows provider
@@ -837,6 +840,23 @@ export async function GET(req: NextRequest) {
       // domain. The steps still all send — one per daily run, in order — so
       // nothing is lost, and a legitimately-missed single day is unaffected.
       if (sentThisRun.has(itemChannel)) continue;
+
+      // The same daily limit as messages sent by hand (lib/outbound-cap): both
+      // leave from the one shared number and address. Checked BEFORE the claim,
+      // so a step over the limit keeps its empty sent_at and goes out on a
+      // later run.
+      if (owner.ownerId) {
+        if (cappedOwners.has(owner.ownerId)) continue;
+        if (await outboundDailyCapHit(owner.ownerId)) {
+          cappedOwners.add(owner.ownerId);
+          await reportError(
+            "reminders.sequences.daily-cap",
+            new Error("An account reached its daily sending limit — the rest of its follow-ups wait for the next run."),
+            { ownerId: owner.ownerId },
+          );
+          continue;
+        }
+      }
 
       // CLAIM BEFORE SENDING. Recording the step first means a crash, timeout
       // or overlapping run can only ever LOSE a message, never duplicate one —

@@ -6,6 +6,7 @@ import { isLockedLead, ownsLead } from "@/lib/lead-access";
 import { isPaidPlan } from "@/lib/plan";
 import { aiComplete } from "@/lib/ai";
 import { aiConsentBlock } from "@/lib/ai-consent-server";
+import { isRateLimited } from "@/lib/rate-limit";
 import { senderAbout } from "@/lib/sender-about";
 
 type Step = { day: number; time: string };
@@ -30,6 +31,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // see lib/ai-consent-server.ts (App Review 5.1.1(i)/5.1.2(i)).
   const consentBlocked = await aiConsentBlock(user.id, req);
   if (consentBlocked) return consentBlocked;
+  // One press is up to five AI calls, and nothing here counted them.
+  if (await isRateLimited(`generate-sequence:${user.id}`, 20, 10 * 60 * 1000)) {
+    const message = "You've drafted a lot of follow-ups in a short time. Wait a few minutes, then tap a cadence again.";
+    return NextResponse.json({ error: "rate_limited", message }, { status: 429 });
+  }
 
   const { presetKey, whereMet, notes, channel } = await req.json();
   const preset = PRESET_CADENCES[presetKey];
