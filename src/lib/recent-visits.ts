@@ -3,7 +3,7 @@ import { isLockedLead } from "@/lib/lead-access";
 import { locationLabel } from "@/lib/location-display";
 import type { GeoAccuracy } from "@/lib/request-geo";
 import { sourcePhrase } from "@/lib/source-labels";
-import { VIEW_VISIT_WINDOW_MS } from "@/lib/view-window";
+import { VIEW_VISIT_WINDOW_MS, SHARE_LEAD_IN_MS } from "@/lib/view-window";
 import { localDayKey } from "@/lib/tz-days";
 import { describeDevice, formatDuration, openedIn, referrerName } from "@/lib/visit-device";
 import { tapAction } from "@/lib/visit-taps";
@@ -446,14 +446,13 @@ export async function loadRecentVisits(
     ]);
     const bindingRows = ((bindingsRes.error ? [] : bindingsRes.data) ?? []) as BindingRow[];
     const shareRows = ((sharesRes.error ? [] : sharesRes.data) ?? []) as ShareRow[];
-    const LEAD_IN_MS = 2 * 60 * 60 * 1000;
     const bindings: VisitBinding[] = [];
     for (const b of bindingRows) {
       if (b.superseded_at || b.wrong_at || !b.bound_at) continue;
       if (b.bound_via === "link" && (b.link_device_index ?? 1) > 1) continue; // forwarded
       // The visit that led to sharing starts before the share; a link is
       // evidence only from the moment it was opened.
-      const lead = b.bound_via === "link" ? 0 : LEAD_IN_MS;
+      const lead = b.bound_via === "link" ? 0 : SHARE_LEAD_IN_MS;
       // Never back into another contact's turn on the same browser — it ends
       // one visit window after their binding (the contact's timeline, same rule).
       const priorTurn = bindingRows
@@ -464,7 +463,7 @@ export async function loadRecentVisits(
     const everBound = new Set(bindingRows.map((b) => b.visitor_id));
     for (const sh of shareRows) {
       if (!sh.visitor_id || everBound.has(sh.visitor_id)) continue;
-      bindings.push({ visitor_id: sh.visitor_id, lead_id: sh.id, from: new Date(ms(sh.created_at) - LEAD_IN_MS).toISOString() });
+      bindings.push({ visitor_id: sh.visitor_id, lead_id: sh.id, from: new Date(ms(sh.created_at) - SHARE_LEAD_IN_MS).toISOString() });
     }
 
     const allLeadIds = [...new Set([...leadIds, ...bindings.map((b) => b.lead_id)])].slice(0, 400);

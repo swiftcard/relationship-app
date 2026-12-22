@@ -217,9 +217,12 @@ describe("an owner viewing their own card", () => {
   it("is still not a view when the session has lapsed and only the device cookie is left", async () => {
     // The real production shape: the public card route is outside the proxy's
     // matcher, so nothing there refreshes the session and getUser() sees no one.
+    // The claim is a day old, inside DEVICE_CLAIM_MS. It was a fixed date
+    // (2026-09-14) until that date aged past the 90-day window on 2026-12-13
+    // and the test started failing on the calendar alone.
     sessionUserId = null;
     deviceCookie = "a".repeat(32);
-    db.user_devices.push({ device_id: "a".repeat(32), user_id: OWNER, last_seen: "2026-09-14T10:00:00Z" });
+    db.user_devices.push({ device_id: "a".repeat(32), user_id: OWNER, last_seen: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() });
 
     const { outcome } = await view({});
     expect(outcome).toBe("self");
@@ -264,7 +267,7 @@ describe("an owner viewing their own card", () => {
     // the visitor's browser even though the IP is the same.
     sessionUserId = null;
     deviceCookie = null;
-    db.user_devices.push({ device_id: "c".repeat(32), user_id: OWNER, last_seen: "2026-09-14T10:00:00Z" });
+    db.user_devices.push({ device_id: "c".repeat(32), user_id: OWNER, last_seen: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() });
     expect((await view({ ip: "198.51.100.4" })).outcome).toBe("recorded");
   });
 });

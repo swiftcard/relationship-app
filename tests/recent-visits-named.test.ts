@@ -87,7 +87,7 @@ describe("the loader uses only evidence the owner earned", () => {
   it("skips superseded, wrong-person and forwarded bindings; a link is evidence only from when it was opened", () => {
     expect(src).toContain("if (b.superseded_at || b.wrong_at || !b.bound_at) continue;");
     expect(src).toContain('if (b.bound_via === "link" && (b.link_device_index ?? 1) > 1) continue; // forwarded');
-    expect(src).toContain('const lead = b.bound_via === "link" ? 0 : LEAD_IN_MS;');
+    expect(src).toContain('const lead = b.bound_via === "link" ? 0 : SHARE_LEAD_IN_MS;');
   });
   it("bindings are the CARD OWNER's, and a browser with any binding never falls back to the share rule", () => {
     expect(src).toContain('.eq("owner_id", opts.ownerId)');
@@ -99,4 +99,24 @@ describe("the loader uses only evidence the owner earned", () => {
     expect((save.match(/setTimeout\(\(\) => setShowSheet\(true\), 900\)/g) ?? []).length).toBeGreaterThanOrEqual(3);
     expect(save).toContain("window.addEventListener(SCAN_SAVED_EVENT, onScanSaved);");
   });
+});
+
+describe("the visit before a share is one window everywhere", () => {
+  // Scan, look, Save Contact, then the share-back form: that whole visit is
+  // the new contact's. It is stamped at the share and read back by three
+  // screens; four private copies of the window could drift apart and file the
+  // same open as a stranger's on one screen and the contact's on another.
+  const files = [
+    "src/lib/known-contact.ts",
+    "src/app/api/card-events/route.ts",
+    "src/lib/recent-visits.ts",
+    "src/lib/office-contact-detail.ts",
+  ];
+  for (const f of files) {
+    it(`${f} uses SHARE_LEAD_IN_MS from view-window and keeps no copy of its own`, () => {
+      const src = read(f);
+      expect(src).toMatch(/import \{[^}]*\bSHARE_LEAD_IN_MS\b[^}]*\} from "@\/lib\/view-window";/);
+      expect(src).not.toMatch(/const (SHARE_)?LEAD_IN_MS\s*=/);
+    });
+  }
 });

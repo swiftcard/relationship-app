@@ -1,5 +1,5 @@
 import type { getAdminSupabase } from "@/lib/supabase-admin";
-import { VIEW_VISIT_WINDOW_MS } from "@/lib/view-window";
+import { VIEW_VISIT_WINDOW_MS, SHARE_LEAD_IN_MS } from "@/lib/view-window";
 
 // ── Is this visitor someone the owner already knows? ─────────────────────────
 //
@@ -59,7 +59,20 @@ export type KnownContact = {
   status: string | null;
   tags: string[];
   whereMet: string | null;
+  /** The owner put them in their contacts (typed in, scanned a business card,
+   *  imported) rather than the person sharing from the card. Such a contact
+   *  has no capture VISIT: nothing has announced them yet, so their first
+   *  open is news even minutes after they were added (contact-return-notify
+   *  isReturnVisit). Optional so older callers and fixtures still type. */
+  addedByOwner?: boolean;
 };
+
+/** Lead sources the owner created by hand, not a visitor by sharing. */
+export const OWNER_ADDED_SOURCES: readonly string[] = ["manual", "scanner", "imported"];
+
+export function isOwnerAddedSource(source: string | null | undefined): boolean {
+  return !!source && OWNER_ADDED_SOURCES.includes(source);
+}
 
 export type ContactResolution = KnownContact | { kind: "anonymous" } | { kind: "ambiguous" };
 
@@ -138,6 +151,7 @@ type LeadRow = {
   status: string | null;
   tags: string[] | null;
   where_met: string | null;
+  source?: string | null;
 };
 
 /**
@@ -173,6 +187,7 @@ export function decideKnownContact(
     status: newest.status ?? null,
     tags: Array.isArray(newest.tags) ? newest.tags : [],
     whereMet: newest.where_met ?? null,
+    addedByOwner: isOwnerAddedSource(newest.source),
   };
 }
 
@@ -213,7 +228,7 @@ async function resolveOnce(admin: Admin, ownerId: string, visitorId: string): Pr
     const leadIds = [...new Set(bindings.map((b) => b.lead_id as string))];
     const { data: leads, error: leadsErr } = await admin
       .from("leads")
-      .select("id, name, email, phone, card_owner, created_at, status, tags, where_met")
+      .select("id, name, email, phone, card_owner, created_at, status, tags, where_met, source")
       .in("id", leadIds);
     if (leadsErr) return "failed";
     if (!leads?.length) return ANONYMOUS;
@@ -382,10 +397,6 @@ async function ownerSlugs(admin: Admin, ownerId: string): Promise<string[]> {
   const names = [profile?.username, ...(cards ?? []).map((c) => c.username)].filter((n): n is string => typeof n === "string" && !!n);
   return names.length ? names : ["__none__"];
 }
-
-/** The visit that leads up to a share — the window the contact's history has
- *  always credited to them (card-events GET: two hours before the binding). */
-const SHARE_LEAD_IN_MS = 2 * 60 * 60 * 1000;
 
 /**
  * Stamp the visit they shared in with their id, so it is THEIR data rather

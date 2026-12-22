@@ -45,8 +45,16 @@ export type ContactReturnNotice = {
 /**
  * Is this the contact COMING BACK, rather than the visit they were captured
  * in? The capture visit was already announced as "New contact".
+ *
+ * A contact the OWNER added (typed in, scanned, imported) was never captured
+ * by a visit, so every open is theirs to announce. Owner, 2026-12-21: scan a
+ * card at a conference, text them the link, "I know exactly when they're
+ * looking at it". Under the 30-minute rule alone, opening that link within
+ * half an hour of being scanned read as the capture visit: the bell said
+ * "Looks like Sam…", hedged, with no contact on the row to open.
  */
-export function isReturnVisit(contact: Pick<KnownContact, "capturedAt">, now = Date.now()): boolean {
+export function isReturnVisit(contact: Pick<KnownContact, "capturedAt" | "addedByOwner">, now = Date.now()): boolean {
+  if (contact.addedByOwner) return true;
   const at = Date.parse(contact.capturedAt);
   return Number.isFinite(at) && now - at > VIEW_VISIT_WINDOW_MS;
 }

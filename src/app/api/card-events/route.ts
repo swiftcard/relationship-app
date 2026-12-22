@@ -16,9 +16,9 @@ import { logIngest, type IngestReason, type IngestDecision } from "@/lib/ingest-
 import { resolveGeo, type GeoResult } from "@/lib/request-geo";
 import { stripLocationMarks } from "@/lib/location-privacy";
 import { stripNameMarks } from "@/lib/contact-privacy";
-import { VIEW_VISIT_WINDOW_MS } from "@/lib/view-window";
+import { VIEW_VISIT_WINDOW_MS, SHARE_LEAD_IN_MS } from "@/lib/view-window";
 import { recordView } from "@/lib/record-view";
-import { isOwnersOwnDetails, ownerContactKeys, resolveKnownContact, samePersonLeadIds, touchContactDevice } from "@/lib/known-contact";
+import { isOwnerAddedSource, isOwnersOwnDetails, ownerContactKeys, resolveKnownContact, samePersonLeadIds, touchContactDevice } from "@/lib/known-contact";
 import { bindViaLink, isContactToken } from "@/lib/contact-links";
 import { contactReturnNotice, isLockedContact, isReturnVisit } from "@/lib/contact-return-notify";
 
@@ -797,7 +797,7 @@ export async function POST(req: NextRequest) {
             .reduce<number[]>((starts, t) => (starts.length && t - starts[starts.length - 1] < VIEW_VISIT_WINDOW_MS ? starts : [...starts, t]), [])
             .length;
           const leadSource = (leadRow?.source as string | null | undefined) ?? null;
-          const addedByOwner = leadSource === "manual" || leadSource === "scanner" || leadSource === "imported";
+          const addedByOwner = isOwnerAddedSource(leadSource);
           const sharedOnThisPage = !addedByOwner && (surface === "links" ? leadSource === "swift_connect" : leadSource !== "swift_connect");
           returnNotice = contactReturnNotice({
             contact: returning,
@@ -1160,10 +1160,9 @@ export async function GET(req: NextRequest) {
     // Every column here is migrated in production, so the two probes that cost
     // a query each on every contact opened are gone.
     const cols = "id, event_type, source, created_at, surface, target, target_label, lead_confidence, card_owner_username";
-    // The visit that led to sharing starts before the share itself.
-    const LEAD_IN_MS = 2 * 60 * 60 * 1000;
+    // The visit that led to sharing starts before the share itself (view-window.ts).
     const since = (iso: string | null | undefined, leadIn: boolean) =>
-      iso ? new Date(new Date(iso).getTime() - (leadIn ? LEAD_IN_MS : 0)).toISOString() : null;
+      iso ? new Date(new Date(iso).getTime() - (leadIn ? SHARE_LEAD_IN_MS : 0)).toISOString() : null;
     // The SAME PERSON's other contact rows (they shared twice): their events
     // are stamped with the newest row, and are this person's all the same.
     const samePerson = leadContact

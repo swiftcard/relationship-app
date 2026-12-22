@@ -18,7 +18,7 @@ import {
 import { genericNames, markName, redactNames, stripNameMarks } from "@/lib/contact-privacy";
 import { redactForPlan } from "@/lib/notification-privacy";
 import { VISIT_RANK } from "@/lib/visit-notify";
-import type { KnownContact } from "@/lib/known-contact";
+import { decideKnownContact, OWNER_ADDED_SOURCES, type KnownContact } from "@/lib/known-contact";
 
 // Warm-lead plan PR B1: "Priya re-opened your card".
 
@@ -80,6 +80,30 @@ describe("what counts as coming back", () => {
     const now = Date.parse("2026-09-10T15:20:00Z");
     expect(isReturnVisit(priya(), now)).toBe(false);
     expect(isReturnVisit(priya(), now + 15 * 60_000)).toBe(true);
+  });
+
+  it("a contact the owner scanned or typed in has no capture visit: their first open is news at once", () => {
+    // Scanned at 15:00, texted the link, opened it at 15:05. Under the
+    // 30-minute rule alone that read as the capture visit, so the bell said
+    // "Looks like Sam…" with no contact on the row (walkthrough 2026-12-21).
+    const fiveMinLater = Date.parse("2026-09-10T15:05:00Z");
+    expect(isReturnVisit(priya({ addedByOwner: true, confidence: "link" }), fiveMinLater)).toBe(true);
+    expect(isReturnVisit(priya({ addedByOwner: false }), fiveMinLater)).toBe(false);
+  });
+
+  it("only owner-made sources count as added by the owner", () => {
+    const lead = (source: string | null) => ({ id: "l1", name: "Sam Lee", email: "sam@example.com", phone: null, card_owner: "dana-lee", created_at: "2026-09-10T15:00:00Z", status: null, tags: [], where_met: null, source });
+    const owner = { emails: new Set<string>(), phones: new Set<string>() };
+    const known = (source: string | null) => decideKnownContact([{ lead_id: "l1", bound_via: "link" }], [lead(source)], owner);
+    for (const s of ["manual", "scanner", "imported"]) expect(known(s)).toMatchObject({ kind: "known", addedByOwner: true });
+    for (const s of ["save_contact_conversion", "swift_connect", "qr", null]) expect(known(s)).toMatchObject({ kind: "known", addedByOwner: false });
+  });
+
+  it("the card-events route and the resolver read the same list", () => {
+    const events = readFileSync(join(process.cwd(), "src/app/api/card-events/route.ts"), "utf8");
+    expect(events).toContain("const addedByOwner = isOwnerAddedSource(leadSource);");
+    expect(OWNER_ADDED_SOURCES).toEqual(["manual", "scanner", "imported"]);
+    expect(readFileSync(join(process.cwd(), "src/lib/known-contact.ts"), "utf8")).toContain("card_owner, created_at, status, tags, where_met, source\")");
   });
 
   it("never names a Free lead locked behind the monthly cap", () => {

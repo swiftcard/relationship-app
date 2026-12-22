@@ -87,7 +87,7 @@ describe("the same activity the teammate sees — the rules agree", () => {
   for (const guard of [
     "!bd.superseded_at && !bd.wrong_at &&",
     '!(bd.bound_via === "link" && ((bd.link_device_index as number | null) ?? 1) > 1)',
-    "const LEAD_IN_MS = 2 * 60 * 60 * 1000;",
+    "(leadIn ? SHARE_LEAD_IN_MS : 0)",
     'since((bd.bound_at as string | null) ?? ',
     '.eq("visitor_id", bd.visitor_id as string).or(',
   ]) {

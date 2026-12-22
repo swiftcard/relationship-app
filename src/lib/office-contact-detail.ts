@@ -4,7 +4,7 @@ import { followUpState, type FollowUpStep } from "@/lib/lead-followup";
 import { REPLY_PAUSE_TAG } from "@/lib/lead-tags";
 import { CRON_HOUR_UTC } from "@/lib/cron-schedule";
 import { isOwnersOwnDetails, ownerContactKeys, samePersonLeadIds } from "@/lib/known-contact";
-import { VIEW_VISIT_WINDOW_MS } from "@/lib/view-window";
+import { VIEW_VISIT_WINDOW_MS, SHARE_LEAD_IN_MS } from "@/lib/view-window";
 import type {
   ContactTimelineEvent,
   ContactTimelineMessage,
@@ -151,10 +151,9 @@ async function contactEvents(
     if (!probe.error) cols = `${cols}, lead_confidence, target_label`;
   }
 
-  // The visit that led to sharing starts before the share itself.
-  const LEAD_IN_MS = 2 * 60 * 60 * 1000;
+  // The visit that led to sharing starts before the share itself (view-window.ts).
   const since = (iso: string | null | undefined, leadIn: boolean) =>
-    iso ? new Date(new Date(iso).getTime() - (leadIn ? LEAD_IN_MS : 0)).toISOString() : null;
+    iso ? new Date(new Date(iso).getTime() - (leadIn ? SHARE_LEAD_IN_MS : 0)).toISOString() : null;
   // The same person's other contact rows on these cards (they shared twice):
   // events are stamped with the newest, and are this person's all the same
   // (lib/known-contact samePersonLeadIds, the member's route too).
