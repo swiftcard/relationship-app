@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 // match the code. Update LAST_UPDATED whenever the policy meaningfully changes
 // (CalOPPA requires an effective date).
 
-const LAST_UPDATED = "December 17, 2026";
+const LAST_UPDATED = "December 22, 2026";
 
 function H2({ children }: { children: React.ReactNode }) {
   return <h2 className="text-[1.25rem] font-bold tracking-[-0.01em] text-slate-900 mt-12 mb-3">{children}</h2>;
@@ -87,6 +87,7 @@ export default function PrivacyPage() {
           <LI><strong>Account details:</strong> your name and email address when you sign up (or the profile shared by Google if you sign in with Google).</LI>
           <LI><strong>Card content:</strong> everything you choose to put on your card or Swift Links page: name, title, company, phone numbers, email, website, address, photo, logo, bio, and social links. This content is public by design. Anyone with your card link can see it.</LI>
           <LI><strong>Contacts you collect:</strong> when someone fills out the &quot;share your info&quot; form on your card, their name, phone, email, company, and message are stored in your account&apos;s contact list.</LI>
+          <LI><strong>Filling a share form with Google or Apple:</strong> if you tap &quot;Continue with Google&quot; or &quot;Continue with Apple&quot; on someone&apos;s share form, Google or Apple sends us the name and email address of the account you choose, and we put them into the form on your screen. We don&apos;t keep them, and nothing reaches the card owner unless you then tap the form&apos;s share button. If Apple gives us a &quot;Hide My Email&quot; relay address, we leave the email box empty. This doesn&apos;t sign you in or create a SwiftCard account.</LI>
           <LI><strong>Payment details:</strong> handled entirely by Stripe. We never see or store your card number.</LI>
           <LI><strong>Business-card photos:</strong> if you use the AI card scanner, the photo you take is sent to one of our AI providers (OpenAI, Google or Anthropic, described under &quot;Who we share it with&quot;) to extract the contact details, then used only to create the contact. Because the card belongs to someone else, that photo can contain their personal details; we ask your permission before the first time anything is sent, and you can decline.</LI>
           <LI><strong>Messages to us:</strong> anything you send through the contact form, feedback, or support.</LI>

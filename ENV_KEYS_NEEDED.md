@@ -201,6 +201,7 @@ the feature behind it degrades quietly when unset.
 | `STRIPE_RETENTION_DISCOUNT_COUPON_ID` | Optional override for the 50%-off-3-months coupon (`/api/stripe/subscription/discount`). ONE coupon serves both doors — the delete-account flow and the Billing cancel flow. Unset = the route creates and reuses its own. (`STRIPE_RETENTION_COUPON_ID` and `/api/account/retain` were removed 2026-11-04 — nothing read them.) |
 | `APPLE_PUSH_KEY_ID` / `APPLE_PUSH_PRIVATE_KEY` / `APPLE_PUSH_TOPIC` / `APPLE_PUSH_SANDBOX` | Native iOS push. Unset = push is skipped; in-app bell notifications still work. |
 | `APPLE_SIGN_IN_CLIENT_ID` / `APPLE_SIGN_IN_KEY_ID` / `APPLE_SIGN_IN_PRIVATE_KEY` | Sign in with Apple (also see `docs/ios-review/SHELL-RUNBOOK.md`). |
+| `APPLE_FILL_CLIENT_ID` | Optional. The Services ID that "Continue with Apple" on the share-back forms sends visitors to Apple with (`src/lib/account-fill-server.ts`). Missing = `me.swiftcard.web`, the website's Services ID. |
 | `APP_STORE_ID` / `APP_STORE_COUNTRY` | App Store links in the native shell / marketing surfaces. |
 
 ---
@@ -291,6 +292,7 @@ All three must be set (`hasGoogleWalletConfig()` in `src/lib/google-wallet-confi
 |---|---|
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google Identity Services client ID for the "Sign in with Google" button (console.cloud.google.com → Credentials → OAuth client, Web; add `https://swiftcard.me` under Authorized JavaScript origins). Missing = the Google button shows "Google sign-in isn't configured. Use email, or try again later." |
 | `NEXT_PUBLIC_APPLE_SIGNIN_ENABLED` | Kill switch for the "Sign in with Apple" button. Only the literal `1` shows it (on in Production since 2026-08-07). Set it to `0` and redeploy when the Apple client secret has expired (about every 6 months), because a dead sign-in button is an App Review rejection. Missing = the button is hidden. |
+| `NEXT_PUBLIC_APPLE_FILL_ENABLED` | Shows "Continue with Apple" above the share-back forms, which fills a visitor's name and email from their Apple account. Only the literal `1` shows it. Turn it on only after adding `https://swiftcard.me/api/account-fill/apple` as a Return URL on the Services ID (Apple Developer → Identifiers → Services IDs → `me.swiftcard.web` → Sign in with Apple → Configure), then redeploy. Missing = the Apple button is hidden; "Continue with Google" needs no switch. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key (Cloudflare → Turnstile) for the email/password sign-up, sign-in and reset forms. Missing = no widget loads and forms send no token. **If Supabase's CAPTCHA switch (Auth → Attack Protection) is ON while this is unset, every email sign-up and password sign-in is refused.** Turn on the Supabase switch only after this key is live. |
 
 ## Monitoring, rate limits and visitor location

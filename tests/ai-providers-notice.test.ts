@@ -18,7 +18,10 @@ describe("who sees it", () => {
 
   it("starts on the day the privacy policy says it changed", () => {
     const page = readFileSync("src/app/privacy/page.tsx", "utf8");
-    expect(page).toContain('const LAST_UPDATED = "December 17, 2026"');
+    // On or after the change: a later edit to the policy moves the date on
+    // (December 22, 2026: the share form's Google / Apple fill).
+    const updated = page.match(/const LAST_UPDATED = "([^"]+)"/)?.[1] ?? "";
+    expect(Date.parse(updated)).toBeGreaterThanOrEqual(Date.parse("December 17, 2026"));
     expect(readFileSync("src/lib/ai-providers-notice.ts", "utf8")).toContain('AI_PROVIDERS_CHANGED_AT = "2026-12-17T');
   });
 

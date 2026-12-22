@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { getVisitorId, getVisitorInfo, hasSharedWith, markSharedWith } from "@/lib/visitor";
 import { triggerSignupNudgeWhenVisible } from "@/lib/nudge";
 import { outbox, isQueuedOffline } from "@/lib/offline-outbox";
+import AccountFillButtons from "@/components/AccountFillButtons";
+import type { AccountFill } from "@/lib/account-fill";
 
 // "queued": no signal, so the info is kept on the visitor's phone and sends by
 // itself once they're back online (lib/offline-outbox.ts). "offline": no
@@ -19,6 +21,9 @@ export default function LeadCaptureForm({
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const [alreadyShared, setAlreadyShared] = useState(false);
+  // True once the saved details below have been read, so the Google / Apple
+  // buttons decide whether to show from the form as the visitor finds it.
+  const [prefilled, setPrefilled] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", email: "", message: "" });
   // Which required box is empty. Pressing "Share My Info" with a blank name or
   // phone used to `return` silently, so the button simply did nothing — with
@@ -35,7 +40,20 @@ export default function LeadCaptureForm({
     setAlreadyShared(hasSharedWith(cardOwner));
     const v = getVisitorInfo();
     if (v) setForm((prev) => ({ ...prev, name: v.name, phone: v.phone, email: v.email }));
+    setPrefilled(true);
   }, [cardOwner]);
+
+  // "Continue with Google / Apple": fills name and email; the visitor still
+  // taps Share My Info (lib/account-fill.ts).
+  function applyAccountFill(fill: AccountFill) {
+    setForm((prev) => ({ ...prev, name: fill.name || prev.name, email: fill.email || prev.email }));
+    setMissing(null);
+    setTimeout(() => {
+      const name = document.getElementById("sc-lead-name") as HTMLInputElement | null;
+      const phone = document.getElementById("sc-lead-phone") as HTMLInputElement | null;
+      (!name?.value.trim() ? name : !phone?.value.trim() ? phone : null)?.focus();
+    }, 50);
+  }
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -144,6 +162,7 @@ export default function LeadCaptureForm({
     // put a visitor's name, phone and email into the URL, their history and the
     // access log. Same rule the sign-in form follows for passwords.
     <form onSubmit={handleSubmit} method="post" className="w-full space-y-3">
+      {prefilled && <AccountFillButtons needed={!(form.name.trim() && form.email.trim())} onFill={applyAccountFill} />}
       {/* The placeholders were the only labels these boxes had, and a
           placeholder disappears the moment someone types. */}
       <div>

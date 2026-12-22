@@ -8,6 +8,7 @@ import { verifyState, stateBoundToBrowser, oauthBindCookieName } from "@/lib/oau
 import { parseCardsParam } from "@/lib/crm-scope-server";
 import { isNativeGoogleLoginState } from "@/lib/native-google-login";
 import { handleNativeGoogleLoginCallback } from "@/lib/native-google-login-server";
+import { isAccountFillState, handleGoogleFillCallback } from "@/lib/account-fill-server";
 
 export const runtime = "nodejs";
 
@@ -27,6 +28,14 @@ export async function GET(request: NextRequest) {
   // never touch an integrations row. See src/lib/native-google-login.ts.
   if (isNativeGoogleLoginState(searchParams.get("state"))) {
     return handleNativeGoogleLoginCallback(request);
+  }
+
+  // ── "Continue with Google" on a share-back form — NOT a CRM connect ────────
+  // Same reason as above: this is the one registered swiftcard.me URI. A
+  // visitor's form fill carries no user and must never touch an integrations
+  // row, so it leaves before any CRM work (lib/account-fill-server.ts).
+  if (isAccountFillState(searchParams.get("state"))) {
+    return handleGoogleFillCallback(request);
   }
 
   // NATIVE RETURN LEG (set by /connect?native=1).

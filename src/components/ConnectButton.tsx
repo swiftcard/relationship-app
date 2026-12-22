@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 import { triggerSignupNudge } from "@/lib/nudge";
 import { getVisitorId, getVisitorInfo, markSharedWith } from "@/lib/visitor";
 import { outbox, isQueuedOffline } from "@/lib/offline-outbox";
+import AccountFillButtons from "@/components/AccountFillButtons";
+import type { AccountFill } from "@/lib/account-fill";
 
 export default function ConnectButton({
   cardOwner,
@@ -51,6 +53,12 @@ export default function ConnectButton({
   function closeModal() {
     setOpen(false);
     triggerSignupNudge("share_info");
+  }
+
+  // "Continue with Google / Apple": fills name and email; the visitor still
+  // taps Send (lib/account-fill.ts).
+  function applyAccountFill(fill: AccountFill) {
+    setForm((f) => ({ ...f, name: fill.name || f.name, email: fill.email || f.email }));
   }
 
   async function submit(e: React.FormEvent) {
@@ -170,6 +178,7 @@ export default function ConnectButton({
                     </div>
                   ) : (
                     <>
+                      <AccountFillButtons needed={!(form.name.trim() && form.email.trim())} onFill={applyAccountFill} />
                       <input type="text" placeholder="Your name *" required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className={inputCls} />
                       <input type="tel" placeholder="Your phone *" required value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} className={inputCls} />
                       <input type="email" placeholder="Your email (optional)" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} className={inputCls} />

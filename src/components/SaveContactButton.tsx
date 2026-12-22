@@ -20,6 +20,8 @@ import { outbox, isQueuedOffline } from "@/lib/offline-outbox";
 const MiniQR = dynamic(() => import("@/components/card-templates/MiniQR").then((m) => m.MiniQR), { ssr: false });
 import MadeWithSwiftCard from "@/components/MadeWithSwiftCard";
 import { SCAN_SAVED_EVENT } from "@/lib/scan-saved-event";
+import AccountFillButtons from "@/components/AccountFillButtons";
+import type { AccountFill } from "@/lib/account-fill";
 
 interface Person {
   name: string;
@@ -402,6 +404,19 @@ export default function SaveContactButton({
     }
   }
 
+  // "Continue with Google / Apple" above the boxes: the account's name and
+  // email go in, the visitor still taps Share (lib/account-fill.ts). Focus
+  // moves to the first box still empty, usually the phone.
+  function applyAccountFill(fill: AccountFill) {
+    setForm((f) => ({ ...f, name: fill.name || f.name, email: fill.email || f.email }));
+    setShareErr(null);
+    setShareMissing(null);
+    setTimeout(() => {
+      const next = !nameRef.current?.value.trim() ? nameRef.current : !phoneRef.current?.value.trim() ? phoneRef.current : null;
+      next?.focus();
+    }, 50);
+  }
+
   async function shareBack(e: React.FormEvent) {
     e.preventDefault();
     if (!form.name.trim()) {
@@ -638,6 +653,7 @@ export default function SaveContactButton({
                     HTML default without a method is GET — which would put this
                     visitor's name, phone and email in the URL and the history. */}
                 <form onSubmit={shareBack} method="post" className="space-y-3">
+                  <AccountFillButtons needed={!(form.name.trim() && form.email.trim())} onFill={applyAccountFill} />
                   <label htmlFor="sc-shareback-name" className="sr-only">Your name (required)</label>
                   <input
                     ref={nameRef}
