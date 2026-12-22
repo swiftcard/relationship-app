@@ -35,6 +35,7 @@ import { buildCardData } from "@/lib/card-data";
 import { buildConnectLinks } from "@/lib/social-url";
 import { cardLinkRows } from "@/lib/swiftlink-tiles";
 import SignupNudgeHost from "@/components/SignupNudgeHost";
+import ShareAsYouPrompt from "@/components/ShareAsYouPrompt";
 import ReportCardLink from "@/components/ReportCardLink";
 import { SwiftCardIcon } from "@/components/SwiftCardLogo";
 import { PUBLIC_PAGE_META } from "@/lib/universal-links";
@@ -423,6 +424,10 @@ export default async function CardPage({
         <ScanSaveContact username={profile.username} source={source} joinVisit={joinVisit} suppressTracking={isOwnerView} />
       )}
       {!isEmbed && !isOwnerView && <SignupNudgeHost cardUsername={profile.username} />}
+      {/* "Share as you": someone who shared on another SwiftCard is offered,
+          once, to share with this owner too (lib/share-as-you.ts). Same rule
+          as the view tracker: never the owner's own view or the /preview frame. */}
+      {!isEmbed && !isOwnerView && <ShareAsYouPrompt cardOwner={profile.username} ownerFirstName={firstName} source={source} />}
 
       {/* Business card — socials live in Swift Links, not on the card.
           The one-line "swipe down" hint that sat under it, and the tightened

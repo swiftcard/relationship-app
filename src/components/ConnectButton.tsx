@@ -136,7 +136,7 @@ export default function ConnectButton({
           sheet opened clipped in the middle of the page (2026-09-16 audit). */}
       {open && typeof document !== "undefined" && createPortal(
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center pt-[env(safe-area-inset-top)]" style={{ background: "rgba(0,0,0,0.5)" }} onClick={(e) => e.target === e.currentTarget && closeModal()}>
-          <div className="w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-6 max-h-[calc(100dvh-env(safe-area-inset-top))] overflow-y-auto" style={{ background: "#FAF7F2", border: "1px solid #E4DDD4", paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}>
+          <div role="dialog" aria-modal="true" aria-label={`Reach out to ${ownerFirstName}`} className="w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-6 max-h-[calc(100dvh-env(safe-area-inset-top))] overflow-y-auto" style={{ background: "#FAF7F2", border: "1px solid #E4DDD4", paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}>
             {status === "done" ? (
               <div className="text-center py-4">
                 <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3">

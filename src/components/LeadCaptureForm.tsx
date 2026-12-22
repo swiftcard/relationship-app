@@ -43,6 +43,16 @@ export default function LeadCaptureForm({
     setPrefilled(true);
   }, [cardOwner]);
 
+  // A share made elsewhere on the page (the "Share as you" sheet) settles
+  // this form too, instead of leaving it asking for what was just sent.
+  useEffect(() => {
+    function onShared(e: Event) {
+      if ((e as CustomEvent<{ owner?: string }>).detail?.owner === cardOwner) setAlreadyShared(true);
+    }
+    window.addEventListener("sc:shared", onShared);
+    return () => window.removeEventListener("sc:shared", onShared);
+  }, [cardOwner]);
+
   // "Continue with Google / Apple": fills name and email; the visitor still
   // taps Share My Info (lib/account-fill.ts).
   function applyAccountFill(fill: AccountFill) {

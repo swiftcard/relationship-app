@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { usePhotoTone } from "@/components/usePhotoTone";
 import { useIsNativeApp } from "@/lib/platform";
 import ConnectButton from "@/components/ConnectButton";
+import ShareAsYouPrompt from "@/components/ShareAsYouPrompt";
 import SocialIcons, { type BrandSocial } from "@/components/SocialIcons";
 import { SwiftCardIcon } from "@/components/SwiftCardLogo";
 import SwiftLinkButtons from "@/components/SwiftLinkButtons";
@@ -889,6 +890,12 @@ export default function SwiftLinkProfile({
           <div className="w-full mt-6">
             <ConnectButton cardOwner={username} ownerFirstName={firstName} accent={accent} accentText={accentText} />
           </div>
+          {/* "Share as you": someone who shared on another SwiftCard is offered,
+              once, to share with this owner too (lib/share-as-you.ts). Never
+              in the editor's preview, nor where this page records nothing. */}
+          {!embedded && !suppressTracking && trackFor && (
+            <ShareAsYouPrompt cardOwner={username} ownerFirstName={firstName} source={trackSource} accent={accent} accentText={accentText} />
+          )}
 
           {/* Quiet link to this person's full SwiftCard, right under Connect
               (owner order 2026-11-06: it used to sit at the very bottom of the
