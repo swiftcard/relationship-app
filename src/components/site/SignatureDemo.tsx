@@ -174,8 +174,8 @@ export default function SignatureDemo() {
         </div>
         <div className="p-6 sm:p-8 text-slate-700">
           <div className="text-[0.8125rem] space-y-1.5 pb-3 border-b border-slate-100">
-            <p><span className="text-slate-400">To:</span> sarah@acme.com</p>
-            <p><span className="text-slate-400">Subject:</span> Great connecting today</p>
+            <p><span className="text-slate-500">To:</span> sarah@acme.com</p>
+            <p><span className="text-slate-500">Subject:</span> Great connecting today</p>
           </div>
           <div className="pt-5 text-[0.90625rem] leading-relaxed space-y-3">
             <p>Hi Sarah,</p>

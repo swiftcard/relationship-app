@@ -11,7 +11,17 @@
 .hp {
   --hp-ink: #0B1022;
   --hp-ink-2: #3B4256;
-  --hp-ink-3: #6B7288;
+  /* Contrast (WCAG 1.4.3, audit 2026-12-23): the muted grey measured 4.46:1
+     on the soft sections and 3.86:1 on their blue glow; this one is 5.29:1
+     and 4.58:1. */
+  --hp-ink-3: #5F6680;
+  /* Tailwind's slate-500 (#62748e) is the site's secondary text, and on the
+     soft sections (#F5F7FB, 4.44:1), #EFF3FB (4.28:1) and the blue glow
+     (3.84:1) it fell short of 4.5:1 on ~75 elements. Inside .hp only (the
+     marketing pages; the app never renders it) it is one step darker:
+     5.83:1 on white, 5.43:1 soft, 5.24:1 #EFF3FB, 4.70:1 glow. No marketing
+     dark section uses slate-500 text (the dark footer uses white/55). */
+  --color-slate-500: #56667f;
   --hp-soft: #F5F7FB;
   --hp-line: rgba(11, 16, 34, 0.08);
   --hp-navy: #080B18;
@@ -258,10 +268,12 @@
 .hp-ai-slide { opacity: 0; transform: scale(.965) translateY(8px);
   transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
 .hp-ai-slide.is-on { opacity: 1; transform: none; }
-.hp-ai-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(11,16,34,.18); transition: transform .3s, background .3s; padding: 0; }
-.hp-ai-dot[data-on] { background: var(--rd-aurora); transform: scale(1.35); }
-.hp-ai-dot::after { content: ""; position: absolute; inset: -8px; } /* a finger-sized target around a small dot */
-.hp-ai-dot { position: relative; }
+/* The button IS the 24px target (WCAG 2.5.8); the 8px dot is drawn inside it.
+   It used to be an 8px button with a bigger ::after, which measured 8×8 and
+   whose neighbours' areas overlapped (audit 2026-12-23). */
+.hp-ai-dot { position: relative; width: 24px; height: 24px; padding: 0; border-radius: 999px; background: none; }
+.hp-ai-dot::before { content: ""; position: absolute; left: 8px; top: 8px; width: 8px; height: 8px; border-radius: 999px; background: rgba(11,16,34,.18); transition: transform .3s, background .3s; }
+.hp-ai-dot[data-on]::before { background: var(--rd-aurora); transform: scale(1.35); }
 
 /* The uploaded card: a photo with a scan light passing over it. */
 .hp-ai-photo { position: relative; background: #fff; padding: 6px; border-radius: 14px; transform: rotate(-3deg);

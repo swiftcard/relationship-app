@@ -315,7 +315,7 @@ const PRODUCTS: Record<string, Product> = {
               <span className="w-7 h-7 flex items-center justify-center shrink-0">{it.logo}</span>
               <span className="min-w-0">
                 <span className="block text-slate-800 text-[0.78125rem] font-bold leading-tight truncate">{it.name}</span>
-                <span className="block text-slate-400 text-[0.65625rem] leading-tight truncate">{it.short}</span>
+                <span className="block text-slate-500 text-[0.65625rem] leading-tight truncate">{it.short}</span>
               </span>
             </div>
           ))}

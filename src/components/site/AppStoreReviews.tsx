@@ -78,7 +78,7 @@ export default async function AppStoreReviews() {
             came from. Without it, a filtered wall of five stars next to a
             number reads as "this is everything", which is the misrepresentation
             the rule is about. */}
-        <p className="text-slate-400 text-[0.78125rem] text-center mt-8 max-w-xl mx-auto leading-relaxed">
+        <p className="text-slate-500 text-[0.78125rem] text-center mt-8 max-w-xl mx-auto leading-relaxed">
           Reviews written on the App Store, shown here when they&apos;re rated {MIN_DISPLAY_RATING} stars or
           higher{rating ? ". The score above is Apple's own, across every rating the app has received" : ""}.
         </p>

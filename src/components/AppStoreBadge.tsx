@@ -173,6 +173,10 @@ export function GetTheAppBadge({ size = "sm", className = "", onClick }: { size?
     <NativeHidden>
       <Link
         href="/download"
+        // No prefetch: on a phone /download answers with a redirect to the
+        // App Store or Google Play, which a prefetch cannot follow, so every
+        // page with this badge logged a failed request (audit 2026-12-23).
+        prefetch={false}
         onClick={onClick}
         className={`sc-appstore-badge sc-store-get relative overflow-hidden inline-flex items-center ${s.gap} ${s.radius} ${s.pad} transition-colors ${className}`}
       >

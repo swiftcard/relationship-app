@@ -192,6 +192,10 @@ export default function SignatureMiniBuilder({ linkedinEnabled = false }: { link
           type="button"
           onClick={() => { reset(); setStep(0); setOpen(true); }}
           className="rd-btn rd-btn-primary rd-btn-lg"
+          // .rd-btn never wraps, and at 390px this label needs 360px inside a
+          // 350px button, so it was cut off (audit 2026-12-23). It wraps to two
+          // lines on a phone and stays one line wherever it fits.
+          style={{ whiteSpace: "normal", lineHeight: 1.25, textAlign: "center" }}
         >
           See how your Swift Signature would look
         </button>

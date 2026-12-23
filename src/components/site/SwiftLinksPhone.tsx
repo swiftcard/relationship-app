@@ -80,7 +80,7 @@ export default function SwiftLinksPhone() {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="flex items-center gap-1.5 text-slate-400 text-[0.75rem] font-medium">
+      <div className="flex items-center gap-1.5 text-slate-500 text-[0.75rem] font-medium">
         <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M12 5v14M12 19l-4-4M12 19l4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
         Scroll on phone to view
       </div>
@@ -112,8 +112,15 @@ export default function SwiftLinksPhone() {
       >
         <div ref={boxRef} className="relative flex-1 min-h-0 overflow-hidden">
           <div
-            className="absolute top-0 left-0 overflow-y-auto rd-scrollbar-none"
+            className="absolute top-0 left-0 overflow-y-auto rd-scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#2563EB]"
             data-swiftlinks-phone-scroll
+            // Keyboard users scroll it too (WCAG 2.1.1; axe
+            // scrollable-region-focusable flagged it, audit 2026-12-23): it is
+            // one tab stop with a name, and the arrow keys scroll it. The page
+            // inside stays inert.
+            tabIndex={0}
+            role="region"
+            aria-label="Sample Swift Links page. Use the arrow keys to scroll."
             style={{
               // The screen's height in PAGE pixels: scaled down, it fills the
               // screen exactly.

@@ -250,7 +250,7 @@ function CreatePanel() {
 
 function Dots({ items, idx, pick, label }: { items: { key: string; label: string }[]; idx: number; pick: (i: number) => void; label: string }) {
   return (
-    <div className="mt-4 flex items-center justify-center gap-2" role="group" aria-label={label}>
+    <div className="mt-2 flex items-center justify-center" role="group" aria-label={label}>
       {items.map((d, i) => (
         <button
           key={d.key}
