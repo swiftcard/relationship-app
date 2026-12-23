@@ -263,10 +263,12 @@ export default function Home() {
               footer also reads. */}
           <Section id="built-for" tone="paper-2" labelledBy="built-for-title">
             <SectionHeader id="built-for-title" label="Built for" title="People who meet people for a living." lede="See how it works in your line of work." />
-            <ul className="mt-8 flex flex-wrap gap-3 list-none p-0">
+            <ul className="mt-8 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-3 lg:grid-cols-4">
               {FOR_PAGES.map((f) => (
                 <li key={f.href}>
-                  <Link href={f.href} prefetch={false} className="mk-chip">{f.label}</Link>
+                  <Link href={f.href} prefetch={false} className="mk-chip">
+                    {f.label}<span aria-hidden="true" className="mk-chip-arrow">→</span>
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -180,7 +180,13 @@ describe("the price, Built for, Teams and the close (step 8c)", () => {
             return { labelled: sec.getAttribute("aria-labelledby") === h2.id, text: h2.textContent, color: getComputedStyle(h2).color };
           };
           const builtFor = document.getElementById("built-for")!;
-          const chips = [...builtFor.querySelectorAll("a.mk-chip")].map((a) => ({ href: a.getAttribute("href"), h: box(a).height, r: box(a).right, l: box(a).left }));
+          const chips = [...builtFor.querySelectorAll("a.mk-chip")].map((a) => {
+            // Lines the job's name takes (its text node, not the arrow).
+            const range = document.createRange();
+            range.selectNodeContents(a.firstChild!);
+            const tops = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+            return { href: a.getAttribute("href"), h: box(a).height, r: box(a).right, l: box(a).left, w: box(a).width, lines: tops.size };
+          });
           const teams = document.getElementById("teams")!;
           const buttons = [...teams.querySelectorAll("a.mk-btn")].map((a) => ({ text: a.textContent, href: a.getAttribute("href"), h: box(a).height }));
           const close = document.querySelector("section[aria-labelledby='get-started']")!;
@@ -219,6 +225,13 @@ describe("the price, Built for, Teams and the close (step 8c)", () => {
         // Built for: one tappable chip per /for page, none off the screen.
         expect(m.builtFor.labelled).toBe(true);
         expect(m.chips.map((c) => c.href)).toEqual(FOR_PAGES.map((f) => f.href));
+        // An even grid, never a lone tile in a wrapping row: 2 columns on a
+        // phone, 3 from 768, 4 from 1024, every tile the same width.
+        const columns = new Set(m.chips.map((c) => Math.round(c.l))).size;
+        expect(columns).toBe(width >= 1024 ? 4 : width >= 768 ? 3 : 2);
+        const ws = m.chips.map((c) => c.w);
+        expect(Math.max(...ws) - Math.min(...ws)).toBeLessThanOrEqual(1);
+        for (const c of m.chips) expect(c.lines, `${c.href} on ${c.lines} lines`).toBeLessThanOrEqual(width >= 390 ? 1 : 2);
         for (const c of m.chips) {
           expect(c.h).toBeGreaterThanOrEqual(44);
           expect(c.l).toBeGreaterThanOrEqual(0);
