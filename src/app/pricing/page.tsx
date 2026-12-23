@@ -214,7 +214,7 @@ export default function PricingPage() {
               price — the same branch PlanCards uses. "Free for your first
               14 days" above a "billing starts today" button contradicted
               itself. */}
-          <ProPlanCard offTab={mobileTier !== "pro"} reveal
+          <ProPlanCard offTab={mobileTier !== "pro"} reveal popularBadge={false}
             price={<div {...gate}><ProWebPrice annual={annual} trial={trialOk && !onOffice && !onPaidPro} /></div>}>
               <div {...gate}>
               {onOffice || onPaidPro ? (

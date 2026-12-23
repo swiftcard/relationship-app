@@ -59,14 +59,14 @@ const FOR_VERTICALS: Record<string, Vertical> = {
     metaTitle: "Digital Business Card for Real Estate Agents & Realtors",
     metaDesc: "The digital business card built for realtors: share it at open houses with a QR or tap, capture every buyer's info, and follow up automatically. Free to start.",
     h1: <>The digital business card that <A>works the open house</A> with you.</>,
-    sub: "Every buyer who walks in can scan your QR, save your contact, and share theirs back. Their name, phone, and email go straight into your pipeline with the property and time attached. No sign-in sheet, no lost paper cards.",
+    sub: "Every buyer who walks in can scan your QR, save your contact, and share theirs back. Their name, phone, and email go straight into your contacts with the time they shared. Tag the open house first and each one is saved with where you met. No sign-in sheet, no lost paper cards.",
     pains: [
       { t: "The sign-in sheet lies", d: "Half the names are scribbles, half the numbers have a digit missing, and nobody transcribes it before Monday." },
       { t: "Paper cards get tossed", d: "You hand out 40 cards at a caravan, and 38 end up in a cupholder. The two that matter can't remember which agent you were." },
       { t: "Follow-up slips", d: "The buyer you clicked with on Sunday gets your first text on Thursday, after they've signed with someone faster." },
     ],
     scenes: [
-      { t: "Open houses", d: "Print your QR by the door or hold up the Apple Wallet pass. Every visitor lands in your contacts tagged with where and when they scanned." },
+      { t: "Open houses", d: "Print your QR by the door or hold up the Apple Wallet pass. Tap \"At an event? Tag today's contacts\" before the first visitor, and everyone who shares their details that day is saved with the open house and the time." },
       { t: "Showings & caravans", d: "Tap your NFC card on their phone and your card opens instantly, no app needed. It works even when they're holding keys, a leash, and a coffee." },
       { t: "Listing presentations", d: "Your Swift Links page carries your active listings, reviews, and booking link. It's one URL that's always current, unlike a printed flyer." },
       { t: "Every email you send", d: "Swift Signature puts your live card at the bottom of every message, so sellers and referrals can save you in one tap." },

@@ -40,13 +40,13 @@ type Row = { label: string; swiftcard: string; linktree: string; popl: string; b
 // as of publish — verify current pricing directly with them before switching,
 // since plans and prices change. SwiftCard's numbers are the same ones live on /pricing.
 const ROWS: Row[] = [
-  { label: "Starting price", swiftcard: "Free", linktree: "Free (12% fee on sales)", popl: "Free", blinq: "Free" },
-  { label: "Cheapest paid plan", pricing: true, swiftcard: `${PRO}/mo`, linktree: "$8/mo (Starter)", popl: "$7.99/mo (Pro)", blinq: "~$3–10/mo (Premium, by billing term)" },
+  { label: "Starting price", swiftcard: "Free", linktree: "Free", popl: "Not listed", blinq: "Free" },
+  { label: "Cheapest paid plan", pricing: true, swiftcard: `${PRO}/mo`, linktree: "Starter and up (price varies by region)", popl: "Quoted by their sales team", blinq: "$7.33–$9.99/mo (Premium, annual or monthly)" },
   { label: "Built-in lead CRM (notes, history, follow-ups)", swiftcard: "✓", linktree: "✗", popl: "Via 3rd-party integrations", blinq: "Via 3rd-party integrations" },
   { label: "Automated follow-up sequences (email + text)", swiftcard: "✓", linktree: "✗", popl: "✗", blinq: "✗" },
   { label: "NFC tap-to-share", swiftcard: "✓", linktree: "✗", popl: "✓", blinq: "✓" },
   { label: "Custom card designer", swiftcard: "✓ (Pro)", linktree: "N/A (link-in-bio, not a card)", popl: "Limited", blinq: "✓" },
-  { label: "Team/office pricing", pricing: true, swiftcard: `${SEAT}/seat/mo · min ${MIN_SEATS} seats`, linktree: "N/A", popl: "$5/user/mo · min 5 seats", blinq: "$4.99/user/mo · min 5 seats" },
+  { label: "Team/office pricing", pricing: true, swiftcard: `${SEAT}/seat/mo · min ${MIN_SEATS} seats`, linktree: "N/A", popl: "Quoted by their sales team", blinq: "$4.99–$6.99/card/mo · from 5 cards" },
 ];
 
 function Cell({ value, brand }: { value: string; brand?: boolean }) {
@@ -95,7 +95,7 @@ export default function ComparePage() {
             Looking for a Linktree alternative, or weighing Popl against Blinq? Here&apos;s how SwiftCard actually compares, with real numbers and no spin.
           </p>
           <p className="text-slate-500 text-xs max-w-xl mx-auto">
-            Competitor pricing and features come from their public pricing pages and may change, so confirm current details with them directly.
+            Competitor pricing and features come from their public pricing pages, checked in December 2026. A price a company doesn&apos;t publish isn&apos;t shown. Plans change, so confirm current details with them directly.
           </p>
         </div>
       </section>

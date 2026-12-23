@@ -77,7 +77,14 @@ describe("/compare doesn't quote our own price in the native shell", () => {
 
   it("competitor prices are untouched — it's OUR price Apple objects to", () => {
     const c = code("src/app/compare/page.tsx");
-    expect(c).toMatch(/\$8\/mo \(Starter\)/);
-    expect(c).toMatch(/\$7\.99\/mo \(Pro\)/);
+    // These were Linktree's "$8/mo (Starter)" and Popl's "$7.99/mo (Pro)".
+    // The owner's rule of 2026-12-23 keeps a competitor price only if it was
+    // read on that company's own pricing page (tests/marketing-claims-2026-12),
+    // and those two could not be; Blinq's could. The point is unchanged: a
+    // competitor's price is still in the table for the native shell to show.
+    expect(c).toMatch(/\$7\.33–\$9\.99\/mo \(Premium, annual or monthly\)/);
+    expect(c).toMatch(/\$4\.99–\$6\.99\/card\/mo/);
+    const rows = c.slice(c.indexOf("const ROWS"), c.indexOf("];", c.indexOf("const ROWS")));
+    expect(rows.match(/blinq: "[^"]*\$\d/g)?.length).toBeGreaterThanOrEqual(2);
   });
 });

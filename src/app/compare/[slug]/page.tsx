@@ -31,6 +31,13 @@ const MIN_SEATS = PLAN_LIMITS.OFFICE_MIN_SEATS;
 //  - Competitor facts come from their public pricing/feature pages as of
 //    publish, say so on the page, and stay conservative — a wrong claim about
 //    a competitor is both a credibility and a legal problem.
+//  - A competitor PRICE appears only if it was read on that company's own
+//    pricing page when written (owner, 2026-12-23: "verify each on the
+//    competitor's live site at the time of writing, or remove the specific
+//    numbers"). Checked 2026-12-23: Blinq and HiHello publish theirs (quoted
+//    below); Linktree's page lists no amounts (regional pricing), Popl quotes
+//    by sales call, and Mobilo's and Dot's could not be read reliably, so
+//    those four carry no numbers. Re-check before adding one back.
 //  - Rows quoting OUR price are wrapped in NativeHidden (App Review 3.1.1:
 //    the iOS shell must not show our pricing).
 //  - The FAQ copy doubles as FAQPage JSON-LD, one source.
@@ -76,8 +83,8 @@ const COMPETITORS: Record<string, Competitor> = {
       { label: "Built-in lead CRM (notes, history)", swiftcard: "✓", them: "✗" },
       { label: "Automated follow-up (email + text)", swiftcard: "✓", them: "✗" },
       { label: "NFC tap-to-share", swiftcard: "✓", them: "✗" },
-      { label: "Starting price", swiftcard: "Free", them: "Free (12% fee on storefront sales)" },
-      { label: "Cheapest paid plan", swiftcard: `${PRO}/mo`, them: "$8/mo (Starter)", pricing: true },
+      { label: "Starting price", swiftcard: "Free", them: "Free" },
+      { label: "Cheapest paid plan", swiftcard: `${PRO}/mo`, them: "Starter and up (price varies by region)", pricing: true },
     ],
     switchReasons: [
       { t: "Your bio link becomes a lead machine", d: "It does the same job Linktree does (links, socials, video tiles) and adds a \"Connect\" button that puts the visitor's name, phone, and email in your contacts." },
@@ -113,8 +120,8 @@ const COMPETITORS: Record<string, Competitor> = {
       { label: "Built-in lead CRM (notes, history, follow-ups)", swiftcard: "✓", them: "Via 3rd-party integrations" },
       { label: "Automated follow-up sequences (email + text)", swiftcard: "✓", them: "✗" },
       { label: "Link-in-bio page included", swiftcard: "✓ (Swift Links)", them: "Limited" },
-      { label: "Starting price", swiftcard: "Free", them: "Free" },
-      { label: "Cheapest paid plan", swiftcard: `${PRO}/mo`, them: "$7.99/mo (Pro)", pricing: true },
+      { label: "Starting price", swiftcard: "Free", them: "Not listed on their pricing page" },
+      { label: "Cheapest paid plan", swiftcard: `${PRO}/mo`, them: "Teams: quoted by their sales team", pricing: true },
     ],
     switchReasons: [
       { t: "Follow-up comes with the product", d: "Captured a lead at 2pm? Your check-in text goes out on schedule without Zapier, webhooks, or a second subscription." },
@@ -132,7 +139,7 @@ const COMPETITORS: Record<string, Competitor> = {
     faq: [
       { q: "Can I keep using my NFC card or tag?", a: "Yes. SwiftCard writes your card link to any NFC tag, including ones you already own. Tags store the link, so your card keeps working even after you edit it." },
       { q: "What does SwiftCard automate that Popl doesn't?", a: "Follow-up. When a lead shares their info, switch on your email and text sequence for them, and SwiftCard sends it on schedule (STOP-compliant). With Popl, you'd wire that up through third-party tools." },
-      { q: "How does pricing compare?", a: `Both start free. SwiftCard Pro is ${PRO}/month; Popl Pro lists at $7.99/month. For teams, SwiftCard is ${SEAT}/seat (minimum ${MIN_SEATS} seats) and Popl is $5/user (minimum 5). Plans change, so check current pricing with them.` },
+      { q: "How does pricing compare?", a: `SwiftCard is free to start, and Pro is ${PRO}/month. For teams, SwiftCard is ${SEAT}/seat (minimum ${MIN_SEATS} seats), listed openly. Popl's pricing page lists no prices: its team plans are quoted by its sales team. Plans change, so check current pricing with them.` },
       { q: "Do I need to buy anything to switch?", a: "No. Create your card free and share it right away by QR, link, or Apple Wallet. NFC is optional." },
       { q: "Can my team switch together?", a: "Yes. SwiftCard Office gives every teammate an on-brand card, with their own leads, under one admin dashboard. There's no limit on seats." },
     ],
@@ -151,7 +158,7 @@ const COMPETITORS: Record<string, Competitor> = {
       { label: "Automated follow-up sequences (email + text)", swiftcard: "✓", them: "✗" },
       { label: "Link-in-bio page included", swiftcard: "✓ (Swift Links)", them: "Limited" },
       { label: "Starting price", swiftcard: "Free", them: "Free" },
-      { label: "Cheapest paid plan", swiftcard: `${PRO}/mo`, them: "~$3–10/mo (Premium, by billing term)", pricing: true },
+      { label: "Cheapest paid plan", swiftcard: `${PRO}/mo`, them: "$7.33–$9.99/mo (Premium, annual or monthly)", pricing: true },
     ],
     switchReasons: [
       { t: "The card feeds a real pipeline", d: "Every captured contact lands in a built-in CRM with notes, tags, and follow-up status. You don't end up with a CSV you keep promising yourself you'll import somewhere." },
@@ -169,7 +176,7 @@ const COMPETITORS: Record<string, Competitor> = {
     faq: [
       { q: "Can I recreate my Blinq card design on SwiftCard?", a: "Yes. Pick from designer templates and customize colors, fonts, photo, and logo. Pro users can even upload a picture of any card design (including a physical card), and SwiftCard's AI rebuilds it with your details." },
       { q: "What does SwiftCard do after someone saves my card?", a: "They can share their info back. It lands in your built-in CRM tagged with the time and source, and the email or text follow-up you switch on for them takes it from there. That after-the-tap layer is the difference." },
-      { q: "How does pricing compare?", a: `Both start free. SwiftCard Pro is ${PRO}/month flat; Blinq Premium runs roughly $3–10/month depending on billing term. Plans change, so check current pricing with them.` },
+      { q: "How does pricing compare?", a: `Both start free. SwiftCard Pro is ${PRO}/month flat; Blinq Premium is $9.99/month, or $7.33/month billed annually. Plans change, so check current pricing with them.` },
       { q: "Does SwiftCard work without an app for the other person?", a: "Yes. Your card opens in any browser, and saving your contact or sharing theirs back takes one tap, with nothing to install." },
       { q: "Is there a team version?", a: `Yes. SwiftCard Office gives every teammate an on-brand card and their own lead book, all under one admin dashboard. It's ${SEAT}/seat/month, with a minimum of ${MIN_SEATS} seats and no maximum.` },
     ],
@@ -188,7 +195,7 @@ const COMPETITORS: Record<string, Competitor> = {
       { label: "Automated follow-up sequences (email + text)", swiftcard: "✓", them: "✗" },
       { label: "Link-in-bio page included", swiftcard: "✓ (Swift Links)", them: "Limited" },
       { label: "Starting price", swiftcard: "Free", them: "Free" },
-      { label: "Cheapest paid plan", swiftcard: `${PRO}/mo`, them: "$6+/mo (Professional)", pricing: true },
+      { label: "Cheapest paid plan", swiftcard: `${PRO}/mo`, them: "$6–$8/mo (Professional, yearly or monthly)", pricing: true },
     ],
     switchReasons: [
       { t: "From contact exchange to pipeline", d: "SwiftCard doesn't stop at swapping details. Every captured contact gets notes, full history, and a follow-up sequence you can switch on in one tap." },
@@ -207,7 +214,7 @@ const COMPETITORS: Record<string, Competitor> = {
       { q: "Does SwiftCard do email signatures like HiHello?", a: "Yes. Swift Signature turns your card into an email signature for Gmail, Outlook, and Apple Mail: a live image of your card that links to your card page. It's on every plan." },
       { q: "What's the biggest difference from HiHello?", a: "What happens after the exchange. SwiftCard captures leads into a built-in CRM and runs automated email and text follow-up sequences. HiHello focuses on the card and signature, and the pipeline layer is where SwiftCard goes further." },
       { q: "Can I have different cards for different roles?", a: "Yes. SwiftCard Pro includes unlimited cards, each with its own URL, design, links page, contacts, and analytics." },
-      { q: "How does pricing compare?", a: `Both start free. SwiftCard Pro is ${PRO}/month; HiHello's paid plans start around $6/month. Plans change, so check current pricing with them.` },
+      { q: "How does pricing compare?", a: `Both start free. SwiftCard Pro is ${PRO}/month; HiHello Professional is $8/month, or $6/month billed yearly. Plans change, so check current pricing with them.` },
       { q: "Do recipients need the app?", a: "No. Your card opens in the browser on any phone, and saving your contact takes one tap." },
     ],
   },
@@ -226,9 +233,9 @@ const COMPETITORS: Record<string, Competitor> = {
       { label: "Automated follow-up sequences (email + text)", swiftcard: "✓", them: "✗" },
       { label: "Link-in-bio page included", swiftcard: "✓ (Swift Links)", them: "✗" },
       { label: "Card link format", swiftcard: "swiftcard.me/FirstLast-Company", them: "Tracking-style redirect link" },
-      { label: "Billing", swiftcard: "Monthly or annual, cancel anytime", them: "Paid plans billed annually" },
+      { label: "Billing", swiftcard: "Monthly or annual, cancel anytime", them: "See their pricing page" },
       { label: "Starting price", swiftcard: "Free", them: "Free" },
-      { label: "Cheapest paid plan", swiftcard: `${PRO}/mo`, them: "$3/user/mo (Pro, billed annually)", pricing: true },
+      { label: "Cheapest paid plan", swiftcard: `${PRO}/mo`, them: "See their pricing page", pricing: true },
     ],
     switchReasons: [
       { t: "Pay month to month, leave in two taps", d: "SwiftCard Pro is a flat monthly plan (or annual, your choice). On iPhone, Apple bills the subscription and you cancel it in Settings, with no support ticket and no surprise renewal." },
@@ -246,7 +253,7 @@ const COMPETITORS: Record<string, Competitor> = {
     faq: [
       { q: "Do I need to buy a card to use SwiftCard?", a: "No. The free plan shares by QR code, link, Apple Wallet, and Apple Watch. NFC is optional and works with any blank NFC tag, including hardware you already own." },
       { q: "Can I keep my Mobilo NFC card?", a: "Yes. An NFC card stores a link, and SwiftCard writes your new card link to any tag. Tap it and your SwiftCard opens." },
-      { q: "How does pricing compare?", a: `Both start free. SwiftCard Pro is ${PRO}/month, or less on the annual plan, with a free trial. Mobilo's Pro plan lists at $3 per user per month billed annually, and their cards are sold separately. Plans change, so check current pricing with them.` },
+      { q: "How does pricing compare?", a: `Both start free. SwiftCard Pro is ${PRO}/month, or less on the annual plan, with a free trial. Mobilo sells its physical cards alongside its software plans, so check their pricing page for current prices.` },
       { q: "How do I cancel SwiftCard?", a: "On iPhone, Apple manages the subscription: cancel in the iPhone Settings app under your name → Subscriptions. On the web, cancel from Settings → Plan and billing. Either way, it takes effect at the end of the period you paid for." },
       { q: "Does SwiftCard work for a team?", a: `Yes. SwiftCard Office gives every teammate an on-brand card, with their own leads, under one admin dashboard. It's ${SEAT} per seat per month, with a minimum of ${MIN_SEATS} seats.` },
     ],
@@ -299,15 +306,15 @@ const COMPETITORS: Record<string, Competitor> = {
     rows: [
       { label: "Digital business card", swiftcard: "✓", them: "✓" },
       { label: "Free to start without buying hardware", swiftcard: "✓", them: "✗ (profile is free after a device purchase)" },
-      { label: "NFC tap-to-share", swiftcard: "✓ (works with any blank NFC tag)", them: "✓ (their devices, from $30)" },
+      { label: "NFC tap-to-share", swiftcard: "✓ (works with any blank NFC tag)", them: "✓ (their own devices)" },
       { label: "Apple Wallet and Apple Watch", swiftcard: "✓", them: "Limited" },
       { label: "Lead capture (share-back form)", swiftcard: "✓", them: "Paid tiers" },
       { label: "Built-in lead CRM (notes, history, follow-ups)", swiftcard: "✓", them: "Team plans" },
       { label: "Automated follow-up sequences (email + text)", swiftcard: "✓", them: "✗" },
       { label: "Link-in-bio page included", swiftcard: "✓ (Swift Links)", them: "✗" },
       { label: "AI card designer (copy any card from a photo)", swiftcard: "✓ (Pro)", them: "✗" },
-      { label: "Starting price", swiftcard: "Free", them: "$30 device (one-time)" },
-      { label: "Cheapest paid plan", swiftcard: `${PRO}/mo`, them: "Teams from $8/member/mo (billed annually)", pricing: true },
+      { label: "Starting price", swiftcard: "Free", them: "Buy one of their devices" },
+      { label: "Cheapest paid plan", swiftcard: `${PRO}/mo`, them: "Team plans; see their site", pricing: true },
     ],
     switchReasons: [
       { t: "Nothing to buy first", d: "Create the card and share it by QR, link, or Apple Wallet in the next five minutes. Add NFC later with any blank tag, or keep using the device you already own." },
@@ -325,7 +332,7 @@ const COMPETITORS: Record<string, Competitor> = {
     faq: [
       { q: "Do I need to buy anything to use SwiftCard?", a: "No. The card, QR and link sharing, Apple Wallet and the Swift Links page are free with no device. NFC is optional and works with any blank tag." },
       { q: "Can I keep using my Dot card or band?", a: "Yes. Dot devices store a link, and SwiftCard writes your new card link to any NFC tag. Tap it and your SwiftCard opens." },
-      { q: "How does pricing compare?", a: `Dot's profile is free after a one-time device purchase (from $30). Its team plans run $8 to $15 per member per month billed annually, and extra individual features sit in a paid tier. SwiftCard is free to start, and Pro is ${PRO}/month flat with a free trial. Plans change, so check current pricing with them.` },
+      { q: "How does pricing compare?", a: `Dot is built around NFC devices you buy from its store, and it sells team plans as well; check its site for current prices. SwiftCard is free to start, and Pro is ${PRO}/month flat with a free trial.` },
       { q: "What does SwiftCard do that Dot doesn't?", a: "Automated follow-up by email and text, a built-in CRM for every lead, a Swift Links page, Apple Wallet and Apple Watch sharing, and an AI designer that rebuilds any card from a photo. It's all on one plan, with no hardware required." },
       { q: "Does the person I meet need an app?", a: "No. With either product, your card opens in the browser. With SwiftCard, they can also save your contact in one tap and share theirs back." },
     ],
@@ -395,7 +402,7 @@ export default async function AlternativePage({ params }: { params: Promise<{ sl
           <h1 className="rd-display text-[clamp(2.1rem,4.4vw,3rem)] text-slate-900 mb-4 [text-wrap:balance]">Looking for a {c.name} alternative?</h1>
           <p className="hp-lede max-w-xl mx-auto mb-2">{c.heroSub}</p>
           <p className="text-slate-500 text-xs max-w-xl mx-auto">
-            {c.name}&apos;s pricing and features come from their public pages and may change, so confirm current details with them directly.
+            {c.name}&apos;s pricing and features come from their public pages, checked in December 2026. A price they don&apos;t publish isn&apos;t shown. Plans change, so confirm current details with them directly.
           </p>
           <div className="mt-7">
             <Link href={`/cards/new?src=${src}`} className="rd-btn rd-btn-primary rd-btn-lg">

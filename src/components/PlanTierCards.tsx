@@ -127,18 +127,23 @@ export function ProPlanCard({
   children,
   offTab,
   reveal,
+  popularBadge = true,
 }: CardProps & {
   /** The price block: ProWebPrice on the web, StoreKit's price in the app. */
   price: ReactNode;
   /** Button, fine print and any error, under the feature list. */
   children: ReactNode;
+  /** The "MOST POPULAR" chip. Off on the public /pricing page, where Free sits
+   *  beside it and the claim is not true (owner, 2026-12-23: remove it unless
+   *  it is). The app's plan choosers keep it until the owner decides. */
+  popularBadge?: boolean;
 }) {
   const style: CSSProperties = { background: "var(--rd-aurora)", boxShadow: "0 40px 90px -30px rgba(37,99,235,0.6)" };
   if (reveal) style.transitionDelay = "90ms";
   return (
     <div data-reveal={reveal ? "" : undefined} className={`${tierClass(offTab)} sc-dark-sheet relative rounded-[28px] p-6 sm:p-8 flex flex-col overflow-hidden md:-mt-6 md:mb-0 md:z-10 ring-1 ring-blue-500/20`} style={style}>
       <div className="absolute inset-0 opacity-25" style={{ background: "radial-gradient(120% 90% at 20% -10%, rgba(255,255,255,0.6), transparent 55%)" }} />
-      <div className="absolute top-6 right-6 z-[4] bg-white/25 text-white text-[0.6875rem] font-bold px-3 py-1 rounded-full">MOST POPULAR</div>
+      {popularBadge && <div className="absolute top-6 right-6 z-[4] bg-white/25 text-white text-[0.6875rem] font-bold px-3 py-1 rounded-full">MOST POPULAR</div>}
       <div className="relative z-[2] flex flex-col flex-1">
         <p className="text-[1.4rem] font-extrabold tracking-tight text-black mb-3">Pro</p>
         {price}
