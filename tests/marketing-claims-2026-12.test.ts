@@ -1,12 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { execSync } from "node:child_process";
 
 // ── Marketing claims, owner's rules of 2026-12-23 ────────────────────────────
 //
 //  "Remove 'MOST POPULAR' unless it is true." Nothing measures it, so the
-//   public /pricing page doesn't say it. (The app's plan choosers keep the
-//   chip until the owner decides; that is billing UI, out of this change.)
+//   public /pricing page doesn't say it, and (owner, same day) neither do
+//   the app's plan choosers: /upgrade, /welcome and the builder's plan step.
 //
 //  "Remove 'property attached' unless the product really does it." It
 //   doesn't: a shared contact keeps the time and how they reached the card.
@@ -22,14 +23,15 @@ import { join } from "node:path";
 const ROOT = process.cwd();
 const code = (f: string) => readFileSync(join(ROOT, f), "utf8");
 
-describe("no MOST POPULAR on the public pricing page", () => {
-  it("/pricing turns the chip off", () => {
-    expect(code("src/app/pricing/page.tsx")).toMatch(/<ProPlanCard[^>]*popularBadge=\{false\}/);
-  });
-  it("the chip only renders when asked for", () => {
+describe("no MOST POPULAR on any plan card", () => {
+  it("the shared Pro card, which every plan chooser draws, has no chip", () => {
     const src = code("src/components/PlanTierCards.tsx");
-    expect(src).toContain("{popularBadge && <div");
-    expect(src.match(/MOST POPULAR<\/div>/g)?.length).toBe(1);
+    expect(src).not.toMatch(/MOST POPULAR/);
+    expect(src).not.toMatch(/popularBadge/);
+  });
+  it("no page or component says it", () => {
+    const hits = execSync(`grep -rlI "MOST POPULAR" src || true`, { cwd: ROOT }).toString().trim();
+    expect(hits).toBe("");
   });
 });
 

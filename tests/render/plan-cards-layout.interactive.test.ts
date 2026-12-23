@@ -182,7 +182,8 @@ for (const native of [false, true]) {
         expect(m.proText).toMatch(new RegExp(`Free\\s+for your first ${TRIAL_DAYS} days`));
         expect(m.proText).toMatch(/then \$4\.99 \/ month · cancel anytime/);
         expect(m.proText).toContain(`Try Pro free for ${TRIAL_DAYS} days →`);
-        expect(m.proText).toContain("MOST POPULAR");
+        // No "most popular" chip on any plan chooser (owner, 2026-12-23).
+        expect(m.proText).not.toMatch(/most popular/i);
         if (native) return; // annual is offered in Apple's sheet in the app
 
         await page.click('button[aria-label="Toggle annual billing"]');
