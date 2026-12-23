@@ -2,6 +2,7 @@ import Link from "next/link";
 import Eyebrow from "@/components/site/Eyebrow";
 import SiteNav from "@/components/site/SiteNav";
 import type { Metadata } from "next";
+import { marketingShare } from "@/lib/share-meta";
 import SiteFooterMini from "@/components/site/SiteFooterMini";
 import ScrollProgress from "@/components/ScrollProgress";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -17,11 +18,14 @@ const PRO = formatUsd(PLAN_PRICES.PRO_MONTHLY_CENTS);
 const SEAT = formatUsd(PLAN_PRICES.OFFICE_MONTHLY_PER_SEAT_CENTS);
 const MIN_SEATS = PLAN_LIMITS.OFFICE_MIN_SEATS;
 
+const DESCRIPTION =
+  "How SwiftCard compares to Linktree, Popl, and Blinq on price, lead capture, and follow-up automation. See the real differences before you switch.";
+
 export const metadata: Metadata = {
   title: "SwiftCard vs Linktree, Popl & Blinq | Digital Business Card Comparison",
   alternates: { canonical: "/compare" },
-  description:
-    "How SwiftCard compares to Linktree, Popl, and Blinq on price, lead capture, and follow-up automation. See the real differences before you switch.",
+  description: DESCRIPTION,
+  ...marketingShare({ title: "SwiftCard vs Linktree, Popl and Blinq", description: DESCRIPTION, path: "/compare" }),
 };
 
 // pricing: this row states SwiftCard's OWN price. /compare was the one

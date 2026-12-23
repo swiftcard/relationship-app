@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { marketingShare } from "@/lib/share-meta";
 import SiteNav from "@/components/site/SiteNav";
 import SiteFooterMini from "@/components/site/SiteFooterMini";
 import HomeHeadingReveal from "@/components/site/HomeHeadingReveal";
@@ -30,11 +31,14 @@ import "@/app/home.css";
 // marketing site (see marketing-site-static). The store URLs are build-time env
 // (lib/app-store); a badge whose store is unset renders nothing, as always.
 
+const DESCRIPTION =
+  "Get the SwiftCard app on the App Store or Google Play. Share your digital business card with a tap, keep it in your wallet, and see who viewed it.";
+
 export const metadata: Metadata = {
   title: "Download SwiftCard for iPhone, iPad and Android",
-  description:
-    "Get the SwiftCard app on the App Store or Google Play. Share your digital business card with a tap, keep it in your wallet, and see who viewed it.",
+  description: DESCRIPTION,
   alternates: { canonical: "/download" },
+  ...marketingShare({ title: "Download SwiftCard for iPhone, iPad and Android", description: DESCRIPTION, path: "/download" }),
 };
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://swiftcard.me";

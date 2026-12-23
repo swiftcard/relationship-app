@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { marketingShare } from "@/lib/share-meta";
 import Link from "next/link";
 import SiteNav from "@/components/site/SiteNav";
 import SiteFooterMini from "@/components/site/SiteFooterMini";
@@ -17,11 +18,14 @@ import "@/app/home.css";
 // Static page: no cookies()/headers() reads, so it prerenders with the rest of
 // the marketing site (see marketing-site-static).
 
+const DESCRIPTION =
+  "SwiftCard is the digital business card that shares everything. Share by tap, QR or link, capture the people you meet, and follow up. Operated by Swift Card Inc., New York.";
+
 export const metadata: Metadata = {
   title: "About SwiftCard",
-  description:
-    "SwiftCard is the digital business card that shares everything. Share by tap, QR or link, capture the people you meet, and follow up. Operated by Swift Card Inc., New York.",
+  description: DESCRIPTION,
   alternates: { canonical: "/about" },
+  ...marketingShare({ title: "About SwiftCard", description: DESCRIPTION, path: "/about" }),
 };
 
 function H2({ children }: { children: React.ReactNode }) {

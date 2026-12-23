@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { marketingShare } from "@/lib/share-meta";
 import Eyebrow from "@/components/site/Eyebrow";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -298,7 +299,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${v.metaTitle} | SwiftCard`,
     description: v.metaDesc,
     alternates: { canonical: `${APP_URL}/for/${slug}` },
-    openGraph: { title: v.metaTitle, description: v.metaDesc, url: `${APP_URL}/for/${slug}`, siteName: "SwiftCard" },
+    ...marketingShare({ title: v.metaTitle, description: v.metaDesc, path: `/for/${slug}` }),
   };
 }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { marketingShare } from "@/lib/share-meta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteNav from "@/components/site/SiteNav";
@@ -51,8 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${post.title} | SwiftCard`,
     description: post.description,
     alternates: { canonical: `${APP_URL}/blog/${post.slug}` },
-    openGraph: { title: post.og_title ?? post.title, description: post.description, url: `${APP_URL}/blog/${post.slug}`, siteName: "SwiftCard", type: "article" },
-    twitter: { card: "summary_large_image", title: post.og_title ?? post.title, description: post.description },
+    ...marketingShare({ title: post.og_title ?? post.title, description: post.description, path: `/blog/${post.slug}`, type: "article" }),
   };
 }
 

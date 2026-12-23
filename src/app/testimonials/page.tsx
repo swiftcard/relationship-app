@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { marketingShare } from "@/lib/share-meta";
 import Link from "next/link";
 import SiteNav from "@/components/site/SiteNav";
 import SiteFooter from "@/components/site/SiteFooter";
@@ -20,11 +21,14 @@ import "@/app/home.css";
 // verifiable claims about the product. Never add invented quotes, star ratings,
 // review counts, or usage statistics here.
 
+const DESCRIPTION =
+  "Why professionals are switching to digital business cards: share in one tap, capture every lead, and follow up automatically. Free to start.";
+
 export const metadata: Metadata = {
   title: "Why SwiftCard",
   alternates: { canonical: "/testimonials" },
-  description:
-    "Why professionals are switching to digital business cards: share in one tap, capture every lead, and follow up automatically. Free to start.",
+  description: DESCRIPTION,
+  ...marketingShare({ title: "Why SwiftCard", description: DESCRIPTION, path: "/testimonials" }),
 };
 
 function A({ children }: { children: React.ReactNode }) {

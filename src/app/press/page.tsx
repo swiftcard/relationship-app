@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { marketingShare } from "@/lib/share-meta";
 import Link from "next/link";
 import SiteNav from "@/components/site/SiteNav";
 import SiteFooterMini from "@/components/site/SiteFooterMini";
@@ -23,11 +24,14 @@ import "@/app/home.css";
 // Static page: no cookies()/headers() reads, so it prerenders with the rest of
 // the marketing site (see marketing-site-static).
 
+const DESCRIPTION =
+  "Press information about SwiftCard, the digital business card that shares everything: company facts, product overview, logo and screenshots, and how to reach us.";
+
 export const metadata: Metadata = {
   title: "Press & Media Kit | SwiftCard",
   alternates: { canonical: "/press" },
-  description:
-    "Press information about SwiftCard, the digital business card that shares everything: company facts, product overview, logo and screenshots, and how to reach us.",
+  description: DESCRIPTION,
+  ...marketingShare({ title: "SwiftCard press and media kit", description: DESCRIPTION, path: "/press" }),
 };
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://swiftcard.me";

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { marketingShare } from "@/lib/share-meta";
 import Eyebrow from "@/components/site/Eyebrow";
 import Link from "next/link";
 import SiteNav from "@/components/site/SiteNav";
@@ -25,12 +26,11 @@ export const metadata: Metadata = {
   description:
     "Swift Links is the link-in-bio page that reports back with view analytics, traffic sources, and visit notifications, plus a \"Connect\" button that captures your visitors' contact info. Free to start.",
   alternates: { canonical: `${APP_URL}/link-in-bio-with-analytics` },
-  openGraph: {
+  ...marketingShare({
     title: "Link in bio with analytics",
     description: "A link-in-bio page with real analytics (views, sources, and notifications) plus built-in contact capture.",
-    url: `${APP_URL}/link-in-bio-with-analytics`,
-    siteName: "SwiftCard",
-  },
+    path: "/link-in-bio-with-analytics",
+  }),
 };
 
 const FEATURES = [

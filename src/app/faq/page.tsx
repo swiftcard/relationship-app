@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { marketingShare } from "@/lib/share-meta";
 import Link from "next/link";
 import Eyebrow from "@/components/site/Eyebrow";
 import SiteNav from "@/components/site/SiteNav";
@@ -43,12 +44,11 @@ export const metadata: Metadata = {
   description:
     "Straight answers about SwiftCard: does it work on Android, is it free, do recipients need an app, how lead capture and automatic follow-up work, and what Pro adds.",
   alternates: { canonical: `${APP_URL}/faq` },
-  openGraph: {
+  ...marketingShare({
     title: "SwiftCard: frequently asked questions",
     description: "Does it work on Android? Is it free? Do they need an app? How does follow-up work? Every answer, in one place.",
-    url: `${APP_URL}/faq`,
-    siteName: "SwiftCard",
-  },
+    path: "/faq",
+  }),
 };
 
 type Faq = { q: string; a: string; pricing?: true };
