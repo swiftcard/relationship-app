@@ -229,7 +229,11 @@ async function cropOpenAndApply(page: Page) {
 
 const params = (page: Page) => new URL(page.url()).searchParams;
 const stored = (page: Page, key: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null"), key);
-const back = (product: string, extra = `li_photo=${encodeURIComponent(LI_PHOTO)}&integration=linkedin&status=photo`) => `/?builder=${product}&${extra}`;
+// Where each builder lives, and so where LinkedIn sends its visitor back: the
+// card builder on the homepage, the other two on their product pages (moved
+// there in the 2026-12 redesign).
+const PAGE: Record<string, string> = { card: "/", swiftlink: "/products/swiftlinks", signature: "/products/email-signatures" };
+const back = (product: string, extra = `li_photo=${encodeURIComponent(LI_PHOTO)}&integration=linkedin&status=photo`) => `${PAGE[product]}?builder=${product}&${extra}`;
 
 const ENGINES: [string, number][] = [["Chromium", 1280], ["Chromium", 390], ["WebKit", 390]];
 
@@ -259,7 +263,7 @@ describe.each(ENGINES)("homepage builders — %s %ipx", (engine, width) => {
   for (const b of BUILDERS) {
     it(`${b.product}: Connect LinkedIn saves the sketch and leaves in this tab for the photo import`, async () => {
       const r = await rig(engine, width);
-      await open(r, "/", b.product, { linkedinEnabled: true });
+      await open(r, PAGE[b.product], b.product, { linkedinEnabled: true });
       await r.page.getByRole("button", { name: b.trigger }).click();
       await r.page.getByPlaceholder("Alex Morgan").first().fill("Ada Lovelace");
       for (let i = 0; i < b.forward; i++) await r.page.getByRole("button", { name: "Continue" }).click();
@@ -269,7 +273,7 @@ describe.each(ENGINES)("homepage builders — %s %ipx", (engine, width) => {
       await expect.poll(() => r.connects.length, { timeout: 8000 }).toBe(1);
       const c = r.connects[0];
       expect(c.searchParams.get("guest")).toBe("1");
-      expect(c.searchParams.get("next")).toBe(`/?builder=${b.product}`);
+      expect(c.searchParams.get("next")).toBe(`${PAGE[b.product]}?builder=${b.product}`);
       expect(r.popups).toBe(0);
       expect((await stored(r.page, "swiftcard_prefill"))?.name).toBe("Ada Lovelace");
       expect(r.errors).toEqual([]);
@@ -514,7 +518,7 @@ describe.each(ENGINES)("the LinkedIn ticket — %s %ipx", (engine, width) => {
   it("a homepage builder with its URL return lost: reopened on the photo step by the ticket", async () => {
     const r = await rig(engine, width);
     r.li.answer = { url: LI_PHOTO };
-    await open(r, "/", "swiftlink", { linkedinEnabled: true }, waiting("builder:swiftlink"));
+    await open(r, PAGE.swiftlink, "swiftlink", { linkedinEnabled: true }, waiting("builder:swiftlink"));
     expect(await r.page.getByText("Name your Swift Links page").first().isVisible()).toBe(true);
     await applyCrop(r.page, r.logs);
     expect(r.errors).toEqual([]);

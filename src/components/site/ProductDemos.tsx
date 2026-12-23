@@ -26,3 +26,8 @@ export const ProductDashboardDemo = dynamic(() => import("./DashboardDemo"));
 export const ProductTeamsDashboard = dynamic(() => import("./TeamsDashboard"));
 export const ProductShareWaysPhones = dynamic(() => import("./ShareWaysPhones"));
 export const ProductWatchShareImage = dynamic(() => import("./WatchShareImage"));
+// The two try-it builders that lived on the homepage until the 2026-12
+// redesign moved them here, each to its own product's page. Same rule: one
+// chunk each, so only that page downloads its builder.
+export const ProductSwiftLinkMiniBuilder = dynamic(() => import("./SwiftLinkMiniBuilder"));
+export const ProductSignatureMiniBuilder = dynamic(() => import("./SignatureMiniBuilder"));

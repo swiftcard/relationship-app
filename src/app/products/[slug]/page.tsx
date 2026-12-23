@@ -17,6 +17,7 @@ import {
   ProductDashboardDemo as DashboardDemo, ProductTemplateGallery as TemplateGallery,
   ProductSwiftLinksPhone as SwiftLinksPhone, ProductShareWaysPhones as ShareWaysPhones,
   ProductWatchShareImage as WatchShareImage, ProductTeamsDashboard as TeamsDashboard,
+  ProductSwiftLinkMiniBuilder as SwiftLinkMiniBuilder, ProductSignatureMiniBuilder as SignatureMiniBuilder,
 } from "@/components/site/ProductDemos";
 import { INTEGRATIONS, integrationNames } from "@/components/site/integration-brands";
 import WideDemo from "@/components/site/WideDemo";
@@ -354,6 +355,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const p = PRODUCTS[slug];
   if (!p) notFound();
 
+  // The try-it builders (moved here from the homepage in the 2026-12
+  // redesign): "See how your Swift Links page would look" on Swift Links and
+  // "See how your Swift Signature would look" on Swift Signature. LinkedIn
+  // photo import is offered in them only when the OAuth app is configured, as
+  // on the homepage. Each builder's LinkedIn return comes back to this page
+  // (?builder=swiftlink / ?builder=signature) and re-opens it.
+  const linkedinEnabled = !!(process.env.LINKEDIN_CLIENT_ID && process.env.LINKEDIN_CLIENT_SECRET);
+  const builder =
+    slug === "swiftlinks" ? <SwiftLinkMiniBuilder linkedinEnabled={linkedinEnabled} />
+    : slug === "email-signatures" ? <SignatureMiniBuilder linkedinEnabled={linkedinEnabled} />
+    : null;
+
   // The "Preview" (see-it-live) CTA is hidden on these product pages per owner
   // request — they showcase the real thing inline instead.
   const showPreview = !["digital-cards", "swiftlinks", "email-signatures", "lead-capture", "wallet", "watch", "integrations", "teams"].includes(slug);
@@ -399,6 +412,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </div>
               </div>
               <div className="mt-14 flex justify-center" data-reveal="fade">{p.demo}</div>
+              {builder}
             </div>
           ) : (
             <div className="relative max-w-6xl mx-auto px-5 sm:px-6 grid lg:grid-cols-2 gap-14 items-center">
@@ -413,6 +427,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   <Link href="/cards/new" className="rd-btn rd-btn-primary rd-btn-lg">{p.ctaLabel ?? "Create your free card"}</Link>
                   {showPreview && <Link href="/preview" className="rd-btn rd-btn-ghost-l rd-btn-lg">Preview</Link>}
                 </div>
+                {builder}
               </div>
               <div className="flex justify-center" data-reveal="scale">{p.demo}</div>
             </div>

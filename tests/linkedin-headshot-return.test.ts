@@ -31,13 +31,15 @@ class MemStorage {
   clear() { this.m.clear(); }
 }
 
-describe("the homepage builders come back on their photo step, with the crop open", () => {
-  const builders: [string, string, number][] = [
-    ["src/components/site/CardMiniBuilder.tsx", "card", 2],
-    ["src/components/site/SwiftLinkMiniBuilder.tsx", "swiftlink", 0],
-    ["src/components/site/SignatureMiniBuilder.tsx", "signature", 2],
+// The card builder is the homepage's; the Swift Links and Signature builders
+// are on their product pages (2026-12 redesign), and each comes back there.
+describe("the mini builders come back on their photo step, with the crop open", () => {
+  const builders: [string, string, number, string][] = [
+    ["src/components/site/CardMiniBuilder.tsx", "card", 2, "/"],
+    ["src/components/site/SwiftLinkMiniBuilder.tsx", "swiftlink", 0, "/products/swiftlinks"],
+    ["src/components/site/SignatureMiniBuilder.tsx", "signature", 2, "/products/email-signatures"],
   ];
-  for (const [file, product, photoStep] of builders) {
+  for (const [file, product, photoStep, page] of builders) {
     const src = read(file);
     it(`${product}: reopens on step ${photoStep + 1}, the one holding the Connect button`, () => {
       expect(src).toMatch(new RegExp(`const PHOTO_STEP = ${photoStep};`));
@@ -50,7 +52,7 @@ describe("the homepage builders come back on their photo step, with the crop ope
     });
     it(`${product}: the headshot tile gets the crop signal, and the hop is refused if the sketch can't be saved`, () => {
       expect(src).toMatch(/field="photo"[^\n]*adjustKey=\{photoAdjustKey\}/);
-      expect(src).toMatch(new RegExp(`returnTo="/\\?builder=${product}" scope="builder:${product}" beforeLeave=\\{holdForHop\\}`));
+      expect(src).toMatch(new RegExp(`returnTo="${page.replace(/\//g, "\\/")}\\?builder=${product}" scope="builder:${product}" beforeLeave=\\{holdForHop\\}`));
     });
   }
 

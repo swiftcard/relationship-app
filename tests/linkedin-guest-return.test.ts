@@ -15,9 +15,11 @@ import { readGuestLinkedInReturn } from "@/components/site/useProductSketch";
 // homepage, builder closed, and GuestFlowReset (which treats every signed-out
 // homepage load as a fresh start) wiped the sketch on top of that.
 //
-// Now each builder returns to /?builder=<product>: the matching builder
-// re-opens on step 1 with its stashed sketch, the photo goes on top, and the
-// homepage reset stands aside for that one load.
+// Now each builder returns to its own page with ?builder=<product>: the
+// matching builder re-opens on step 1 with its stashed sketch, the photo goes
+// on top, and the homepage reset stands aside for that one load. Since the
+// 2026-12 redesign the card builder is the homepage's (/?builder=card) and the
+// Swift Links and Signature builders live on their product pages.
 
 const read = (f: string) => readFileSync(join(process.cwd(), f), "utf8");
 const STORAGE = "https://example.supabase.co";
@@ -48,17 +50,17 @@ describe("readGuestLinkedInReturn", () => {
   });
 });
 
-describe("every homepage builder is wired the same way", () => {
-  const BUILDERS: [string, string][] = [
-    ["src/components/site/SwiftLinkMiniBuilder.tsx", "swiftlink"],
-    ["src/components/site/CardMiniBuilder.tsx", "card"],
-    ["src/components/site/SignatureMiniBuilder.tsx", "signature"],
+describe("every mini builder is wired the same way", () => {
+  const BUILDERS: [string, string, string][] = [
+    ["src/components/site/SwiftLinkMiniBuilder.tsx", "swiftlink", "/products/swiftlinks"],
+    ["src/components/site/CardMiniBuilder.tsx", "card", "/"],
+    ["src/components/site/SignatureMiniBuilder.tsx", "signature", "/products/email-signatures"],
   ];
 
-  it.each(BUILDERS)("%s returns LinkedIn to its own builder and re-opens without reset", (file, product) => {
+  it.each(BUILDERS)("%s returns LinkedIn to its own builder and re-opens without reset", (file, product, page) => {
     const src = read(file);
     expect(src).toContain(`useProductSketch("${product}", open)`);
-    expect(src).toContain(`returnTo="/?builder=${product}"`);
+    expect(src).toContain(`returnTo="${page}?builder=${product}"`);
     expect(src).toContain("linkedInReturn");
     // Re-open keeps the stashed sketch: no reset() on this path — and it opens
     // on the photo step, where the Connect button was (2026-10-19).

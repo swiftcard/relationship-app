@@ -8,8 +8,6 @@ import { Section, SectionHeader } from "@/components/site/paper";
 import SiteFooter from "@/components/site/SiteFooter";
 import ScrollReveal from "@/components/ScrollReveal";
 import HomeHeadingReveal from "@/components/site/HomeHeadingReveal";
-import SwiftLinkMiniBuilder from "@/components/site/SwiftLinkMiniBuilder";
-import SignatureMiniBuilder from "@/components/site/SignatureMiniBuilder";
 import IntegrationLogos from "@/components/site/IntegrationLogos";
 import { AiDesignerTeaser } from "@/components/site/AiDesignerShowcase";
 import {
@@ -68,10 +66,11 @@ const PROBLEMS = [
 ];
 
 export default function Home() {
-  // LinkedIn photo-import is offered in the homepage builders' "Suggest my
-  // photo" only when the OAuth app is configured server-side — otherwise the
-  // Connect button would route into a dead end. Read here (server component)
-  // and threaded into every mini-builder.
+  // LinkedIn photo-import is offered in the card builder's "Suggest my photo"
+  // (inside the template gallery) only when the OAuth app is configured
+  // server-side — otherwise the Connect button would route into a dead end.
+  // Read here (server component). The Swift Links and Signature builders
+  // moved to their product pages in the 2026-12 redesign, which read it too.
   const linkedinEnabled = !!(process.env.LINKEDIN_CLIENT_ID && process.env.LINKEDIN_CLIENT_SECRET);
   return (
     <>
@@ -211,7 +210,6 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              <SwiftLinkMiniBuilder linkedinEnabled={linkedinEnabled} />
             </div>
             <div className="flex justify-center" data-reveal="scale">
               <LazySwiftLinksPhone />
@@ -232,7 +230,6 @@ export default function Home() {
               </p>
             </div>
             <div data-reveal="fade"><LazySignatureDemo /></div>
-            <SignatureMiniBuilder linkedinEnabled={linkedinEnabled} />
           </div>
         </section>
 

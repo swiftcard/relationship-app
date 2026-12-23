@@ -89,7 +89,8 @@ describe("the demo headshot is sized for where it is shown", () => {
 });
 
 describe("a product page downloads only its own demo", () => {
-  const DEMOS = ["TemplateGallery", "SwiftLinksPhone", "SignatureDemo", "LeadCapturePhone", "DashboardDemo", "TeamsDashboard", "ShareWaysPhones", "WatchShareImage"];
+  // The two mini builders joined in the 2026-12 redesign (moved from the homepage).
+  const DEMOS = ["TemplateGallery", "SwiftLinksPhone", "SignatureDemo", "LeadCapturePhone", "DashboardDemo", "TeamsDashboard", "ShareWaysPhones", "WatchShareImage", "SwiftLinkMiniBuilder", "SignatureMiniBuilder"];
 
   it("the product page imports no demo module directly", () => {
     const src = code("src/app/products/[slug]/page.tsx");
