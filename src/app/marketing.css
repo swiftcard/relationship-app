@@ -176,6 +176,60 @@
     .mk .mk-chip-arrow { display: inline; }
   }
 
+  /* ── A comparison table (/pricing) ────────────────────────────────────────
+     Hairlines between rows, the plan names pinned under the 64px nav while
+     the table scrolls, a blue tick or a short grey bar. On a phone, four
+     columns left each feature name a third of the width and five lines deep,
+     so there each feature reads across the full width with its three values
+     on a line under it, under the pinned plan names. The markup carries its
+     table roles itself (PlanCompareTable), so changing `display` here does
+     not cost a screen reader the table. */
+  .mk .mk-compare { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; line-height: 1.4; }
+  .mk .mk-compare .mk-compare-plan { width: 22%; }
+  .mk .mk-compare thead th {
+    position: sticky;
+    top: 64px;
+    z-index: 1;
+    background: var(--mk-paper);
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--mk-line-strong);
+    color: var(--mk-ink);
+    font-weight: 600;
+    text-align: center;
+  }
+  .mk .mk-compare thead th:first-child { text-align: left; padding-left: 0; }
+  .mk .mk-compare .mk-compare-group {
+    padding: 28px 0 10px;
+    border-bottom: 1px solid var(--mk-line-strong);
+    color: var(--mk-ink);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .mk .mk-compare tbody th[scope="row"] { padding: 12px 12px 12px 0; color: var(--mk-ink-2); font-weight: 400; text-align: left; }
+  .mk .mk-compare td { padding: 12px 4px; color: var(--mk-ink); font-weight: 600; text-align: center; }
+  .mk .mk-compare tbody tr + tr { border-top: 1px solid var(--mk-line); }
+  .mk .mk-compare-yes { display: inline-block; width: 18px; height: 18px; color: var(--mk-blue); vertical-align: middle; }
+  .mk .mk-compare-no { display: inline-block; width: 12px; height: 2px; border-radius: 1px; background: var(--mk-line-strong); vertical-align: middle; }
+  @media (max-width: 639.98px) {
+    .mk .mk-compare, .mk .mk-compare thead, .mk .mk-compare tbody { display: block; }
+    .mk .mk-compare colgroup { display: none; }
+    .mk .mk-compare tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .mk .mk-compare thead { position: sticky; top: 64px; z-index: 1; background: var(--mk-paper); border-bottom: 1px solid var(--mk-line-strong); }
+    .mk .mk-compare thead th { position: static; border-bottom: 0; }
+    /* "Feature" is for a screen reader only; the plan names take the row. */
+    .mk .mk-compare thead th:first-child { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .mk .mk-compare .mk-compare-group, .mk .mk-compare tbody th[scope="row"] { grid-column: 1 / -1; }
+    .mk .mk-compare tbody th[scope="row"] { padding: 14px 0 6px; color: var(--mk-ink); }
+    .mk .mk-compare td { padding: 0 4px 14px; }
+  }
+  @media (min-width: 768px) {
+    .mk .mk-compare { font-size: 15px; }
+    .mk .mk-compare .mk-compare-plan { width: 17%; }
+    .mk .mk-compare thead th, .mk .mk-compare td { padding-inline: 8px; }
+    .mk .mk-compare .mk-compare-group { font-size: 17px; }
+  }
+
   /* ── The real product, shown large ────────────────────────────────────────
      A frame around a real screen or a real component. The one shadow lives
      here: a frame is the only thing on the page that floats. */

@@ -4,7 +4,7 @@ import { marketingShare } from "@/lib/share-meta";
 // The pricing page itself is a client component (billing toggle state), so its
 // metadata lives here.
 const DESCRIPTION =
-  "Simple, honest pricing for SwiftCard. Free forever to start. Upgrade when your network grows. No contracts, cancel anytime.";
+  "SwiftCard is free to start. Pro takes the limits off and adds follow-up texts, and Office covers your team. Compare every plan. No contracts.";
 
 export const metadata: Metadata = {
   title: "Pricing | SwiftCard",
