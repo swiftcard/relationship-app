@@ -15,7 +15,7 @@ import CardMiniBuilder from "./CardMiniBuilder";
 import { cardPageTheme } from "@/lib/card-page-theme";
 import DemoSwiftLinks from "./DemoSwiftLinks";
 import PhoneFrame, { StatusBar, phoneScreenWidth } from "@/components/PhoneFrame";
-import { DEMO_CARD_URL, onDemoCard } from "./demo-card";
+import { DEMO_CARD_URL, DEMO_HEADSHOT_SMALL, onDemoCard } from "./demo-card";
 
 // Interactive template gallery for the homepage. It renders the REAL card
 // templates (same components, same sample data as /templates and the live
@@ -31,7 +31,7 @@ const FIRST = SAMPLE_DATA.name.split(" ")[0];
 const DEMO_URL = DEMO_CARD_URL;
 
 // Photo First is face-forward, so it gets a real headshot (royalty-free portrait).
-const PHOTO_FIRST_DATA: CardData = { ...CARD, photoUrl: "/marketing/demo-girl.jpg" };
+const PHOTO_FIRST_DATA: CardData = { ...CARD, photoUrl: DEMO_HEADSHOT_SMALL };
 
 // Logo First leads with the company mark, so it gets the demo wordmark for the
 // same reason Photo First gets a face: without one it falls back to initials and

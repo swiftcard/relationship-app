@@ -17,7 +17,7 @@ import ScrollReveal from "@/components/ScrollReveal";
 import Eyebrow from "@/components/site/Eyebrow";
 import AiDesignerShowcase from "@/components/site/AiDesignerShowcase";
 import { QrAsImages } from "@/components/card-templates/qr-render-mode";
-import { onDemoCard } from "@/components/site/demo-card";
+import { DEMO_HEADSHOT_SMALL, onDemoCard } from "@/components/site/demo-card";
 import "@/app/home.css";
 
 const TEMPLATES = [
@@ -65,7 +65,7 @@ const TEMPLATES = [
     // Its own data, rather than adding a logo to the shared sample: Classic Pro
     // and Local Business both render a logo too, so putting one on the shared
     // object would silently redesign the five cards already on this page.
-    data: onDemoCard({ ...withoutSocials(SAMPLE_DATA_WITH_PHOTO), logoUrl: "/marketing/demo-logo.svg" }),
+    data: onDemoCard({ ...withoutSocials(SAMPLE_DATA_WITH_PHOTO), photoUrl: DEMO_HEADSHOT_SMALL, logoUrl: "/marketing/demo-logo.svg" }),
   },
 ] as const;
 
@@ -173,7 +173,7 @@ export default function TemplatesPage() {
                       }}
                     >
                       <CardScaler>
-                        <Component data={"data" in tmpl ? tmpl.data : onDemoCard(withoutSocials(SAMPLE_DATA_WITH_PHOTO))} />
+                        <Component data={"data" in tmpl ? tmpl.data : onDemoCard({ ...withoutSocials(SAMPLE_DATA_WITH_PHOTO), photoUrl: DEMO_HEADSHOT_SMALL })} />
                       </CardScaler>
                     </div>
 

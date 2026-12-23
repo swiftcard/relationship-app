@@ -7,11 +7,11 @@ import Deferred from "@/components/Deferred";
 import Eyebrow from "@/components/site/Eyebrow";
 import { FreeCard } from "@/components/card-templates/CustomCard";
 import {
-  DEMO_HEADSHOT, SAMPLE_DATA_WITH_PHOTO, withoutSocials,
+  SAMPLE_DATA_WITH_PHOTO, withoutSocials,
   type AiDesignBrief, type CardData, type CustomLayout,
 } from "@/components/card-templates/types";
 import { AI_THEMES, buildDesign, fallbackSpec, type AiTheme, type DesignContext } from "@/lib/ai-card-design";
-import { DEMO_CARD_QR, onDemoCard } from "./demo-card";
+import { DEMO_CARD_QR, DEMO_HEADSHOT_SMALL, onDemoCard } from "./demo-card";
 import "@/app/home.css";
 
 // ── The AI Card Designer, shown on /templates ────────────────────────────────
@@ -35,7 +35,7 @@ import "@/app/home.css";
 // the page sell-free for the iOS shell with nothing to hide.
 
 const DEMO_LOGO = "/marketing/demo-logo.svg";
-const DEMO: CardData = onDemoCard({ ...withoutSocials(SAMPLE_DATA_WITH_PHOTO), logoUrl: DEMO_LOGO });
+const DEMO: CardData = onDemoCard({ ...withoutSocials(SAMPLE_DATA_WITH_PHOTO), photoUrl: DEMO_HEADSHOT_SMALL, logoUrl: DEMO_LOGO });
 
 function contextFor(d: CardData): DesignContext {
   return {
@@ -187,7 +187,7 @@ function DesignCycler({ className = "" }: { className?: string }) {
         <span className="hp-ai-brief-item">
           <span className="flex -space-x-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={DEMO_HEADSHOT} alt="" loading="lazy" decoding="async" className="w-7 h-7 rounded-full object-cover ring-2 ring-white" />
+            <img src={DEMO_HEADSHOT_SMALL} alt="" loading="lazy" decoding="async" className="w-7 h-7 rounded-full object-cover ring-2 ring-white" />
             {/* The demo mark is white (it ships on Logo First's navy), so it sits on a navy plate here too. */}
             <span className="w-7 h-7 rounded-full grid place-items-center overflow-hidden ring-2 ring-white" style={{ background: "#1e3a8a" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}

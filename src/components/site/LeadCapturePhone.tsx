@@ -9,7 +9,7 @@ import ShareButton from "@/components/ShareButton";
 import DemoSwiftLinks from "./DemoSwiftLinks";
 import { cardPageTheme } from "@/lib/card-page-theme";
 import PhoneFrame, { StatusBar, phoneScreenWidth } from "@/components/PhoneFrame";
-import { DEMO_CARD_URL, onDemoCard } from "./demo-card";
+import { DEMO_CARD_URL, DEMO_HEADSHOT_SMALL, onDemoCard } from "./demo-card";
 
 // The lead-capture page phone: the REAL card-open experience exactly as a
 // visitor sees it when they open a SwiftCard link — the real card template plus
@@ -20,7 +20,7 @@ import { DEMO_CARD_URL, onDemoCard } from "./demo-card";
 // network); everything else is display-only. Nothing here ever counts as real
 // traffic.
 
-const CARD: CardData = onDemoCard({ ...withoutSocials(SAMPLE_DATA), photoUrl: "/marketing/demo-girl.jpg" });
+const CARD: CardData = onDemoCard({ ...withoutSocials(SAMPLE_DATA), photoUrl: DEMO_HEADSHOT_SMALL });
 const FIRST = SAMPLE_DATA.name.split(" ")[0];
 const DEMO_URL = DEMO_CARD_URL;
 

@@ -1,8 +1,8 @@
 import PhoneFrame from "@/components/PhoneFrame";
 import { WalletScreen, ShareSheetScreen } from "@/components/site/ShareWaysPhones";
 import { SwiftCardIcon } from "@/components/SwiftCardLogo";
-import { SAMPLE_DATA, DEMO_HEADSHOT } from "@/components/card-templates/types";
-import { DEMO_CARD_QR } from "./demo-card";
+import { SAMPLE_DATA } from "@/components/card-templates/types";
+import { DEMO_CARD_QR, DEMO_HEADSHOT_SMALL } from "./demo-card";
 
 // The three "How it works" pictures on the homepage. Each one copies a real
 // screen rather than inventing one:
@@ -81,7 +81,7 @@ export function SaveScene() {
                   hint in the homepage's RSC payload, so every page that
                   prefetched "/" (any logo link) downloaded this 119KB photo. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={DEMO_HEADSHOT} alt="" loading="lazy" decoding="async" className="w-[52px] h-[52px] rounded-full object-cover" />
+              <img src={DEMO_HEADSHOT_SMALL} alt="" loading="lazy" decoding="async" className="w-[52px] h-[52px] rounded-full object-cover" />
               <span className="hp-pop hp-pop-2 absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#34C759] grid place-items-center ring-2 ring-[#F2F2F7]">
                 <svg viewBox="0 0 20 20" className="w-2.5 h-2.5 text-white" fill="currentColor"><path fillRule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-7.5 7.5a1 1 0 01-1.4 0L3.3 9.7a1 1 0 011.4-1.4L8.5 12l6.8-6.7a1 1 0 011.4 0z" clipRule="evenodd" /></svg>
               </span>

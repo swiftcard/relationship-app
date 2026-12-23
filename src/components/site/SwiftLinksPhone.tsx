@@ -48,9 +48,11 @@ const SOCIALS = buildConnectLinks({
 // All three paid tile sizes plus section headers. The pictures are uploads
 // (media), as an owner's own would be, so no tile shows some other site's
 // preview image; each row's logo comes from the same /api/link-icon the live
-// page uses. Uploads must be https (lib/swiftlink-tiles), so the demo's own
-// pictures are addressed on the site's public origin.
-const pic = (file: string) => ({ url: `${APP_URL}/marketing/${file}`, type: "image" as const });
+// page uses. Uploads must be https (lib/swiftlink-tiles), except our own
+// pictures by PATH (OWN_MARKETING_IMAGE there): they load from whichever
+// server shows the page. As absolute URLs on the public origin, every local
+// build and preview fetched them from production (audit 2026-12-23).
+const pic = (file: string) => ({ url: `/marketing/${file}`, type: "image" as const });
 const LINKS = [
   { emoji: "", label: "On the market", url: "", kind: "header" as const },
   { emoji: "🎥", label: "Neighborhood tour", url: "https://www.youtube.com", size: "featured" as const, media: pic("ll-video.jpg") },

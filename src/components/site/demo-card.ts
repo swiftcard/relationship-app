@@ -21,4 +21,9 @@ export const DEMO_CARD_QR = `swiftcard.me/${DEMO_CARD_SLUG}`;
 export const DEMO_CARD_URL = `https://${DEMO_CARD_QR}`;
 
 /** A sample card whose QR opens the live demo card. */
+/** The demo headshot at 480px, for every place it is shown under ~160px (all
+ *  of them but the Swift Links cover, which keeps DEMO_HEADSHOT at 900px). The
+ *  900px file was being downloaded for 28px avatars (audit 2026-12-23). */
+export const DEMO_HEADSHOT_SMALL = "/marketing/demo-girl-480.jpg";
+
 export const onDemoCard = <T extends CardData>(data: T): T => ({ ...data, cardUrl: DEMO_CARD_QR });

@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import CardScaler from "@/components/CardScaler";
 import PhotoFirst from "@/components/card-templates/PhotoFirst";
-import { withoutSocials, SAMPLE_DATA, SAMPLE_DATA_WITH_PHOTO, DEMO_HEADSHOT } from "@/components/card-templates/types";
+import { withoutSocials, SAMPLE_DATA, SAMPLE_DATA_WITH_PHOTO } from "@/components/card-templates/types";
 import type { CardData } from "@/components/card-templates/types";
 import SaveContactButton from "@/components/SaveContactButton";
 import ShareButton from "@/components/ShareButton";
 import DemoSwiftLinks from "./DemoSwiftLinks";
 import { cardPageTheme } from "@/lib/card-page-theme";
-import { DEMO_CARD_SLUG, DEMO_CARD_URL, onDemoCard } from "./demo-card";
+import { DEMO_CARD_SLUG, DEMO_CARD_URL, DEMO_HEADSHOT_SMALL, onDemoCard } from "./demo-card";
 
 // Email Signature showcase: a wide, realistic email whose signature is the REAL
 // SwiftCard — the PhotoFirst template rendered exactly as we ship it, with the
@@ -35,7 +35,7 @@ const CARD_URL = DEMO_CARD_URL;
 
 // Byte-for-byte the gallery's Photo First card (see TemplateGallery's
 // PHOTO_FIRST_DATA): the shared sample, socials stripped, demo headshot on.
-const CARD_DATA: CardData = onDemoCard(withoutSocials(SAMPLE_DATA_WITH_PHOTO));
+const CARD_DATA: CardData = onDemoCard({ ...withoutSocials(SAMPLE_DATA_WITH_PHOTO), photoUrl: DEMO_HEADSHOT_SMALL });
 
 // The live page borrows the card's palette — same derivation, same wash.
 const THEME = cardPageTheme(null, "photo-first");
@@ -46,7 +46,7 @@ const PERSON = {
   // always sets it — the fallback just keeps the demo honest if it ever stops.
   email: IDENTITY.email, phone: IDENTITY.phone, website: IDENTITY.website ?? "",
   linkedin: IDENTITY.linkedin, instagram: IDENTITY.instagram, twitter: IDENTITY.twitter, tiktok: IDENTITY.tiktok,
-  photoUrl: DEMO_HEADSHOT,
+  photoUrl: DEMO_HEADSHOT_SMALL,
 };
 
 const PANEL = "w-full rounded-2xl p-5 shadow-sm";

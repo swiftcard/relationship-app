@@ -10,15 +10,15 @@ import ScrollReveal from "@/components/ScrollReveal";
 import ScrollProgress from "@/components/ScrollProgress";
 import HomeHeadingReveal from "@/components/site/HomeHeadingReveal";
 import MarketingCta from "@/components/site/MarketingCta";
-import LeadCapturePhone from "@/components/site/LeadCapturePhone";
-import SignatureDemo from "@/components/site/SignatureDemo";
-import DashboardDemo from "@/components/site/DashboardDemo";
-import TemplateGallery from "@/components/site/TemplateGallery";
-import SwiftLinksPhone from "@/components/site/SwiftLinksPhone";
-import ShareWaysPhones from "@/components/site/ShareWaysPhones";
-import WatchShareImage from "@/components/site/WatchShareImage";
+// One chunk per demo, so a product page downloads only the one it shows
+// (components/site/ProductDemos).
+import {
+  ProductLeadCapturePhone as LeadCapturePhone, ProductSignatureDemo as SignatureDemo,
+  ProductDashboardDemo as DashboardDemo, ProductTemplateGallery as TemplateGallery,
+  ProductSwiftLinksPhone as SwiftLinksPhone, ProductShareWaysPhones as ShareWaysPhones,
+  ProductWatchShareImage as WatchShareImage, ProductTeamsDashboard as TeamsDashboard,
+} from "@/components/site/ProductDemos";
 import { INTEGRATIONS, integrationNames } from "@/components/site/integration-brands";
-import TeamsDashboard from "@/components/site/TeamsDashboard";
 import WideDemo from "@/components/site/WideDemo";
 import NativeHidden from "@/components/NativeHidden";
 import NativeFeatureNote from "@/components/NativeFeatureNote";

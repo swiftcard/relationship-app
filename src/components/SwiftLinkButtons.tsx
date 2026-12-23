@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import { videoThumbnail, videoEmbed } from "@/lib/video";
 import { triggerSignupNudge } from "@/lib/nudge";
 import { trackLinkClick } from "@/lib/track-link-click";
-import { layoutTiles, resolveRowStyle, tileMedia, type SizedLink } from "@/lib/swiftlink-tiles";
+import { layoutTiles, resolveRowStyle, tileMedia, OWN_MARKETING_IMAGE, type SizedLink } from "@/lib/swiftlink-tiles";
 import { faviconFor } from "@/lib/link-brand";
 import { fetchLinkPreview, type LinkPreview as Preview } from "@/lib/link-preview-client";
 
@@ -216,8 +216,10 @@ export default function SwiftLinkButtons({
       } catch { /* tainted or decode failure — keep the dark default */ }
     };
     // 64px is plenty for a 32px brightness sample — and a fraction of the
-    // full-size picture, which is already on screen from its own URL.
-    el.src = `/api/img-proxy?url=${encodeURIComponent(imgUrl)}&w=64`;
+    // full-size picture, which is already on screen from its own URL. Our own
+    // marketing pictures are same-origin already: read them as they are, never
+    // through the proxy (which cannot fetch a path anyway).
+    el.src = OWN_MARKETING_IMAGE.test(imgUrl) ? imgUrl : `/api/img-proxy?url=${encodeURIComponent(imgUrl)}&w=64`;
   }
 
   useEffect(() => {

@@ -3,14 +3,14 @@
 import { useState } from "react";
 import CardScaler from "@/components/CardScaler";
 import ClassicPro from "@/components/card-templates/ClassicPro";
-import { withoutSocials, SAMPLE_DATA, DEMO_HEADSHOT } from "@/components/card-templates/types";
+import { withoutSocials, SAMPLE_DATA } from "@/components/card-templates/types";
 import type { CardData } from "@/components/card-templates/types";
 import DemoContactActions from "@/components/site/DemoContactActions";
 import TrafficChart, { type TrafficBucket } from "@/components/TrafficChart";
 import LinksPageTabs from "@/components/LinksPageTabs";
 import CreateDemo from "@/components/CreateDemo";
 import SwiftLinkLivePreview from "@/components/SwiftLinkLivePreview";
-import { DEMO_CARD_QR } from "./demo-card";
+import { DEMO_CARD_QR, DEMO_HEADSHOT_SMALL } from "./demo-card";
 
 // Same demo identity as SAMPLE_DATA (card-templates/types.tsx) and every other
 // marketing demo (SwiftLinksPhone, SignatureDemo, TeamsDashboard) — one person,
@@ -23,7 +23,7 @@ const DEMO_CARD: CardData = withoutSocials({
   email: "alex@coastlinerealty.com",
   website: "coastlinehomes.com",
   initials: "AM",
-  photoUrl: "/marketing/demo-girl.jpg",
+  photoUrl: DEMO_HEADSHOT_SMALL,
   logoUrl: null,
   cardUrl: DEMO_CARD_QR,
 });
@@ -392,7 +392,7 @@ function LinksPageView() {
                   company={SAMPLE_DATA.company}
                   title={SAMPLE_DATA.title}
                   bio="Bay Area homes, from first tour to closing day. Let's find yours."
-                  photoUrl={DEMO_HEADSHOT}
+                  photoUrl={DEMO_HEADSHOT_SMALL}
                   socials={{
                     instagram: SAMPLE_DATA.instagram, tiktok: SAMPLE_DATA.tiktok, linkedin: SAMPLE_DATA.linkedin,
                     twitter: SAMPLE_DATA.twitter, website: SAMPLE_DATA.website,

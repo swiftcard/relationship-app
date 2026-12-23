@@ -10,6 +10,11 @@ fictional person used by every demo card on the site (see
 It is cropped square and face-centred so it works both as a circular avatar
 and as the full-height panel in the Photo First template.
 
+`demo-girl-480.jpg` (480px) and `demo-girl-face.jpg` (160px, a tighter crop on
+the face) are the same photo resized, for the places it is shown small
+(2026-12-23: the 900px file was being downloaded for 28px avatars). The 900px
+original stays for the one large use, the Swift Links demo's cover photo.
+
 Only free `images.unsplash.com` assets are used here — never `plus.unsplash.com`,
 which is Unsplash+ and requires a paid subscription.
 
