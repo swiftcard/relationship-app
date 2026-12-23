@@ -208,6 +208,11 @@ describe("the price, Built for, Teams and the close (step 8c)", () => {
             teams: named("teams"),
             buttons,
             specifics: [...teams.querySelectorAll(".mk-specific h3")].map((e) => e.textContent),
+            // Each sentence of the headline: the lines it takes, and where it starts.
+            teamsLines: [...teams.querySelectorAll("h2 > span")].map((sp) => {
+              const tops = [...sp.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top));
+              return { text: sp.textContent, lines: new Set(tops).size, top: Math.min(...tops) };
+            }),
             close: { title: close.querySelector("h2")!.textContent, links: [...close.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]) },
             order: sections,
             old: document.querySelectorAll(".hp-final, .hp-final-rings, .hp-card, [data-hp-head]").length,
@@ -240,6 +245,11 @@ describe("the price, Built for, Teams and the close (step 8c)", () => {
         // Teams: the plan's headline, three real Office specifics, its two ways in.
         expect(m.teams.text).toBe("Every card on brand. Every contact in one place.");
         expect(m.teams.color).toBe("rgb(15, 23, 42)");
+        // From sm up, one line per sentence (wrapped by width it broke after "Every").
+        if (width >= 640) {
+          expect(m.teamsLines.map((l) => [l.text, l.lines])).toEqual([["Every card on brand.", 1], ["Every contact in one place.", 1]]);
+          expect(m.teamsLines[1].top).toBeGreaterThan(m.teamsLines[0].top);
+        }
         expect(m.specifics).toEqual(["Set it once", "Every contact, kept", "Seats as you grow"]);
         expect(m.buttons.map((b) => [b.text, b.href])).toEqual([["Explore Office", "/products/teams"], ["Book a demo", "/demo"]]);
         for (const b of m.buttons) expect(b.h).toBeGreaterThanOrEqual(44);

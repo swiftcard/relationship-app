@@ -282,7 +282,9 @@ export default function Home() {
             <SectionHeader
               id="teams-title"
               label="Teams"
-              title="Every card on brand. Every contact in one place."
+              // A line per sentence from sm up: wrapped by width, it broke
+              // after "Every" (review pass, 2026-12-23).
+              title={<><span className="sm:block">Every card on brand.</span> <span className="sm:block">Every contact in one place.</span></>}
               lede="Office puts your whole team on SwiftCard, with everything in Pro for each person."
             />
             <Specifics className="mt-10" items={TEAM_SPECIFICS} />
