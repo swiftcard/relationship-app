@@ -2,7 +2,7 @@
 
 import CardScaler from "@/components/CardScaler";
 import ClassicPro from "@/components/card-templates/ClassicPro";
-import PhoneFrame from "@/components/PhoneFrame";
+import PhoneFrame, { phoneScreenWidth } from "@/components/PhoneFrame";
 import { withoutSocials } from "@/components/card-templates/types";
 import { cardPageTheme } from "@/lib/card-page-theme";
 import DemoSwiftLinks from "./DemoSwiftLinks";
@@ -21,14 +21,18 @@ const theme = cardPageTheme(null, "classic-pro");
 const panel = "w-full rounded-2xl p-4 shadow-sm";
 const panelStyle = { background: "#fff", border: "1px solid #E4DDD4" } as const;
 
-export default function HomeCardPhone({ width = 290 }: { width?: number }) {
+/** `fixedHeight`: a real iPhone's proportions (393 × 852 screen), with the page
+ *  running on under the screen's edge, as a phone shows it. Without it the
+ *  phone is as tall as the content (the closing panel crops it instead). */
+export default function HomeCardPhone({ width = 290, fixedHeight = false }: { width?: number; fixedHeight?: boolean }) {
+  const screenHeight = fixedHeight ? Math.round((phoneScreenWidth(width) * 852) / 393) : undefined;
   return (
     // inert, not just aria-hidden: the card inside renders real tel:/mailto:
     // and social links, and aria-hidden alone left all of them in the Tab
     // order — focus landed on things a screen reader is told aren't there
     // (WCAG 4.1.2, audit F-MKT-06). Same as InertPreview in the editors.
     <div inert aria-hidden="true" className="pointer-events-none select-none">
-      <PhoneFrame width={width} glare={false} screenStyle={{ background: theme.pageBackground }}>
+      <PhoneFrame width={width} glare={false} screenStyle={{ background: theme.pageBackground, height: screenHeight }}>
         <div className="px-4 pt-2 pb-8 flex flex-col gap-4">
           <div className="rounded-2xl overflow-hidden">
             <CardScaler><ClassicPro data={CARD} /></CardScaler>

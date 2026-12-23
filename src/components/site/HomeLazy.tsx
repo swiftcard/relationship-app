@@ -9,8 +9,8 @@ import WideDemo from "@/components/site/WideDemo";
 //
 // Deferred (components/Deferred) keeps a block out of the server HTML until it
 // is near the viewport. That alone still shipped every block's JavaScript in
-// the page's first chunks — TeamsDashboard, DashboardDemo, the six-persona
-// showcase and the gallery are ~400 KB of code a phone parsed before the hero
+// the page's first chunks — TeamsDashboard, DashboardDemo, the hero frames
+// and the gallery are ~400 KB of code a phone parsed before the hero
 // was interactive, and Lighthouse's model charges all of it against the LCP
 // (page-weight pass, 2026-10-14). Each component here is a dynamic import with
 // ssr:false inside a Deferred, so its chunk is fetched the moment the block
@@ -19,7 +19,8 @@ import WideDemo from "@/components/site/WideDemo";
 // ssr:false is safe here precisely because Deferred never renders children on
 // the server: nothing below ever had server HTML to hydrate.
 
-const HeroShowcase = dynamic(() => import("@/components/site/HeroShowcase"), { ssr: false });
+const HeroFrames = dynamic(() => import("@/components/site/HeroFrames"), { ssr: false });
+const HeroFramesCompact = dynamic(() => import("@/components/site/HeroFrames").then((m) => m.HeroFramesCompact), { ssr: false });
 const TemplateGallery = dynamic(() => import("@/components/site/TemplateGallery"), { ssr: false });
 const SwiftLinksPhone = dynamic(() => import("@/components/site/SwiftLinksPhone"), { ssr: false });
 const SignatureDemo = dynamic(() => import("@/components/site/SignatureDemo"), { ssr: false });
@@ -32,11 +33,23 @@ const ShareScene = dynamic(() => import("@/components/site/HowItWorksScenes").th
 const SaveScene = dynamic(() => import("@/components/site/HowItWorksScenes").then((m) => m.SaveScene), { ssr: false });
 const LeadScene = dynamic(() => import("@/components/site/HowItWorksScenes").then((m) => m.LeadScene), { ssr: false });
 
-/** The desktop hero showcase: after load + idle, and only at xl where the CSS shows it. */
-export function LazyHeroShowcase() {
+/** The hero's three frames on a computer: after load + idle, so they never
+ *  hold up the headline, and only from lg, where the CSS shows them. The box
+ *  around them is reserved at full size by HomeHero. */
+export function LazyHeroFrames() {
   return (
-    <Deferred when="idle" media="(min-width: 1280px)">
-      <HeroShowcase />
+    <Deferred when="idle" media="(min-width: 1024px)">
+      <HeroFrames />
+    </Deferred>
+  );
+}
+
+/** The same picture on a phone or tablet: one screen, built as it nears the
+ *  viewport, inside a panel HomeHero sizes. */
+export function LazyHeroFramesCompact() {
+  return (
+    <Deferred media="(max-width: 1023.98px)" className="h-full">
+      <HeroFramesCompact />
     </Deferred>
   );
 }

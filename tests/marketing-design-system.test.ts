@@ -144,6 +144,19 @@ describe("no decoration in the system", () => {
       .flatMap((r) => r.selectors);
     expect(withShadow.sort()).toEqual([".mk .mk-frame", ".mk .mk-frame-phone", ".mk .mk-menu"]);
   });
+  // Every other box-shadow is a line, not a lift: a border drawn inset, or a
+  // focus halo with no offset and no blur (the homepage name box, step 8a).
+  // Without this, a raw "0 16px 40px" elevation would slip past the test above.
+  it("every other box-shadow is a ring (inset, or no offset and no blur)", () => {
+    const parts = (v: string) => v.split(/,(?![^(]*\))/).map((p) => p.trim());
+    const isRing = (p: string) => /^inset\b/.test(p) || /^0 0 0 [\d.]+px\b/.test(p) || p === "var(--mk-shadow)";
+    const offenders: string[] = [];
+    rules.forEach((r) => r.walkDecls("box-shadow", (d) => {
+      for (const p of parts(d.value)) if (!isRing(p) && !/var\(--mk-shadow\)/.test(d.value)) offenders.push(`${r.selector}: ${p}`);
+    }));
+    expect(offenders).toEqual([]);
+    expect(css).toMatch(/\.mk \.sc-claim:focus-within \{[^}]*var\(--mk-blue\)/);
+  });
 });
 
 describe("one family, one scale", () => {

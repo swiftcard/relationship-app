@@ -3,19 +3,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { TRIAL_DAYS } from "@/lib/plan";
 import SiteNav from "@/components/site/SiteNav";
-import HeroClaim from "@/components/site/HeroClaim";
-import HeroShareWord from "@/components/site/HeroShareWord";
-import { StoreBadges } from "@/components/AppStoreBadge";
+import HomeHero from "@/components/site/HomeHero";
+import { Section, SectionHeader } from "@/components/site/paper";
 import SiteFooter from "@/components/site/SiteFooter";
 import ScrollReveal from "@/components/ScrollReveal";
-import ScrollProgress from "@/components/ScrollProgress";
 import HomeHeadingReveal from "@/components/site/HomeHeadingReveal";
 import SwiftLinkMiniBuilder from "@/components/site/SwiftLinkMiniBuilder";
 import SignatureMiniBuilder from "@/components/site/SignatureMiniBuilder";
 import IntegrationLogos from "@/components/site/IntegrationLogos";
 import { AiDesignerTeaser } from "@/components/site/AiDesignerShowcase";
 import {
-  LazyHeroShowcase, LazyTemplateGallery, LazySwiftLinksPhone, LazySignatureDemo, LazyDashboardDemo,
+  LazyTemplateGallery, LazySwiftLinksPhone, LazySignatureDemo, LazyDashboardDemo,
   LazyShareWaysPhones, LazyWatchShareImage, LazyTeamsDashboard, LazyHomeCardPhone, LazyScene,
 } from "@/components/site/HomeLazy";
 import NativeHidden from "@/components/NativeHidden";
@@ -61,7 +59,13 @@ const Check = ({ className = "w-3 h-3" }: { className?: string }) => (
   <svg viewBox="0 0 20 20" className={className} fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-7.5 7.5a1 1 0 01-1.4 0L3.3 9.7a1 1 0 011.4-1.4L8.5 12l6.8-6.7a1 1 0 011.4 0z" clipRule="evenodd" /></svg>
 );
 
-const RIBBON = ["Share by link", "QR code", "NFC card", "Apple Wallet", "AI card designer", "Link-in-bio page", "Email signature", "Lead capture", "Email & text follow-up", "CRM sync", "Live analytics"];
+// The problem, in three short lines (plan D.3 §2). Each is answered further
+// down the page by a real feature; none is a statistic.
+const PROBLEMS = [
+  "Paper cards end up in cupholders.",
+  "Their number never comes back.",
+  "The follow-up waits until Thursday.",
+];
 
 export default function Home() {
   // LinkedIn photo-import is offered in the homepage builders' "Suggest my
@@ -82,7 +86,6 @@ export default function Home() {
           GuestFlowReset. Renders nothing. */}
       <GuestFlowReset />
       <BadgeCloseButton />
-      <ScrollProgress />
       <ScrollReveal />
       <HomeHeadingReveal />
       <SiteNav />
@@ -97,139 +100,22 @@ export default function Home() {
           dynamic imports); the words around them stay server-rendered. */}
       <QrAsImages>
       <main className="hp overflow-clip">
-        {/* ═══════════════ HERO ═══════════════ */}
-        <section className="relative flex flex-col justify-center min-h-[calc(100svh-56px)] pt-24 pb-14 overflow-hidden">
-          {/* Background (owner, 2026-10-18): the navy-tinted near-white from
-              the pinned launch posts replaced the networking video. Pure CSS,
-              so nothing to download and nothing between the visitor and the
-              headline. The ink text and white "See how it works" button were
-              already drawn for a light hero. */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            aria-hidden="true"
-            style={{ background: "radial-gradient(110% 75% at 82% 8%, #EDF2FB 0%, #DDE6F6 45%, #CFDBF1 100%)" }}
-          />
+        {/* ═══════════════ HERO + THE PROBLEM (2026-12 redesign) ═══════════════
+            Plain paper (app/marketing.css, the `.mk` scope). The sections below
+            them are restyled in the next steps. */}
+        <div className="mk">
+          <HomeHero />
 
-          <div className="relative w-full min-w-0 max-w-7xl mx-auto px-5 sm:px-6 lg:flex lg:items-center lg:gap-8">
-            <div className="max-w-[640px] lg:flex-1">
-              <h1 className="rd-display text-slate-900 text-[clamp(2.6rem,5.6vw,4.5rem)]" data-reveal>
-                The business card that <HeroShareWord />
-              </h1>
-              <p className="mt-6 text-[var(--hp-ink)] text-[clamp(1.05rem,1.6vw,1.25rem)] leading-snug max-w-[540px]" data-reveal>
-                People save you in one tap, and SwiftCard does the follow-ups for you.
-              </p>
-
-              <ul className="mt-7 grid sm:grid-cols-2 gap-x-6 gap-y-3.5 max-w-[580px]" data-reveal>
-                {[
-                  { t: "Share by link, QR code or NFC", d: "M9 15l6-6M11 6l1.2-1.2a4 4 0 015.6 5.6L16.6 11.6M13 18l-1.2 1.2a4 4 0 01-5.6-5.6L7.4 12.4" },
-                  { t: "Saved in one tap, no app", d: "M20 7L9.5 17.5 4 12" },
-                  // Names the channels now that texts actually deliver (A2P
-                  // campaign approved 2026-08-13). Automation is Pro, as
-                  // "automatic follow-up" always was.
-                  { t: "Auto email & text follow-ups", d: "M4 6h16v12H4zM4 7l8 6 8-6" },
-                  { t: "Link-in-bio + email signature", d: "M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.2 5.8L12 16l-4.9 3 1.2-5.8L4 9.3l5.6-.7z" },
-                ].map((f) => (
-                  <li key={f.t} className="hp-feat">
-                    <span className="hp-feat-ico"><Ico d={f.d} /></span>
-                    {f.t}
-                  </li>
-                ))}
-              </ul>
-
-              {/* Row order is pinned by tests/app-store-badge.test.ts: "See how
-                  it works", then the phone-only App Store badge (lg:hidden —
-                  the complement of the nav's desktop badge, so exactly one is
-                  above the fold at every width), then the claim box. The claim
-                  box sits inside a slowly turning gradient ring: it is the one
-                  thing on the page we most want a first-time visitor to do. */}
-              <div className="mt-9 flex flex-wrap items-center gap-3" data-reveal>
-                {/* Glitter across the whole button (owner, 2026-09-17): a scatter of
-                    tiny stars over the face of it, each twinkling on its own slow
-                    offset so it shimmers rather than blinks. VERY light on purpose.
-                    Inert to the pointer, aria-hidden, stilled by reduced-motion. */}
-                {/* prefetch off: a bare-hash Link resolves to "/" itself, so on sight it
-                    re-downloaded this whole page (~160 KB) just to scroll it. */}
-                <Link id="hero-cta" href="#cards" prefetch={false} className="rd-btn rd-btn-ghost-l rd-btn-lg !bg-white/90 hp-sparkle">
-                  See how it works
-                  <span className="hp-sparks" aria-hidden="true">
-                    {[
-                      { x: 5, y: 30, s: 5, d: 0 }, { x: 11, y: 64, s: 3.5, d: 2.8 }, { x: 16, y: 20, s: 4, d: 1.4 },
-                      { x: 22, y: 74, s: 5, d: 4.1 }, { x: 27, y: 38, s: 3, d: 0.6 }, { x: 33, y: 18, s: 4.5, d: 3.3 },
-                      { x: 38, y: 68, s: 3.5, d: 1.9 }, { x: 44, y: 28, s: 5, d: 4.7 }, { x: 49, y: 78, s: 3, d: 1.1 },
-                      { x: 54, y: 44, s: 4, d: 3.8 }, { x: 59, y: 16, s: 3.5, d: 2.2 }, { x: 64, y: 70, s: 5, d: 0.4 },
-                      { x: 70, y: 32, s: 3, d: 4.4 }, { x: 75, y: 62, s: 4.5, d: 1.6 }, { x: 80, y: 22, s: 3.5, d: 3.1 },
-                      { x: 85, y: 76, s: 4, d: 0.9 }, { x: 89, y: 42, s: 3, d: 2.5 }, { x: 93, y: 66, s: 4.5, d: 4.9 },
-                      { x: 96, y: 26, s: 3.5, d: 1.3 }, { x: 8, y: 48, s: 3, d: 3.6 },
-                    ].map((g, i) => (
-                      <svg
-                        key={i}
-                        viewBox="0 0 24 24"
-                        className="hp-spark"
-                        fill="currentColor"
-                        style={{ left: `${g.x}%`, top: `${g.y}%`, width: g.s, height: g.s, animationDelay: `${g.d}s` }}
-                      >
-                        <path d="M12 0c.5 6.2 5.3 11 11.5 11.5C17.3 12 12.5 16.8 12 23c-.5-6.2-5.3-11-11.5-11.5C6.7 11 11.5 6.2 12 0z" />
-                      </svg>
-                    ))}
-                  </span>
-                </Link>
-                <StoreBadges size="lg" className="lg:hidden" />
-                <div className="hp-ring">
-                  <HeroClaim />
-                </div>
-              </div>
-            </div>
-            {/* Rotating persona showcase (owner order 2026-08-26): six
-                professions, each shown as card, Swift Links and Signature.
-                Desktop only. The outer box is the SCALED size — transform
-                doesn't shrink layout. */}
-            <div className="sc-heroshow-col hidden xl:flex justify-end shrink-0" data-reveal>
-              {/* One scale, --hs, sizes the box AND the stage inside it, so the
-                  box is always exactly what is drawn. 724 × 680 is the stage
-                  (HeroShowcase's STAGE_W — a client module, so its constant
-                  can't be imported into this server file). The tiers keep the
-                  text column at ≥560px, where the feature list's two columns
-                  still fit on one line each, and keep the stage inside the
-                  viewport at 1280 (it used to run 8px past it):
-                    1280+  0.90, 12px into the gutter
-                    1440+  0.94, 48px
-                    1600+  1.00, 96px, on screens tall enough to hold it.
-                  Short laptop screens step down to 0.84 so the bottom panel
-                  never falls under the fold. */}
-              <style>{`
-                .sc-heroshow-col { --hs: 0.9; margin-right: -12px; }
-                @media (min-width: 1440px) { .sc-heroshow-col { --hs: 0.94; margin-right: -48px; } }
-                @media (min-width: 1600px) and (min-height: 900px) { .sc-heroshow-col { --hs: 1; margin-right: -96px; } }
-                @media (max-height: 780px) { .sc-heroshow-col { --hs: 0.84; } }
-                .sc-heroshow-box { width: calc(724px * var(--hs)); height: calc(680px * var(--hs)); }
-                .sc-heroshow { transform: scale(var(--hs)); }
-              `}</style>
-              <div className="sc-heroshow-box">
-                <div className="sc-heroshow origin-top-left">
-                  {/* Built in the browser once the page is idle, and only at
-                      xl where it is shown: on a phone the CSS hid it, but the
-                      HTML still carried all six personas three ways each. */}
-                  <LazyHeroShowcase />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════ FEATURE RIBBON ═══════════════ */}
-        <div className="hp-ribbon relative overflow-hidden py-2.5" aria-label="Everything SwiftCard shares">
-          <div className="hp-ribbon-track">
-            {[0, 1].map((copy) => (
-              <ul key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1 ? true : undefined}>
-                {RIBBON.map((t) => (
-                  <li key={t} className="flex items-center gap-5 pr-5 text-[0.875rem] sm:text-[0.9375rem] font-medium whitespace-nowrap">
-                    {t}
-                    <svg viewBox="0 0 24 24" className="w-3 h-3 text-[#4DA8F5]/70" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg>
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
+          <Section id="problem" tone="paper-2" labelledBy="problem-title">
+            <SectionHeader id="problem-title" label="The problem" title="The handshake is the easy part." />
+            <ul className="mt-10 grid gap-6 md:grid-cols-3 md:gap-10">
+              {PROBLEMS.map((p) => (
+                <li key={p} className="border-t border-[var(--mk-line-strong)] pt-5">
+                  <p className="mk-h3">{p}</p>
+                </li>
+              ))}
+            </ul>
+          </Section>
         </div>
 
         {/* ═══════════════ HOW IT WORKS ═══════════════ */}

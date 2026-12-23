@@ -65,76 +65,12 @@
 .sc-js [data-hp-head].is-in > :nth-child(n+4) { transition-delay: .42s; }
 .sc-js [data-hp-head].is-in .hp-fill { transition-delay: .55s; }
 
-/* ── Hero headline word ──────────────────────────────────────────────────── */
-/* "shares" stays on the line before; the changing word gets its own line, so
-   a longer word never reflows the rest of the headline. */
-.hp-word-line { display: inline; }
-.hp-word-slot { display: block; white-space: nowrap; }
-.hp-word-box { position: relative; display: inline-block; }
-/* Gradient text is only painted inside the element box, and a glyph like the
-   "g" in "everything" overhangs its advance width — so the right edge of the g
-   was cut off. Padding gives the paint room; the equal negative margin keeps
-   the layout (and the underline width) where it was. */
-.hp-word { display: inline-block; padding: 0 0.12em 0.08em 0; margin-right: -0.12em; }
-.hp-word-in { animation: hp-word-in 0.55s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes hp-word-in {
-  from { opacity: 0; transform: translateY(0.35em); filter: blur(8px); }
-  to { opacity: 1; transform: none; filter: blur(0); }
-}
-.hp-swoosh { position: absolute; left: 0; right: 0; bottom: -0.12em; width: 100%; height: 0.24em; overflow: visible; }
-.hp-swoosh path { stroke-dasharray: 1; stroke-dashoffset: 0; }
-.sc-js .hp-swoosh path { stroke-dashoffset: 1; }
-/* Hidden between landings: an undrawn round-capped stroke still paints its cap as a dot. */
-.sc-js .hp-swoosh { opacity: 0; }
-.sc-js .hp-swoosh.hp-swoosh-on { opacity: 1; }
-.sc-js .hp-swoosh-on path { animation: hp-draw 0.9s cubic-bezier(.6,0,.2,1) 0.35s forwards; }
-@keyframes hp-draw { to { stroke-dashoffset: 0; } }
-
-/* ── Signup box: a gradient ring that slowly travels around it ───────────── */
-@property --hp-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
-.hp-ring { position: relative; isolation: isolate; border-radius: 999px; padding: 2px; width: 100%;
-  background: conic-gradient(from var(--hp-angle), #1D3FB8, #2563EB, #4DA8F5, #BFE0FF, #4DA8F5, #2563EB, #1D3FB8);
-  animation: hp-spin 5s linear infinite; }
-@media (min-width: 640px) { .hp-ring { width: auto; } }
-.hp-ring::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; z-index: -1;
-  background: inherit; filter: blur(14px); opacity: 0.4; }
-@keyframes hp-spin { to { --hp-angle: 360deg; } }
-
 /* Flat buttons on this page (the site-wide shine sweep is switched off here). */
 .hp .rd-btn::before { display: none; }
-.hp .rd-claim-glare { display: none; }
 
-/* ── "See how it works": very light glitter (owner, 2026-09-17) ─────────────
-   Tiny stars scattered over the whole face of the button, each fading in and
-   out on its own offset of one slow cycle, so at any moment only one or two
-   are faintly visible. Positions and sizes are set inline in page.tsx. */
-.hp-sparkle { position: relative; overflow: visible; }
-.hp-sparks { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.hp-spark { position: absolute; color: #4DA8F5; opacity: 0; transform: translate(-50%, -50%) scale(.4);
-  animation: hp-twinkle 5.2s ease-in-out infinite; }
-@keyframes hp-twinkle {
-  0%, 70%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.4) rotate(0deg); }
-  80% { opacity: .55; transform: translate(-50%, -50%) scale(1) rotate(30deg); }
-  90% { opacity: .18; transform: translate(-50%, -50%) scale(.75) rotate(55deg); }
-}
-
-/* ── Hero feature list: gradient-stroked icons, two columns ──────────────── */
-.hp-feat { display: flex; align-items: center; gap: 0.7rem; color: var(--hp-ink); font-size: 0.97rem; line-height: 1.35; font-weight: 500; }
+/* ── Icon tile (the Teams cards here; the product, /for and contact pages) ─ */
 .hp-feat-ico { flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
   background: #fff; box-shadow: 0 1px 2px rgba(11,16,34,.06), inset 0 0 0 1px rgba(37,99,235,.16); }
-
-/* ── Feature ribbon under the hero ───────────────────────────────────────── */
-/* A quiet band (owner, 2026-10-19: the full-strength gradient strip "looks
-   very aggressive … too overwhelming", but keep it). A light blue tint with
-   hairlines above and below, brand-blue text, and ends that fade into the
-   page, so it reads as a caption to the hero rather than a banner. */
-.hp-ribbon { background: linear-gradient(115deg, #EEF3FF 0%, #E8F0FF 50%, #EBF5FF 100%);
-  border-block: 1px solid rgba(37,99,235,.12); color: #1D3FB8;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%); }
-/* The ticker never pauses: no hover/focus/touch state may touch play-state. */
-.hp-ribbon-track { display: flex; width: max-content; animation: marquee 48s linear infinite; animation-play-state: running !important;
-  will-change: transform; backface-visibility: hidden; }
 
 /* ── How it works ────────────────────────────────────────────────────────── */
 .hp-step { position: relative; background: #fff; border: 1px solid var(--hp-line); border-radius: 24px; padding: 1rem 1rem 1.5rem;
@@ -211,11 +147,10 @@
 .hp-btn-white:hover { transform: translateY(-2px); box-shadow: 0 24px 50px -18px rgba(5,10,40,.6); }
 
 @media (prefers-reduced-motion: reduce) {
-  .hp-spark, .hp-ring, .hp-ribbon, .hp-ribbon-track, .hp-track-line::after, .hp-node::after, .hp-pulse, .hp-final, .hp-final-rings span, .hp-word-in { animation: none !important; }
+  .hp-track-line::after, .hp-node::after, .hp-pulse, .hp-final, .hp-final-rings span { animation: none !important; }
   .hp-pulse { opacity: .35; }
   .sc-js .hp-fill { transition: none; background-position: 0% 0; }
   .sc-js [data-hp-head] > * { opacity: 1; transform: none; transition: none; }
-  .sc-js .hp-swoosh path { stroke-dashoffset: 0; }
   .sc-js [data-reveal] .hp-pop { opacity: 1; transform: none; transition: none; }
 }
 

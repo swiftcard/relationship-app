@@ -244,3 +244,16 @@
 ):focus-visible {
   outline-color: var(--mk-blue);
 }
+
+/* The homepage name box (components/site/HeroClaim) on paper: a hairline
+   border instead of the floating shadow, and its focus ring in the marketing
+   blue. Unlayered for the same reason as the rule above: globals.css draws the
+   pill's ring unlayered, and a layered rule loses to it whatever its
+   specificity. Both are rings drawn with box-shadow (an inset border and a
+   halo), not elevation: nothing here lifts off the page. */
+.mk .sc-claim {
+  box-shadow: inset 0 0 0 1px var(--mk-line-strong);
+}
+.mk .sc-claim:focus-within {
+  box-shadow: inset 0 0 0 2px var(--mk-blue), 0 0 0 4px rgba(20, 53, 159, 0.16);
+}

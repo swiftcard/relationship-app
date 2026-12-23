@@ -52,14 +52,12 @@ export default function HeroClaim() {
       // Trimming the padding, the gap and the button's own padding below sm
       // returns 14px and the field reaches 100. Desktop keeps its roomier
       // spacing untouched.
-      className="sc-claim relative overflow-hidden flex items-center gap-1.5 sm:gap-3 rounded-full pl-3 sm:pl-5 pr-1 sm:pr-2.5 py-2 sm:py-2.5 w-full sm:w-auto"
-      style={{
-        // A whisper of a vertical gradient instead of flat white: it gives the
-        // glare sweep something to read against, and the pill a hint of glass.
-        // The shadow and the focus ring live in globals.css (.sc-claim) — an
-        // inline box-shadow cannot answer :focus-within.
-        background: "linear-gradient(180deg, #FFFFFF 0%, #F7F9FC 100%)",
-      }}
+      // Plain white since the 2026-12 redesign (no gradient, no glare sweep, and
+      // no overflow clip, which had cut the button's focus ring in half). The
+      // border and the focus ring live in CSS: globals.css (.sc-claim), and on
+      // the marketing pages app/marketing.css, which draws them in the site's
+      // blue. An inline box-shadow cannot answer :focus-within.
+      className="sc-claim relative flex items-center gap-1.5 sm:gap-3 rounded-full bg-white pl-3 sm:pl-5 pr-1 sm:pr-2.5 py-2 sm:py-2.5 w-full sm:w-auto"
     >
       {/* The mark is desktop-only. On a phone it sits 8px from the words
           "SwiftCard.me/" and says the same thing twice, while costing 34px of
@@ -102,13 +100,11 @@ export default function HeroClaim() {
           className="sc-claim-field min-w-[64px] flex-1 sm:w-[150px] bg-transparent text-slate-900 placeholder-slate-300 text-base sm:text-[1.0625rem] font-semibold focus:outline-none"
         />
       </label>
-      <button type="submit" className="rd-btn rd-btn-aurora shrink-0 !py-2.5 !px-2.5 sm:!py-3 sm:!px-6 text-[0.8125rem] sm:text-[0.9375rem] whitespace-nowrap">
+      {/* The site's one blue, flat (2026-12 redesign; was the aurora gradient).
+          Same padding and type size as before, so the field keeps its width. */}
+      <button type="submit" className="inline-flex items-center justify-center shrink-0 rounded-full bg-[#14359F] hover:bg-[#0F2A85] transition-colors text-white font-semibold leading-none py-2.5 px-2.5 sm:py-3 sm:px-6 text-[0.8125rem] sm:text-[0.9375rem] whitespace-nowrap">
         Start for free
       </button>
-      {/* Very light glare, sweeping the whole pill (button included) on a slow
-          cycle. Above the content (the whole point of a glare), inert to the
-          pointer, and killed for reduced-motion in globals.css. */}
-      <span aria-hidden="true" className="rd-claim-glare" />
       <input type="hidden" name="src" value="hero_claim" />
     </form>
   );

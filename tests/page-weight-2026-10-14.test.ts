@@ -11,18 +11,28 @@ const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\
 
 describe("the homepage hero paints with no media to download", () => {
   const home = code("src/app/page.tsx");
+  const hero = code("src/components/site/HomeHero.tsx");
 
   // Owner, 2026-10-18: the networking video was replaced by the navy-tinted
   // gradient from the launch posts. The hero must not quietly grow a video
   // (the old LCP at 6.0 s) or a full-bleed photo back.
   it("the hero has no <video>, no HeroVideo and no background photo", () => {
-    expect(home).not.toMatch(/<video/);
-    expect(home).not.toContain("HeroVideo");
-    expect(home).not.toContain("hero-bg-poster");
+    for (const src of [home, hero]) {
+      expect(src).not.toMatch(/<video/);
+      expect(src).not.toContain("HeroVideo");
+      expect(src).not.toContain("hero-bg-poster");
+    }
   });
 
-  it("the hero background is the launch-post gradient", () => {
-    expect(home).toContain("radial-gradient(110% 75% at 82% 8%, #EDF2FB 0%, #DDE6F6 45%, #CFDBF1 100%)");
+  // 2026-12 redesign (plan D.2, approved): the launch-post gradient gave way to
+  // plain paper. The rule is the same one: nothing behind the headline to
+  // download or paint first, so the headline is the largest paint and comes
+  // with the HTML.
+  it("the hero is plain paper: no gradient, no image behind the headline, words in the server HTML", () => {
+    expect(hero).toMatch(/className="mk-section mk-paper /);
+    expect(hero).not.toMatch(/gradient\(|url\(/);
+    expect(read("src/components/site/HomeHero.tsx")).not.toMatch(/^["']use client["']/m);
+    expect(hero).toContain("Meet someone. Keep them.");
   });
 });
 
@@ -69,11 +79,15 @@ describe("below-the-fold replicas are built in the browser, not shipped in the H
   const home = code("src/app/page.tsx");
   const lazy = code("src/components/site/HomeLazy.tsx");
 
-  it("the desktop hero showcase is deferred and gated on the width that shows it", () => {
-    expect(lazy).toMatch(/<Deferred when="idle" media="\(min-width: 1280px\)">\s*<HeroShowcase \/>/);
+  // 2026-12 redesign: the six-persona showcase gave way to the hero's three
+  // real frames, shown from lg (1024) where the old one waited for xl.
+  it("the desktop hero frames are deferred and gated on the width that shows them", () => {
+    expect(lazy).toMatch(/<Deferred when="idle" media="\(min-width: 1024px\)">\s*<HeroFrames \/>/);
+    expect(lazy).toMatch(/<Deferred media="\(max-width: 1023\.98px\)"[^>]*>\s*<HeroFramesCompact \/>/);
+    expect(code("src/components/site/HomeHero.tsx")).not.toMatch(/from "@\/components\/site\/HeroFrames"/);
   });
 
-  it.each(["HeroShowcase", "TemplateGallery", "DashboardDemo", "TeamsDashboard", "SignatureDemo", "ShareWaysPhones", "WatchShareImage", "SwiftLinksPhone", "HomeCardPhone", "HowItWorksScenes"])(
+  it.each(["HeroFrames", "TemplateGallery", "DashboardDemo", "TeamsDashboard", "SignatureDemo", "ShareWaysPhones", "WatchShareImage", "SwiftLinksPhone", "HomeCardPhone", "HowItWorksScenes"])(
     "%s is a dynamic import the homepage never imports directly",
     (name) => {
       expect(lazy).toMatch(new RegExp(`dynamic\\(\\(\\) => import\\("@/components/site/${name}"\\)`));
@@ -82,8 +96,8 @@ describe("below-the-fold replicas are built in the browser, not shipped in the H
   );
 
   it("every lazy component mounts through a Deferred", () => {
-    const renders = lazy.match(/<(HeroShowcase|TemplateGallery|SwiftLinksPhone|SignatureDemo|DashboardDemo|ShareWaysPhones|WatchShareImage|TeamsDashboard|HomeCardPhone|Scene)\b/g) ?? [];
-    expect(renders.length).toBe(10);
+    const renders = lazy.match(/<(HeroFramesCompact|HeroFrames|TemplateGallery|SwiftLinksPhone|SignatureDemo|DashboardDemo|ShareWaysPhones|WatchShareImage|TeamsDashboard|HomeCardPhone|Scene)\b/g) ?? [];
+    expect(renders.length).toBe(11);
     for (const r of renders) {
       const at = lazy.indexOf(r);
       expect(lazy.lastIndexOf("<Deferred", at), r).toBeGreaterThan(lazy.lastIndexOf("</Deferred>", at));
