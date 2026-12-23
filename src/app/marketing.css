@@ -1,0 +1,191 @@
+/* ── Plain paper, real product: the marketing design system (2026-12) ───────
+   docs/website-plan.md, section D.2, approved by the owner on 2026-12-23.
+
+   MARKETING PAGES ONLY. Every rule here is scoped under `.mk`, the wrapper a
+   redesigned marketing page (and the marketing nav and footer) puts around
+   itself. The app, its dashboard, the card templates and the iPhone shell
+   never render `.mk`, so nothing here can reach them; the app keeps its
+   #1D4ED8 blue and its Apple-style look (locked since 2026-10-15).
+
+   The rules:
+   - Cream page, near-black ink, white cards. Blue #14359F is the only accent:
+     primary buttons, links and key numbers.
+   - One hairline colour. No gradients on text, buttons or backgrounds.
+   - One family (Geist), semibold display sizes, normal tracking. The scale is
+     56/40/28/20/17/15 on desktop and 40/30/24/18/17/15 on a phone.
+   - An 8px grid: 64px between sections on a phone, 96px on desktop.
+   - One shadow, only on things that float (a product frame).
+   - Still by default. Nothing here animates; motion that explains something
+     is added where it is used, and respects reduced motion.
+
+   Layered as `components`, under Tailwind's utilities, so a page can still
+   adjust spacing with a utility class. The order statement below repeats the
+   one Tailwind emits from globals.css; whichever stylesheet loads first, the
+   layers stack the same way. Pinned by tests/marketing-design-system.test.ts
+   (tokens, scope, contrast) and tests/render/marketing-paper.test.ts (sizes,
+   tap targets and the focus ring, measured). */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mk {
+    --mk-paper: #FAF7F2;
+    --mk-paper-2: #F3EEE6;
+    --mk-white: #FFFFFF;
+    --mk-ink: #0F172A;
+    --mk-ink-2: #334155;
+    /* The quietest text colour. 5.49:1 on --mk-paper-2, the darkest surface
+       it sits on (5.93:1 on cream, 6.34:1 on white). */
+    --mk-ink-3: #576070;
+    --mk-blue: #14359F;
+    --mk-blue-hover: #0F2A85;
+    --mk-line: #E4DDD4;
+    --mk-line-strong: #CFC5B8;
+    --mk-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 24px 48px -28px rgba(15, 23, 42, 0.28);
+    --mk-radius: 16px;
+    --mk-radius-lg: 24px;
+    --mk-gutter: 20px;
+    --mk-section: 64px;
+    --mk-max: 1200px;
+    /* Older marketing pieces reused on a redesigned page (the template
+       gallery, the dashboard demo) read Tailwind's slate-500 for secondary
+       text; .hp darkened it for contrast (audit 2026-12-23) and .mk keeps
+       that fix: 5.0:1 or better on every surface here. */
+    --color-slate-500: #56667f;
+
+    font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--mk-ink);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  @media (min-width: 768px) {
+    .mk { --mk-gutter: 32px; --mk-section: 96px; }
+  }
+
+  /* ── Surfaces ─────────────────────────────────────────────────────────── */
+  /* On the wrapper itself (<main class="mk mk-paper">) or on a section in it. */
+  .mk.mk-paper, .mk .mk-paper { background: var(--mk-paper); }
+  .mk.mk-paper-2, .mk .mk-paper-2 { background: var(--mk-paper-2); }
+  .mk.mk-white, .mk .mk-white { background: var(--mk-white); }
+  .mk .mk-card {
+    background: var(--mk-white);
+    border: 1px solid var(--mk-line);
+    border-radius: var(--mk-radius);
+  }
+
+  /* ── Layout ───────────────────────────────────────────────────────────── */
+  .mk .mk-container {
+    width: 100%;
+    max-width: calc(var(--mk-max) + 2 * var(--mk-gutter));
+    margin-inline: auto;
+    padding-inline: var(--mk-gutter);
+  }
+  .mk .mk-section { padding-block: var(--mk-section); }
+  .mk .mk-rule { border: 0; border-top: 1px solid var(--mk-line); margin: 0; }
+
+  /* ── Type ─────────────────────────────────────────────────────────────── */
+  .mk :is(.mk-display, .mk-h2, .mk-h3, .mk-h4) {
+    font-weight: 600;
+    letter-spacing: normal;
+    color: var(--mk-ink);
+    text-wrap: balance;
+    margin: 0;
+  }
+  .mk .mk-display { font-size: 40px; line-height: 1.1; }
+  .mk .mk-h2 { font-size: 30px; line-height: 1.15; }
+  .mk .mk-h3 { font-size: 24px; line-height: 1.25; }
+  .mk .mk-h4 { font-size: 18px; line-height: 1.35; }
+  @media (min-width: 768px) {
+    .mk .mk-display { font-size: 56px; line-height: 1.05; }
+    .mk .mk-h2 { font-size: 40px; line-height: 1.1; }
+    .mk .mk-h3 { font-size: 28px; line-height: 1.2; }
+    .mk .mk-h4 { font-size: 20px; line-height: 1.3; }
+  }
+  .mk .mk-lede { font-size: 17px; line-height: 1.55; color: var(--mk-ink-2); text-wrap: pretty; margin: 0; }
+  .mk .mk-body { font-size: 15px; line-height: 1.6; color: var(--mk-ink-2); text-wrap: pretty; margin: 0; }
+  .mk .mk-muted { color: var(--mk-ink-3); }
+  /* A section's short label ("How it works"): plain blue text, not a
+     gradient, not capitals. */
+  .mk .mk-label { display: inline-block; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--mk-blue); margin: 0; }
+  /* Key numbers (a price): blue, tabular. */
+  .mk .mk-number { color: var(--mk-blue); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ── Actions ──────────────────────────────────────────────────────────── */
+  .mk .mk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    border: 0;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .mk .mk-btn-lg { min-height: 56px; padding: 14px 24px; font-size: 17px; }
+  .mk .mk-btn-primary { background: var(--mk-blue); color: #fff; }
+  .mk .mk-btn-primary:hover { background: var(--mk-blue-hover); color: #fff; }
+  .mk .mk-btn-secondary { background: var(--mk-white); color: var(--mk-ink); box-shadow: inset 0 0 0 1px var(--mk-line-strong); }
+  .mk .mk-btn-secondary:hover { background: var(--mk-paper-2); color: var(--mk-ink); }
+  .mk .mk-link {
+    color: var(--mk-blue);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .mk .mk-link:hover { text-decoration-thickness: 2px; }
+
+  /* ── The real product, shown large ────────────────────────────────────────
+     A frame around a real screen or a real component. The one shadow lives
+     here: a frame is the only thing on the page that floats. */
+  .mk .mk-frame {
+    position: relative;
+    background: var(--mk-white);
+    border-radius: var(--mk-radius-lg);
+    box-shadow: var(--mk-shadow), 0 0 0 1px var(--mk-line);
+    overflow: hidden;
+  }
+  .mk .mk-frame-phone {
+    border-radius: 44px;
+    padding: 10px;
+    background: var(--mk-ink);
+    box-shadow: var(--mk-shadow);
+  }
+  .mk .mk-frame-phone > .mk-frame-screen { border-radius: 34px; overflow: hidden; background: var(--mk-white); }
+  /* "Sample card": what is shown is made-up data on the real product. */
+  .mk .mk-sample {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--mk-ink-3);
+    margin: 12px 0 0;
+  }
+
+  /* ── Three specifics ──────────────────────────────────────────────────── */
+  .mk .mk-specifics { display: grid; gap: 32px; grid-template-columns: 1fr; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 768px) { .mk .mk-specifics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; } }
+  .mk .mk-specific { border-top: 1px solid var(--mk-line); padding-top: 20px; }
+}
+
+/* The focus ring in the marketing blue. The site-wide rule in globals.css is
+   unlayered (it has to beat `focus:outline-none` everywhere), so this one is
+   unlayered too, and more specific: it keeps that rule's 3px ring and offset
+   and changes only the colour. */
+.mk :is(
+  a[href], button, input, select, textarea, summary,
+  [tabindex]:not([tabindex="-1"]),
+  [role="button"], [role="switch"], [role="tab"], [role="link"], [role="menuitem"]
+):focus-visible {
+  outline-color: var(--mk-blue);
+}
