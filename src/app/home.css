@@ -76,8 +76,6 @@
 .hp-step { position: relative; background: #fff; border: 1px solid var(--hp-line); border-radius: 24px; padding: 1rem 1rem 1.5rem;
   transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
 .hp-step:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -30px rgba(29,63,184,.35); }
-.hp-step-stage { position: relative; height: 272px; border-radius: 16px; overflow: hidden; display: grid; place-items: center;
-  background: radial-gradient(120% 90% at 50% 0%, rgba(77,168,245,.18), transparent 62%), var(--hp-soft); }
 .hp-step-num { font-family: var(--font-display), var(--font-geist-sans), sans-serif; font-weight: 700; font-size: 0.85rem;
   width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; color: #fff; background: var(--rd-aurora); flex-shrink: 0; }
 /* The track above the three steps: a thick brand-gradient line with a bright
@@ -104,13 +102,6 @@
 
 /* The camera focus brackets in the Share picture. */
 .hp-scan-corner { position: absolute; width: 10px; height: 10px; border-style: solid; border-color: #FFD60A; }
-
-/* Step 1: rings pulsing out of the QR screen. */
-.hp-pulse { position: absolute; left: 50%; top: 50%; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 999px;
-  border: 2px solid #4DA8F5; opacity: 0; animation: hp-pulse 2.6s cubic-bezier(.2,.6,.3,1) infinite; }
-.hp-pulse:nth-child(2) { animation-delay: .85s; }
-.hp-pulse:nth-child(3) { animation-delay: 1.7s; }
-@keyframes hp-pulse { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(2.3); opacity: 0; } }
 
 /* Step 2 & 3: little UI rows that pop in when the step reveals. */
 .hp-chip-row { background: #fff; border-radius: 14px; box-shadow: 0 12px 30px -14px rgba(11,16,34,.25), 0 0 0 1px rgba(11,16,34,.05); }
@@ -147,8 +138,7 @@
 .hp-btn-white:hover { transform: translateY(-2px); box-shadow: 0 24px 50px -18px rgba(5,10,40,.6); }
 
 @media (prefers-reduced-motion: reduce) {
-  .hp-track-line::after, .hp-node::after, .hp-pulse, .hp-final, .hp-final-rings span { animation: none !important; }
-  .hp-pulse { opacity: .35; }
+  .hp-track-line::after, .hp-node::after, .hp-final, .hp-final-rings span { animation: none !important; }
   .sc-js .hp-fill { transition: none; background-position: 0% 0; }
   .sc-js [data-hp-head] > * { opacity: 1; transform: none; transition: none; }
   .sc-js [data-reveal] .hp-pop { opacity: 1; transform: none; transition: none; }

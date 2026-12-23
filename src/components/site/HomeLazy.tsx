@@ -22,11 +22,14 @@ import WideDemo from "@/components/site/WideDemo";
 const HeroFrames = dynamic(() => import("@/components/site/HeroFrames"), { ssr: false });
 const HeroFramesCompact = dynamic(() => import("@/components/site/HeroFrames").then((m) => m.HeroFramesCompact), { ssr: false });
 const TemplateGallery = dynamic(() => import("@/components/site/TemplateGallery"), { ssr: false });
-const SwiftLinksPhone = dynamic(() => import("@/components/site/SwiftLinksPhone"), { ssr: false });
-const SignatureDemo = dynamic(() => import("@/components/site/SignatureDemo"), { ssr: false });
+// 2026-12 redesign: the Swift Links, Signature, Ways-to-share and Apple Watch
+// sections left the homepage (each is on its product page), and with them
+// their replicas here. The pain sections brought the share-back form, one
+// piece of the dashboard for a phone, and the Contacts list.
+const LeadCapturePhone = dynamic(() => import("@/components/site/LeadCapturePhone"), { ssr: false });
 const DashboardDemo = dynamic(() => import("@/components/site/DashboardDemo"), { ssr: false });
-const ShareWaysPhones = dynamic(() => import("@/components/site/ShareWaysPhones"), { ssr: false });
-const WatchShareImage = dynamic(() => import("@/components/site/WatchShareImage"), { ssr: false });
+const DashboardTrafficDemo = dynamic(() => import("@/components/site/DashboardDemo").then((m) => m.DashboardTrafficDemo), { ssr: false });
+const ContactListDemo = dynamic(() => import("@/components/site/DashboardDemo").then((m) => m.ContactListDemo), { ssr: false });
 const TeamsDashboard = dynamic(() => import("@/components/site/TeamsDashboard"), { ssr: false });
 const HomeCardPhone = dynamic(() => import("@/components/site/HomeCardPhone"), { ssr: false });
 const ShareScene = dynamic(() => import("@/components/site/HowItWorksScenes").then((m) => m.ShareScene), { ssr: false });
@@ -70,25 +73,21 @@ export function LazyTemplateGallery({ linkedinEnabled }: { linkedinEnabled: bool
   );
 }
 
-export function LazySwiftLinksPhone() {
+/** "Get their number back": the card page a visitor opens, on its "Share your
+ *  info" form. The frame around it carries the caption. */
+export function LazyLeadCapturePhone() {
   return (
-    <Deferred minHeight={560} className="flex justify-center w-full">
-      <SwiftLinksPhone />
+    <Deferred minHeight={690} className="flex justify-center w-full">
+      <LeadCapturePhone caption={false} startAt="share" />
     </Deferred>
   );
 }
 
-export function LazySignatureDemo() {
-  return (
-    <Deferred minHeight={420}>
-      <SignatureDemo />
-    </Deferred>
-  );
-}
-
+/** The whole dashboard, from a tablet up (the page hides it below 768px, where
+ *  LazyDashboardTraffic stands in). */
 export function LazyDashboardDemo() {
   return (
-    <Deferred minHeight={520}>
+    <Deferred minHeight={520} media="(min-width: 768px)">
       {/* naturalHeight: the mock's height at its design width, held while its
           chunk downloads (measured 2026-10-14) — see WideDemo. */}
       <WideDemo minWidth={760} naturalHeight={740}>
@@ -98,18 +97,21 @@ export function LazyDashboardDemo() {
   );
 }
 
-export function LazyShareWaysPhones() {
+/** A phone gets one real piece of the dashboard at full size, the Traffic
+ *  box, instead of the whole thing shrunk to unreadable. */
+export function LazyDashboardTraffic() {
   return (
-    <Deferred minHeight={520} className="flex justify-center w-full">
-      <ShareWaysPhones light />
+    <Deferred minHeight={440} media="(max-width: 767.98px)">
+      <DashboardTrafficDemo />
     </Deferred>
   );
 }
 
-export function LazyWatchShareImage() {
+/** "Everyone you met, in one list": the Contacts page's list. */
+export function LazyContactList() {
   return (
-    <Deferred minHeight={380} className="flex justify-center w-full">
-      <WatchShareImage />
+    <Deferred minHeight={300}>
+      <ContactListDemo />
     </Deferred>
   );
 }

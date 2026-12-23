@@ -7,7 +7,8 @@ import { DEMO_CARD_QR, DEMO_HEADSHOT_SMALL, DEMO_SAMPLE } from "./demo-card";
 // screen rather than inventing one:
 //   1. Share  — the two REAL screens from "Ways to share": the card as an
 //               Apple Wallet pass, and the iOS share sheet mid-share. Both are
-//               imported from ShareWaysPhones, so this step and that section
+//               imported from ShareWaysPhones, so this step and the Ways to
+//               share phones (on /products/wallet since the 2026-12 redesign)
 //               can never drift apart.
 //   2. Save   — what "Save Contact" opens on an iPhone: the contact sheet with
 //               the photo, name, title, and the details from the card.
@@ -43,8 +44,6 @@ function StepPhone({ children, tilt = 0 }: { children: React.ReactNode; tilt?: n
 export function ShareScene() {
   return (
     <>
-      {/* Rings pulse out from the QR on your screen. */}
-      {[0, 1, 2].map((k) => <span key={k} className="hp-pulse" style={{ left: "33%", top: "48%", width: 70, height: 70, margin: "-35px 0 0 -35px" }} />)}
       {/* Left phone: your card in Apple Wallet — the real pass face. */}
       <div className="absolute top-2 left-[32%] -translate-x-1/2">
         <StepPhone tilt={-4}><WalletScreen /></StepPhone>

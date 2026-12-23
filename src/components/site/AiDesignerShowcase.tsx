@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import CardScaler from "@/components/CardScaler";
-import Deferred from "@/components/Deferred";
 import Eyebrow from "@/components/site/Eyebrow";
 import { FreeCard } from "@/components/card-templates/CustomCard";
 import {
@@ -315,38 +314,6 @@ function RecreatePanel() {
           </div>
           <Dots items={RECREATIONS.map((r) => ({ key: r.source.name, label: `${r.source.company} card, rebuilt for you` }))} idx={idx} pick={pick} label="Example recreations" />
         </div>
-      </div>
-    </div>
-  );
-}
-
-// ── The homepage block ──────────────────────────────────────────────────────
-// Under the template gallery in the Swift Cards section: the same two panels
-// as the Templates page, a heading, and the way in. No pricing link here —
-// tests/native-suppression pins the homepage to none.
-
-export function AiDesignerTeaser() {
-  return (
-    <div className="border-t border-slate-200 pt-20 sm:pt-24">
-      <div className="max-w-2xl mx-auto text-center" data-hp-head>
-        <Eyebrow dark={false}>AI Card Designer</Eyebrow>
-        <h3 className="rd-h2 text-[clamp(2rem,4vw,3.1rem)] text-slate-900 mt-4">
-          Or let AI <span className="hp-fill">design it.</span>
-        </h3>
-        <p className="hp-lede mt-4">
-          Give it your headshot, logo and colors and get a polished card in seconds.
-          Or have it copy the exact business card you want, or the one you already have.
-        </p>
-      </div>
-      {/* The two panels are ~350 elements of card renders; on the homepage
-          they are built as they come into view (the heading above stays in
-          the server HTML). /templates renders its own copy in full. */}
-      <Deferred minHeight={480} className="mt-12 grid lg:grid-cols-2 gap-5">
-        <CreatePanel />
-        <RecreatePanel />
-      </Deferred>
-      <div className="mt-10 flex justify-center" data-reveal>
-        <Link href="/cards/new" className="rd-btn rd-btn-primary">Create your free card</Link>
       </div>
     </div>
   );

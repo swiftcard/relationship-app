@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import CardScaler from "@/components/CardScaler";
 import PhotoFirst from "@/components/card-templates/PhotoFirst";
 import { withoutSocials } from "@/components/card-templates/types";
@@ -30,7 +30,7 @@ const THEME = cardPageTheme(null, "photo-first");
 const Panel = "w-full rounded-2xl p-4 shadow-sm";
 const panelStyle = { background: "#fff", border: "1px solid #E4DDD4" } as const;
 
-function LinkExperience() {
+function LinkExperience({ shareRef }: { shareRef?: RefObject<HTMLDivElement | null> }) {
   const [saved, setSaved] = useState(false);
   const [shared, setShared] = useState(false);
 
@@ -69,7 +69,7 @@ function LinkExperience() {
         </div>
 
         {/* Share your info back (the lead-capture handshake) */}
-        <div className={Panel} style={panelStyle}>
+        <div ref={shareRef} className={Panel} style={panelStyle}>
           <p className="text-slate-900 font-bold text-[0.8125rem] tracking-tight mb-2">Share your info with {FIRST}</p>
           {shared ? (
             <div className="py-3 text-center">
@@ -116,13 +116,50 @@ function LinkExperience() {
   );
 }
 
-export default function LeadCapturePhone() {
+export default function LeadCapturePhone({
+  caption = true,
+  startAt = "top",
+}: {
+  /** The "Exactly what they see" line above the phone. Off where the page
+   *  labels the phone itself (the homepage's frame caption). */
+  caption?: boolean;
+  /** Where the phone's screen starts. "share" opens it on the "Share your info"
+   *  form, for a section about getting their details back (the homepage). */
+  startAt?: "top" | "share";
+} = {}) {
+  const screenRef = useRef<HTMLDivElement>(null);
+  const shareRef = useRef<HTMLDivElement>(null);
+
+  // Scroll the phone's own screen (never the page) so the form sits near its
+  // top. The card above it is measured after mount (CardScaler), which moves
+  // the form, so this re-aims while that settles and stops for good the moment
+  // the visitor touches the phone.
+  useEffect(() => {
+    if (startAt !== "share") return;
+    const screen = screenRef.current, form = shareRef.current;
+    if (!screen || !form) return;
+    let done = false;
+    const aim = () => {
+      if (done) return;
+      screen.scrollTop += form.getBoundingClientRect().top - screen.getBoundingClientRect().top - 12;
+    };
+    const stop = () => { done = true; ro.disconnect(); };
+    const ro = new ResizeObserver(aim);
+    ro.observe(form.parentElement ?? form);
+    aim();
+    const give = window.setTimeout(stop, 1500);
+    screen.addEventListener("pointerdown", stop, { once: true });
+    screen.addEventListener("wheel", stop, { once: true, passive: true });
+    screen.addEventListener("touchstart", stop, { once: true, passive: true });
+    return () => { window.clearTimeout(give); stop(); };
+  }, [startAt]);
+
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="flex items-center gap-1.5 text-white/45 text-[0.75rem] font-medium">
+      {caption && <div className="flex items-center gap-1.5 text-white/45 text-[0.75rem] font-medium">
         <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M12 5v14M12 19l-4-4M12 19l4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
         Exactly what they see when they open your card
-      </div>
+      </div>}
       {/* One shared iPhone for the whole site — see components/PhoneFrame.
           650, not 600. The screen is a scrolling viewport over a ~1190px card
           page, so where it cuts is a choice — and it should cut on a boundary,
@@ -131,9 +168,9 @@ export default function LeadCapturePhone() {
           Swift Links row, with the next one peeking so the page reads as
           scrollable; the share form is the next thing a scroll reveals. */}
       <PhoneFrame width={300} statusBar={false} screenStyle={{ height: 650, background: "#FAF7F2" }}>
-        <div className="absolute inset-0 overflow-y-auto rd-scrollbar-none">
+        <div ref={screenRef} className="absolute inset-0 overflow-y-auto rd-scrollbar-none">
           <StatusBar width={phoneScreenWidth(300)} />
-          <LinkExperience />
+          <LinkExperience shareRef={shareRef} />
         </div>
       </PhoneFrame>
     </div>

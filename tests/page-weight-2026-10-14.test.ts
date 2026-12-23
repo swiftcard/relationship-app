@@ -87,7 +87,9 @@ describe("below-the-fold replicas are built in the browser, not shipped in the H
     expect(code("src/components/site/HomeHero.tsx")).not.toMatch(/from "@\/components\/site\/HeroFrames"/);
   });
 
-  it.each(["HeroFrames", "TemplateGallery", "DashboardDemo", "TeamsDashboard", "SignatureDemo", "ShareWaysPhones", "WatchShareImage", "SwiftLinksPhone", "HomeCardPhone", "HowItWorksScenes"])(
+  // 2026-12 redesign, step 8b: the pain sections brought LeadCapturePhone (and
+  // two pieces of DashboardDemo, which the DashboardDemo row covers).
+  it.each(["HeroFrames", "TemplateGallery", "LeadCapturePhone", "DashboardDemo", "TeamsDashboard", "HomeCardPhone", "HowItWorksScenes"])(
     "%s is a dynamic import the homepage never imports directly",
     (name) => {
       expect(lazy).toMatch(new RegExp(`dynamic\\(\\(\\) => import\\("@/components/site/${name}"\\)`));
@@ -95,9 +97,19 @@ describe("below-the-fold replicas are built in the browser, not shipped in the H
     },
   );
 
+  // The Swift Links, Signature, Ways-to-share and Apple Watch sections moved to
+  // their product pages (approved plan, 2026-12); their replicas went with them.
+  it.each(["SwiftLinksPhone", "SignatureDemo", "ShareWaysPhones", "WatchShareImage"])(
+    "%s left the homepage with its section",
+    (name) => {
+      expect(lazy).not.toContain(`@/components/site/${name}`);
+      expect(home).not.toContain(name);
+    },
+  );
+
   it("every lazy component mounts through a Deferred", () => {
-    const renders = lazy.match(/<(HeroFramesCompact|HeroFrames|TemplateGallery|SwiftLinksPhone|SignatureDemo|DashboardDemo|ShareWaysPhones|WatchShareImage|TeamsDashboard|HomeCardPhone|Scene)\b/g) ?? [];
-    expect(renders.length).toBe(11);
+    const renders = lazy.match(/<(HeroFramesCompact|HeroFrames|TemplateGallery|LeadCapturePhone|DashboardTrafficDemo|ContactListDemo|DashboardDemo|TeamsDashboard|HomeCardPhone|Scene)\b/g) ?? [];
+    expect(renders.length).toBe(10);
     for (const r of renders) {
       const at = lazy.indexOf(r);
       expect(lazy.lastIndexOf("<Deferred", at), r).toBeGreaterThan(lazy.lastIndexOf("</Deferred>", at));
@@ -105,7 +117,15 @@ describe("below-the-fold replicas are built in the browser, not shipped in the H
   });
 
   it("the section copy around them stays server-rendered in page.tsx", () => {
-    for (const heading of ["A card they", "Everything you do.", "See who&apos;s looking.", "One brand.", "From hello to"]) {
+    for (const heading of [
+      "From hello to",
+      "They'll still have your number next month.",
+      "Get their number back, not just give yours.",
+      "goes out while you&apos;re on the next job.",
+      "Know when they open your card again.",
+      "Everyone you met, in one list.",
+      "One brand.",
+    ]) {
       expect(home, heading).toContain(heading);
     }
     expect(home).not.toContain("<Deferred");

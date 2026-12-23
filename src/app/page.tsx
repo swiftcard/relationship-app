@@ -4,15 +4,16 @@ import Link from "next/link";
 import { TRIAL_DAYS } from "@/lib/plan";
 import SiteNav from "@/components/site/SiteNav";
 import HomeHero from "@/components/site/HomeHero";
-import { Section, SectionHeader } from "@/components/site/paper";
+import { FeatureRow, Section, SectionHeader, TextLink } from "@/components/site/paper";
 import SiteFooter from "@/components/site/SiteFooter";
 import ScrollReveal from "@/components/ScrollReveal";
 import HomeHeadingReveal from "@/components/site/HomeHeadingReveal";
 import IntegrationLogos from "@/components/site/IntegrationLogos";
-import { AiDesignerTeaser } from "@/components/site/AiDesignerShowcase";
+import FollowUpDemo from "@/components/site/FollowUpDemo";
+import { INTEGRATIONS } from "@/components/site/integration-brands";
 import {
-  LazyTemplateGallery, LazySwiftLinksPhone, LazySignatureDemo, LazyDashboardDemo,
-  LazyShareWaysPhones, LazyWatchShareImage, LazyTeamsDashboard, LazyHomeCardPhone, LazyScene,
+  LazyTemplateGallery, LazyLeadCapturePhone, LazyDashboardDemo, LazyDashboardTraffic, LazyContactList,
+  LazyTeamsDashboard, LazyHomeCardPhone, LazyScene,
 } from "@/components/site/HomeLazy";
 import NativeHidden from "@/components/NativeHidden";
 import NativeHomeGate from "@/components/NativeHomeGate";
@@ -53,9 +54,6 @@ function Ico({ d }: { d: string }) {
   );
 }
 
-const Check = ({ className = "w-3 h-3" }: { className?: string }) => (
-  <svg viewBox="0 0 20 20" className={className} fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-7.5 7.5a1 1 0 01-1.4 0L3.3 9.7a1 1 0 011.4-1.4L8.5 12l6.8-6.7a1 1 0 011.4 0z" clipRule="evenodd" /></svg>
-);
 
 // The problem, in three short lines (plan D.3 §2). Each is answered further
 // down the page by a real feature; none is a statistic.
@@ -64,6 +62,18 @@ const PROBLEMS = [
   "Their number never comes back.",
   "The follow-up waits until Thursday.",
 ];
+
+// How it works (plan D.3 §3): three steps, each over a real scene.
+const STEPS = [
+  { scene: "share", t: "Share your card.", d: "They scan your QR code, tap your NFC card or open your link. There's no app to download." },
+  { scene: "save", t: "They save you and send theirs.", d: "One tap on Save Contact puts you in their phone. The same page asks for their details, so you get theirs too." },
+  { scene: "lead", t: "SwiftCard follows up.", d: "You're told the moment they share. Switch on a follow-up and the emails go out for you." },
+] as const;
+
+// The CRMs a Pro account sends contacts to, from the one list the logo band and
+// /products/integrations also read (the spreadsheet is said separately).
+const CRM_NAMES = INTEGRATIONS.map((i) => i.name).filter((n) => !/csv/i.test(n));
+const CRM_LIST = `${CRM_NAMES.slice(0, -1).join(", ")} or ${CRM_NAMES[CRM_NAMES.length - 1]}`;
 
 export default function Home() {
   // LinkedIn photo-import is offered in the card builder's "Suggest my photo"
@@ -99,9 +109,10 @@ export default function Home() {
           dynamic imports); the words around them stay server-rendered. */}
       <QrAsImages>
       <main className="hp overflow-clip">
-        {/* ═══════════════ HERO + THE PROBLEM (2026-12 redesign) ═══════════════
-            Plain paper (app/marketing.css, the `.mk` scope). The sections below
-            them are restyled in the next steps. */}
+        {/* ═══════════════ THE 2026-12 REDESIGN ═══════════════
+            Plain paper (app/marketing.css, the `.mk` scope): the hero, the
+            problem, How it works and the five pain sections. Teams and the
+            closing panel after it are restyled in the next step. */}
         <div className="mk">
           <HomeHero />
 
@@ -115,218 +126,137 @@ export default function Home() {
               ))}
             </ul>
           </Section>
-        </div>
 
-        {/* ═══════════════ HOW IT WORKS ═══════════════ */}
-        <section id="how-it-works" className="relative py-24 sm:py-28 scroll-mt-16">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6">
-            <div className="max-w-2xl mx-auto text-center" data-hp-head>
-              <span className="hp-kicker">How it works</span>
-              <h2 className="rd-h2 text-[clamp(2.1rem,4.4vw,3.4rem)] text-slate-900 mt-4">
-                From hello to <span className="hp-fill">follow-up.</span>
-              </h2>
-              <p className="hp-lede mt-4">They open your card, save you, and SwiftCard takes it from there.</p>
-            </div>
-
-            {/* The track: a gradient line with light running along it, a node
-                for each step. Desktop only — on a phone the steps stack and
-                carry their own numbers. */}
-            <div className="hp-track hidden md:grid grid-cols-3 mt-16" aria-hidden="true">
-              <div className="hp-track-line" />
-              {[1, 2, 3].map((n) => (
-                <div key={n} className="flex justify-center"><span className="hp-node">{n}</span></div>
-              ))}
-            </div>
-
-            <div className="mt-10 md:mt-8 grid md:grid-cols-3 gap-5">
-              {[
-                { n: 1, t: "Share your card", d: "They scan your QR code or open your link. No app to download.", scene: "share" as const },
-                { n: 2, t: "They save you", d: "One tap on \"Save Contact\" puts your photo, number and email in their phone.", scene: "save" as const },
-                { n: 3, t: "You get the lead", d: "When they share their info back, you're notified. Switch on a follow-up and the emails go out for you.", scene: "lead" as const },
-              ].map((s, i) => (
-                <div key={s.n} className="hp-step" data-reveal style={{ transitionDelay: `${i * 90}ms` }}>
-                  {/* The stage has a fixed height (home.css), so the scene can
-                      be built as it nears the screen: each is a phone full of
-                      product UI, ~140 elements a visitor may never scroll to. */}
-                  <div className="hp-step-stage" aria-hidden="true"><LazyScene scene={s.scene} /></div>
-                  <div className="px-2 mt-5">
-                    <div className="flex items-center gap-2.5">
-                      <span className="hp-step-num md:hidden">{s.n}</span>
-                      <p className="text-slate-900 font-semibold text-[1.125rem]">{s.t}</p>
-                    </div>
-                    <p className="text-slate-500 text-[0.9375rem] mt-1.5 leading-relaxed">{s.d}</p>
+          {/* ═══════════════ HOW IT WORKS ═══════════════
+              The three real scenes, still; each stage has a fixed height, so
+              the scene is built as it nears the screen (HomeLazy). */}
+          <Section id="how-it-works" labelledBy="how-title">
+            <SectionHeader id="how-title" label="How it works" title="From hello to follow-up." />
+            {/* Three across from 1024. Each scene is drawn for a ~300px stage,
+                so on a tablet a step is a row (scene, then its words) rather
+                than a third of the width, which clipped the first phone. */}
+            <ol className="mt-10 grid list-none gap-12 p-0 md:gap-10 lg:grid-cols-3 lg:gap-6">
+              {STEPS.map((s, i) => (
+                <li key={s.scene} className="md:grid md:grid-cols-[340px_minmax(0,1fr)] md:items-center md:gap-10 lg:block">
+                  <div className="relative h-[272px] overflow-hidden rounded-[20px] border border-[var(--mk-line)] bg-[var(--mk-paper-2)]" aria-hidden="true">
+                    <LazyScene scene={s.scene} />
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════ DIGITAL CARDS ═══════════════ */}
-        <section id="cards" className="hp-soft relative py-24 sm:py-28 scroll-mt-16">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6">
-            <div className="max-w-2xl" data-hp-head>
-              <span className="hp-kicker">Digital Cards</span>
-              <h2 className="rd-h2 text-[clamp(2.1rem,4.4vw,3.4rem)] text-slate-900 mt-4">
-                A card they <span className="hp-fill">actually keep.</span>
-              </h2>
-              <p className="hp-lede mt-4">
-                Designer templates, your photo, your logo, a QR code and a &quot;Save Contact&quot; button built in. Ready in 60 seconds.
-              </p>
-            </div>
-            <div className="mt-14" data-reveal>
-              <LazyTemplateGallery linkedinEnabled={linkedinEnabled} />
-            </div>
-            {/* The AI Card Designer: both ways in, under a divider so it reads
-                as its own idea and not part of the gallery. Full showcase on /templates. */}
-            <div className="mt-20 sm:mt-24">
-              <AiDesignerTeaser />
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════ SWIFTLINKS ═══════════════ */}
-        <section id="swiftlinks" className="hp-soft relative py-24 sm:py-28 overflow-hidden">
-          <div className="relative max-w-7xl mx-auto px-5 sm:px-6 grid lg:grid-cols-[1.1fr_0.9fr] gap-14 items-center">
-            <div>
-              <div data-hp-head>
-                <span className="hp-kicker">Swift Links</span>
-                <h2 className="rd-h2 text-[clamp(2.1rem,4.4vw,3.4rem)] text-slate-900 mt-4">
-                  Everything you do. <span className="hp-fill">One link.</span>
-                </h2>
-                <p className="hp-lede mt-4 max-w-[540px]">
-                  Bio, socials, booking link and your latest work on one page for Instagram, TikTok or email, powered by the same profile as your card.
-                </p>
-              </div>
-              <ul className="mt-7 space-y-3" data-reveal>
-                {[
-                  "One-tap looks: light, dark, rich gradients or your own photo",
-                  "Video tiles, section headers and styled social icons",
-                  "Capture leads right from your page",
-                ].map((t) => (
-                  <li key={t} className="flex items-center gap-3 text-slate-600 text-[0.9375rem]">
-                    <span className="w-5 h-5 rounded-full grid place-items-center text-white shrink-0" style={{ background: "var(--rd-aurora)" }}><Check /></span>
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="flex justify-center" data-reveal="scale">
-              <LazySwiftLinksPhone />
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════ EMAIL SIGNATURE ═══════════════ */}
-        <section id="signature" className="relative py-24 sm:py-28">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6">
-            <div className="max-w-2xl mx-auto text-center mb-12" data-hp-head>
-              <span className="hp-kicker">Swift Signature</span>
-              <h2 className="rd-h2 text-[clamp(2.1rem,4.4vw,3.4rem)] text-slate-900 mt-4">
-                Every email you send, <span className="hp-fill">working for you.</span>
-              </h2>
-              <p className="hp-lede mt-4">
-                Your card sits in your signature. Recipients open it, save you and reply in one tap.
-              </p>
-            </div>
-            <div data-reveal="fade"><LazySignatureDemo /></div>
-          </div>
-        </section>
-
-        {/* ═══════════════ ANALYTICS / DASHBOARD + INTEGRATIONS ═══════════════ */}
-        <section id="analytics" className="relative pt-24 sm:pt-28 overflow-hidden">
-          <div className="relative max-w-7xl mx-auto px-5 sm:px-6">
-            <div className="max-w-2xl mb-12" data-hp-head>
-              <span className="hp-kicker">Dashboard &amp; analytics</span>
-              <h2 className="rd-h2 text-[clamp(2.1rem,4.4vw,3.4rem)] text-slate-900 mt-4">
-                See who&apos;s looking. <span className="hp-fill">Keep every lead.</span>
-              </h2>
-              <p className="hp-lede mt-4">
-                Live views, contacts and locations. Every contact lands in one place with their history, their replies and automatic email and text follow-ups. Try the dashboard right here.
-              </p>
-            </div>
-            <div data-reveal="fade">
-              <LazyDashboardDemo />
-            </div>
-            <div className="mt-8 flex flex-wrap items-center gap-3" data-reveal>
-              <Link href="/cards/new" className="rd-btn rd-btn-primary">Create your free card</Link>
-              <Link href="/preview" className="rd-btn rd-btn-ghost-l">Try the live demo</Link>
-            </div>
-          </div>
-
-          <div id="integrations" className="hp-soft relative mt-20 sm:mt-24 border-t border-slate-200 py-16 sm:py-20">
-            <div className="max-w-5xl mx-auto px-5 sm:px-6 text-center">
-              <div data-hp-head>
-                <span className="hp-kicker">Integrations</span>
-                <h3 className="rd-h2 text-[clamp(1.8rem,3.4vw,2.5rem)] text-slate-900 mt-4">
-                  Leads land in the <span className="hp-fill">tools you already use.</span>
-                </h3>
-                <p className="hp-lede mt-3 max-w-[520px] mx-auto">Every captured contact syncs straight to your CRM. No copy-paste, no exports.</p>
-              </div>
-              <div className="mt-9" data-reveal="fade"><IntegrationLogos /></div>
-              <div className="mt-8" data-reveal>
-                <Link href="/products/integrations" className="rd-btn rd-btn-ghost-l">Explore integrations →</Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════ WAYS TO SHARE / APPLE WALLET ═══════════════ */}
-        <section id="wallet" className="hp-soft relative py-24 sm:py-28 overflow-hidden">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6">
-            <div className="max-w-2xl mx-auto text-center" data-hp-head>
-              <span className="hp-kicker">Ways to share</span>
-              <h2 className="rd-h2 text-[clamp(2.1rem,4.4vw,3.4rem)] text-slate-900 mt-4">
-                Always <span className="hp-fill">in your pocket.</span>
-              </h2>
-              <p className="hp-lede mt-4">
-                Link, QR code, NFC card or Apple Wallet. Whoever you meet, your card is a second away. No app, no signal, no fumbling.
-              </p>
-            </div>
-
-            <div className="mt-14 flex justify-center" data-reveal="scale"><LazyShareWaysPhones /></div>
-
-            <ul className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 max-w-5xl mx-auto" data-reveal>
-              {[
-                { t: "Apple Wallet", d: "Next to your passes" },
-                { t: "QR code", d: "They scan, it opens" },
-                { t: "Share sheet", d: "Text, email, AirDrop" },
-                { t: "NFC card & link", d: "Or your email signature" },
-              ].map((w) => (
-                <li key={w.t} className="hp-card !p-4 flex items-center gap-3">
-                  <span className="w-5 h-5 rounded-full grid place-items-center text-white shrink-0" style={{ background: "var(--rd-aurora)" }}><Check /></span>
-                  <span className="text-[0.9375rem]"><span className="font-semibold text-slate-900">{w.t}</span> <span className="text-slate-500">· {w.d}</span></span>
+                  <div className="mt-6 md:mt-0 lg:mt-6">
+                    <p className="mk-label">Step {i + 1}</p>
+                    <h3 className="mk-h4 mt-1">{s.t}</h3>
+                    <p className="mk-body mt-2">{s.d}</p>
+                  </div>
                 </li>
               ))}
-            </ul>
+            </ol>
+          </Section>
 
-            <div className="mt-9 flex justify-center" data-reveal>
-              <Link href="/cards/new" className="rd-btn rd-btn-primary">Add SwiftCard to Wallet</Link>
-            </div>
-          </div>
-        </section>
+          {/* ═══════════════ THE FIVE PAINS ═══════════════
+              Plan C 1-5: the pain as the headline, two lines on what answers
+              it (each claim checked against the product and its plan), the
+              real screen, and the product page that explains it. Sample data
+              is labelled as such. */}
 
-        {/* ═══════════════ APPLE WATCH ═══════════════ */}
-        <section id="watch" className="relative py-24 sm:py-28 overflow-hidden">
-          <div className="relative max-w-7xl mx-auto px-5 sm:px-6 grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-            <div className="flex justify-center order-2 lg:order-1" data-reveal="scale"><LazyWatchShareImage /></div>
-            <div className="order-1 lg:order-2" data-hp-head>
-              <span className="hp-kicker">Apple Watch</span>
-              <h2 className="rd-h2 text-[clamp(2rem,4vw,3.1rem)] text-slate-900 mt-4">
-                Your card, <span className="hp-fill">on your wrist.</span>
-              </h2>
-              <p className="hp-lede mt-4">
-                Raise your wrist, show your code, share hands-free. No phone required.
-              </p>
-              <div className="mt-6 flex items-start gap-3 rounded-2xl border border-slate-200 bg-[#F5F7FB] p-4 max-w-[440px]">
-                <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="#2563EB" strokeWidth={1.8}><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" strokeLinecap="round" /></svg>
-                <p className="text-slate-500 text-[0.84375rem] leading-relaxed">
-                  <span className="font-semibold text-slate-800">Available now.</span>{" "}The native SwiftCard app for Apple Watch shows your QR code full screen, one tap from your watch face. It comes free with the iPhone app.
-                </p>
-              </div>
+          {/* 1. Paper cards get lost. The template gallery is the live
+              component and holds the homepage card builder (LinkedIn returns
+              to it at /?builder=card), so it stays whole; the AI Designer is
+              now one line pointing at /templates, where it is shown in full. */}
+          <Section id="your-card" tone="paper-2" labelledBy="your-card-title">
+            <SectionHeader
+              id="your-card-title"
+              label="Your card"
+              title="They'll still have your number next month."
+              lede="Paper cards get lost. One tap on Save Contact puts your photo, number and email in their phone, with no app needed. Share it by QR code, link, NFC card, Apple Wallet or your email signature."
+            />
+            <p className="mt-6"><TextLink href="/products/digital-cards">How digital cards work</TextLink></p>
+            <div className="mt-12">
+              <LazyTemplateGallery linkedinEnabled={linkedinEnabled} />
             </div>
-          </div>
-        </section>
+            <div className="mt-12 border-t border-[var(--mk-line-strong)] pt-8 md:grid md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] md:items-baseline md:gap-8">
+              <h3 className="mk-h4">Or let AI design it.</h3>
+              <p className="mk-body mt-2 md:mt-0">On Pro, give it your headshot, logo and colors and it designs your card, or show it a card you like and it copies the design with your details.</p>
+              <p className="mt-4 md:mt-0"><TextLink href="/templates">See the AI Card Designer</TextLink></p>
+            </div>
+          </Section>
+
+          {/* 2. You give your details but never get theirs. */}
+          <Section id="their-details" labelledBy="their-details-title">
+            <FeatureRow
+              id="their-details-title"
+              label="Their details"
+              title="Get their number back, not just give yours."
+              body="Your card and Swift Links page ask for their details on the same visit, and anyone who has shared on SwiftCard before can send theirs in one tap. Handed a paper card instead? On Pro, scan it and AI types the contact in."
+              link={{ href: "/products/lead-capture", label: "How lead capture works" }}
+              visual={
+                <figure className="m-0 flex flex-col items-center">
+                  <LazyLeadCapturePhone />
+                  <figcaption className="mk-sample mt-4">Sample card</figcaption>
+                </figure>
+              }
+            />
+          </Section>
+
+          {/* 3. The follow-up never happens. Email on every plan; texts, AI
+              wording and stop-on-reply are Pro, and only a TEXT reply pauses
+              the rest (lib/pause-on-reply: SwiftCard never sees an email
+              reply, which lands in the owner's own mailbox). */}
+          <Section id="follow-up" tone="paper-2" labelledBy="follow-up-title">
+            <FeatureRow
+              id="follow-up-title"
+              label="Follow-up"
+              title={<>Your <span className="whitespace-nowrap">follow-up</span> goes out while you&apos;re on the next job.</>}
+              body="Switch on follow-up emails for any contact and they go out on the schedule you pick, on every plan. On Pro, texts go out too, AI writes each message, and when they text back, the rest pause."
+              link={{ href: "/products/lead-capture", label: "How follow-up works" }}
+              reverse
+              visual={
+                <figure className="m-0 flex flex-col items-center">
+                  <FollowUpDemo />
+                  <figcaption className="mk-sample mt-4">Sample contact</figcaption>
+                </figure>
+              }
+            />
+          </Section>
+
+          {/* 4. Who's interested. The whole dashboard from a tablet up; a
+              phone gets its Traffic box alone, at full size. Names in alerts
+              and the cities list are Pro (plan-content). */}
+          <Section id="views" labelledBy="views-title">
+            <SectionHeader
+              id="views-title"
+              label="Views"
+              title="Know when they open your card again."
+              lede="See every view of your card and Swift Links page, and every link they tap. On Pro, when someone you've saved opens your card again, the alert names them, and you see which cities your views come from."
+            />
+            <p className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+              <TextLink href="/products/analytics">How analytics work</TextLink>
+              <TextLink href="/preview" prefetch={false}>Try the live demo</TextLink>
+            </p>
+            <figure className="m-0 mt-12">
+              <div className="hidden md:block"><LazyDashboardDemo /></div>
+              <div className="md:hidden"><LazyDashboardTraffic /></div>
+              <figcaption className="mk-sample mt-4">Sample data</figcaption>
+            </figure>
+          </Section>
+
+          {/* 5. Contacts in five places. CRM sync and the spreadsheet are Pro;
+              the CRM names come from the one list (integration-brands). */}
+          <Section id="contacts" tone="paper-2" labelledBy="contacts-title">
+            <FeatureRow
+              id="contacts-title"
+              label="Contacts"
+              title="Everyone you met, in one list."
+              body={`Every contact lands in one list, with your notes and where you met. At an event, tag the day's contacts with its name. On Pro, send them to ${CRM_LIST}, or download a spreadsheet.`}
+              link={{ href: "/products/integrations", label: "See the integrations" }}
+              visual={
+                <figure className="m-0 mx-auto w-full max-w-[420px]">
+                  <div inert aria-hidden="true"><LazyContactList /></div>
+                  <figcaption className="mk-sample mt-4">Sample contacts</figcaption>
+                </figure>
+              }
+            />
+            <div className="mt-14"><IntegrationLogos /></div>
+          </Section>
+        </div>
 
         {/* ═══════════════ TEAMS ═══════════════ */}
         <section id="teams" className="relative py-24 sm:py-28 overflow-hidden">

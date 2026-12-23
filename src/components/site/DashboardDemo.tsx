@@ -278,31 +278,38 @@ const DEMO_CONTACTS = [
   { id: "c4", name: "Tom Farrell", company: "Farrell Development", phone: true, email: false, source: "NFC tap", unread: false, last: "Following up on the office space downtown. Is it still available?" },
 ];
 
+// The list column of the Contacts page, shared by the full replica and the
+// phone-sized one the homepage shows (ContactListDemo).
+function ContactList({ selectedId, onSelect }: { selectedId: string; onSelect: (id: string) => void }) {
+  return (
+    <div className="border border-gray-800 rounded-2xl overflow-y-auto divide-y divide-gray-800">
+      {DEMO_CONTACTS.map((c) => (
+        <button
+          key={c.id}
+          onClick={() => onSelect(c.id)}
+          className={`w-full text-left px-3 py-3 flex items-center gap-2.5 transition-colors ${c.id === selectedId ? "bg-gray-800/80" : "hover:bg-gray-800/40"}`}
+        >
+          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 ${c.unread ? "bg-blue-600" : "bg-gray-700"}`}>
+            {c.name[0]}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-white text-xs font-semibold truncate">{c.name}</p>
+            <p className="text-gray-400 text-[0.625rem] truncate">{c.company}</p>
+          </div>
+          <DemoContactActions name={c.name} phone={c.phone} email={c.email} />
+          <span className={`w-2 h-2 rounded-full shrink-0 ${c.unread ? "bg-blue-500" : "border border-gray-500"}`} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function ContactsPageView() {
   const [selectedId, setSelectedId] = useState(DEMO_CONTACTS[0].id);
   const selected = DEMO_CONTACTS.find((c) => c.id === selectedId) ?? DEMO_CONTACTS[0];
   return (
     <div className="grid grid-cols-[300px_1fr] gap-4 h-[420px]">
-      {/* List */}
-      <div className="border border-gray-800 rounded-2xl overflow-y-auto divide-y divide-gray-800">
-        {DEMO_CONTACTS.map((c) => (
-          <button
-            key={c.id}
-            onClick={() => setSelectedId(c.id)}
-            className={`w-full text-left px-3 py-3 flex items-center gap-2.5 transition-colors ${c.id === selectedId ? "bg-gray-800/80" : "hover:bg-gray-800/40"}`}
-          >
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 ${c.unread ? "bg-blue-600" : "bg-gray-700"}`}>
-              {c.name[0]}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-white text-xs font-semibold truncate">{c.name}</p>
-              <p className="text-gray-400 text-[0.625rem] truncate">{c.company}</p>
-            </div>
-            <DemoContactActions name={c.name} phone={c.phone} email={c.email} />
-            <span className={`w-2 h-2 rounded-full shrink-0 ${c.unread ? "bg-blue-500" : "border border-gray-500"}`} />
-          </button>
-        ))}
-      </div>
+      <ContactList selectedId={selectedId} onSelect={setSelectedId} />
 
       {/* Detail — the real contact view's head: name, where they came from,
           Mark as read, then Call · Share · Save contact, and the
@@ -475,6 +482,31 @@ const TABS = [
   { id: "links", label: "Links", path: "swiftcard.me/share" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
+
+// ── One screen at a time, for a phone ───────────────────────────────────────
+// The whole dashboard needs ~760px; scaled into a phone it is unreadable. The
+// homepage shows a phone one real piece of it instead, at full size (2026-12
+// redesign: "on phones, a single phone-sized screen, not a whole shrunken
+// dashboard"). Themed exactly as DashboardDemo below: the app's own light
+// remap hooks (data-sc-theme="light" + .sc-app + bg-gray-950), nothing by eye.
+function LightAppPiece({ children }: { children: React.ReactNode }) {
+  return (
+    <div data-sc-theme="light" className="rounded-[var(--rd-r-xl)] border border-slate-200 bg-white overflow-hidden">
+      <div className="sc-app bg-gray-950 p-3">{children}</div>
+    </div>
+  );
+}
+
+/** The dashboard's Traffic box on its own: the real range tabs, tiles and chart. */
+export function DashboardTrafficDemo() {
+  return <LightAppPiece><TrafficBox /></LightAppPiece>;
+}
+
+/** The Contacts page's list on its own. */
+export function ContactListDemo() {
+  const [selectedId, setSelectedId] = useState(DEMO_CONTACTS[0].id);
+  return <LightAppPiece><ContactList selectedId={selectedId} onSelect={setSelectedId} /></LightAppPiece>;
+}
 
 export default function DashboardDemo() {
   const [tab, setTab] = useState<TabId>("dashboard");
