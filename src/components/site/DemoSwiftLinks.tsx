@@ -2,9 +2,8 @@
 
 import SocialLinkIntercept from "@/components/SocialLinkIntercept";
 import CardActionLinks from "@/components/CardActionLinks";
-import { SAMPLE_DATA } from "@/components/card-templates/types";
 import { buildConnectLinks } from "@/lib/social-url";
-import { DEMO_CARD_SLUG } from "./demo-card";
+import { DEMO_CARD_SLUG, DEMO_SAMPLE } from "./demo-card";
 
 // The card page's "Swift Links" box, as the marketing mockups show it.
 //
@@ -23,16 +22,16 @@ import { DEMO_CARD_SLUG } from "./demo-card";
 // (SocialLinkIntercept's "rail", CardActionLinks) are the live components,
 // not copies, so a change there lands here for free.
 
-const FIRST = SAMPLE_DATA.name.split(" ")[0];
+const FIRST = DEMO_SAMPLE.name.split(" ")[0];
 
 // The same connect links the live card builds (website + socials). "rail"
 // splits them itself: the website becomes a capsule, the socials become discs.
 const CONNECT_LINKS = buildConnectLinks({
-  website: SAMPLE_DATA.website,
-  linkedin: SAMPLE_DATA.linkedin,
-  instagram: SAMPLE_DATA.instagram,
-  tiktok: SAMPLE_DATA.tiktok,
-  twitter: SAMPLE_DATA.twitter,
+  website: DEMO_SAMPLE.website,
+  linkedin: DEMO_SAMPLE.linkedin,
+  instagram: DEMO_SAMPLE.instagram,
+  tiktok: DEMO_SAMPLE.tiktok,
+  twitter: DEMO_SAMPLE.twitter,
 });
 
 // Bio and links match the live demo card (/demo-realty) so the marketing
@@ -44,8 +43,8 @@ const BIO = "Bay Area homes, from first tour to closing day. Let's find yours.";
 // LinkedIn" came back as "Connect on Link…", which reads as a bug in a mockup
 // even though it is the real component behaving correctly.
 const ACTION_LINKS = [
-  { label: "Book a viewing", url: "https://coastlinehomes.com" },
-  { label: "Current listings", url: "https://coastlinehomes.com" },
+  { label: "Book a viewing", url: "https://coastline.example" },
+  { label: "Current listings", url: "https://coastline.example" },
   { label: "Client reviews", url: "https://linkedin.com/in/alexmorgan" },
 ];
 

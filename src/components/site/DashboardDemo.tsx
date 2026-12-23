@@ -3,14 +3,14 @@
 import { useState } from "react";
 import CardScaler from "@/components/CardScaler";
 import ClassicPro from "@/components/card-templates/ClassicPro";
-import { withoutSocials, SAMPLE_DATA } from "@/components/card-templates/types";
+import { withoutSocials } from "@/components/card-templates/types";
 import type { CardData } from "@/components/card-templates/types";
 import DemoContactActions from "@/components/site/DemoContactActions";
 import TrafficChart, { type TrafficBucket } from "@/components/TrafficChart";
 import LinksPageTabs from "@/components/LinksPageTabs";
 import CreateDemo from "@/components/CreateDemo";
 import SwiftLinkLivePreview from "@/components/SwiftLinkLivePreview";
-import { DEMO_CARD_QR, DEMO_HEADSHOT_SMALL } from "./demo-card";
+import { DEMO_CARD_QR, DEMO_HEADSHOT_SMALL, DEMO_SAMPLE } from "./demo-card";
 
 // Same demo identity as SAMPLE_DATA (card-templates/types.tsx) and every other
 // marketing demo (SwiftLinksPhone, SignatureDemo, TeamsDashboard) — one person,
@@ -20,8 +20,8 @@ const DEMO_CARD: CardData = withoutSocials({
   title: "Realtor®",
   company: "Coastline Realty",
   phone: "(415) 555-0188",
-  email: "alex@coastlinerealty.com",
-  website: "coastlinehomes.com",
+  email: "alex@coastline.example",
+  website: "coastline.example",
   initials: "AM",
   photoUrl: DEMO_HEADSHOT_SMALL,
   logoUrl: null,
@@ -357,8 +357,8 @@ function ContactsPageView() {
 // (SwiftLinkLivePreview) fed the demo identity, the way the portal feeds it the
 // account's card.
 const DEMO_LINKS = [
-  { emoji: "🏡", label: "Book a viewing", url: "https://coastlinehomes.com" },
-  { emoji: "📋", label: "Current listings", url: "https://coastlinehomes.com" },
+  { emoji: "🏡", label: "Book a viewing", url: "https://coastline.example" },
+  { emoji: "📋", label: "Current listings", url: "https://coastline.example" },
   { emoji: "⭐", label: "Client reviews", url: "https://linkedin.com/in/alexmorgan" },
 ];
 
@@ -387,15 +387,15 @@ function LinksPageView() {
             <div className="bg-gray-900 border border-gray-800/80 rounded-2xl p-5">
               <div className="relative w-full max-w-[220px] sm:max-w-[240px] mx-auto mb-4 max-h-[340px] sm:max-h-[380px] overflow-hidden rounded-[30px] [mask-image:linear-gradient(to_bottom,black_78%,transparent)]">
                 <SwiftLinkLivePreview
-                  name={SAMPLE_DATA.name}
+                  name={DEMO_SAMPLE.name}
                   handle="alexmorgan"
-                  company={SAMPLE_DATA.company}
-                  title={SAMPLE_DATA.title}
+                  company={DEMO_SAMPLE.company}
+                  title={DEMO_SAMPLE.title}
                   bio="Bay Area homes, from first tour to closing day. Let's find yours."
                   photoUrl={DEMO_HEADSHOT_SMALL}
                   socials={{
-                    instagram: SAMPLE_DATA.instagram, tiktok: SAMPLE_DATA.tiktok, linkedin: SAMPLE_DATA.linkedin,
-                    twitter: SAMPLE_DATA.twitter, website: SAMPLE_DATA.website,
+                    instagram: DEMO_SAMPLE.instagram, tiktok: DEMO_SAMPLE.tiktok, linkedin: DEMO_SAMPLE.linkedin,
+                    twitter: DEMO_SAMPLE.twitter, website: DEMO_SAMPLE.website,
                   }}
                   links={DEMO_LINKS}
                   paid
@@ -431,7 +431,7 @@ function LinksPageView() {
               <p className="text-gray-400 text-xs mb-3">Here&apos;s how it looks at the bottom of an email you send:</p>
               <div className="rounded-xl border border-gray-700/60 bg-white overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-gray-200 text-[0.75rem] text-gray-500 space-y-0.5">
-                  <p><span className="text-gray-400">To:</span> sarah@acme.com</p>
+                  <p><span className="text-gray-400">To:</span> sarah@acme.example</p>
                   <p><span className="text-gray-400">Subject:</span> Great connecting today</p>
                 </div>
                 <div className="px-4 py-3 text-[0.8125rem] text-gray-800 leading-relaxed">

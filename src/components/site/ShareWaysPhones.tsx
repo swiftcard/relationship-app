@@ -5,8 +5,8 @@ import PhoneFrame, { StatusBar, phoneScreenWidth } from "@/components/PhoneFrame
 import CardScaler from "@/components/CardScaler";
 import InertPreview from "@/components/InertPreview";
 import ClassicPro from "@/components/card-templates/ClassicPro";
-import { SAMPLE_DATA, withoutSocials } from "@/components/card-templates/types";
-import { DEMO_CARD_QR, DEMO_CARD_URL, onDemoCard } from "./demo-card";
+import { withoutSocials } from "@/components/card-templates/types";
+import { DEMO_CARD_QR, DEMO_CARD_URL, DEMO_SAMPLE, onDemoCard } from "./demo-card";
 
 // Two white-screen iPhones showing the ways to share a SwiftCard:
 //   1) Apple Wallet — the real PASS, credit cards tucked below
@@ -25,7 +25,7 @@ const PASS_CARD: WalletPassCard = {
   title: "Realtor®",
   company: "Coastline Realty",
   phone: "(415) 555-0188",
-  email: "alex@coastline.com",
+  email: "alex@coastline.example",
   // The same demo headshot the rest of the marketing site uses for Alex,
   // pre-cropped square on her face. The full-frame demo-girl.jpg centres on
   // her collar, so a circular crop of it cuts her chin off — real uploads come
@@ -38,7 +38,7 @@ const PASS_CARD: WalletPassCard = {
 
 // The card page sitting behind the share sheet, and the thumbnail inside it —
 // the real template with the site's demo identity.
-const PAGE_CARD = onDemoCard(withoutSocials(SAMPLE_DATA));
+const PAGE_CARD = onDemoCard(withoutSocials(DEMO_SAMPLE));
 
 const TUCKED = [
   { grad: "linear-gradient(120deg,#1a1a2e,#3a3a5c)", tail: "2084", network: "VISA" },

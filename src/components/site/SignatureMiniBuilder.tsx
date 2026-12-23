@@ -75,7 +75,7 @@ export default function SignatureMiniBuilder({ linkedinEnabled = false }: { link
     title: sketch.title || "Your Title",
     company: sketch.company || "Your Company",
     phone: sketch.phone || "(555) 000-0000",
-    email: sketch.email || "you@email.com",
+    email: sketch.email || "you@email.example",
     website: sketch.website,
     address: "",
     initials: (sketch.name || "Y")[0].toUpperCase(),
@@ -126,9 +126,9 @@ export default function SignatureMiniBuilder({ linkedinEnabled = false }: { link
       subtitle: "These sit inside the card so anyone can reach you in one tap.",
       content: (
         <>
-          <Field label="Email" type="email" placeholder="alex@morganandco.com" value={sketch.email} onChange={(e) => patch({ email: e.target.value })} autoFocus />
+          <Field label="Email" type="email" placeholder="alex@morganco.example" value={sketch.email} onChange={(e) => patch({ email: e.target.value })} autoFocus />
           <Field label="Phone" type="tel" placeholder="(555) 123-4567" value={sketch.phone} onChange={(e) => patch({ phone: e.target.value })} />
-          <Field label="Website" placeholder="morganco.com" value={sketch.website} onChange={(e) => patch({ website: e.target.value })} />
+          <Field label="Website" placeholder="morganco.example" value={sketch.website} onChange={(e) => patch({ website: e.target.value })} />
         </>
       ),
     },

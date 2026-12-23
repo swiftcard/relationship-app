@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { DEMO_CARD_QR, DEMO_CARD_SLUG, DEMO_CARD_URL, onDemoCard } from "@/components/site/demo-card";
+import { DEMO_CARD_QR, DEMO_CARD_SLUG, DEMO_CARD_URL, DEMO_SAMPLE, DEMO_SAMPLE_WITH_PHOTO, onDemoCard } from "@/components/site/demo-card";
 import { SAMPLE_DATA } from "@/components/card-templates/types";
 
 // ── Marketing demos: nothing points at a made-up card, nothing dead is reachable
@@ -107,5 +107,50 @@ describe("the Teams demo has no dead buttons", () => {
 
   it("the person drawer closes with Escape", () => {
     expect(src).toMatch(/e\.key === "Escape"\) onCloseRef\.current\(\)/);
+  });
+});
+
+// ── Demo emails and websites are names nobody can own (owner, 2026-12-23)
+//
+// The made-up business domains in the demos (coastlinehomes.com,
+// delgadoelectric.com, harborvine.com, summithl.com …) were registered by real
+// companies, so the homepage printed strangers' websites and addresses. Every
+// address a demo shows now ends in .example, which RFC 2606 reserves: nobody
+// can register it. Real platforms a Swift Links tile previews (YouTube, Zillow,
+// Calendly …) are real on purpose and are not addresses of a person.
+describe("demo addresses end in .example", () => {
+  const DEMO_FILES = [...MARKETING_FILES, "src/app/preview/PreviewClient.tsx"];
+  const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+
+  it("the marketing sample identity", () => {
+    expect(DEMO_SAMPLE.email).toMatch(/@[a-z0-9-]+\.example$/);
+    expect(DEMO_SAMPLE.website).toMatch(/^[a-z0-9-]+\.example$/);
+    expect(DEMO_SAMPLE_WITH_PHOTO.email).toBe(DEMO_SAMPLE.email);
+    expect(DEMO_SAMPLE_WITH_PHOTO.website).toBe(DEMO_SAMPLE.website);
+    // Only the email and website differ from the app's sample card.
+    expect({ ...DEMO_SAMPLE, email: SAMPLE_DATA.email, website: SAMPLE_DATA.website }).toEqual(SAMPLE_DATA);
+  });
+
+  it("no marketing demo draws the app's sample card, whose domain is a real company's", () => {
+    for (const f of DEMO_FILES) {
+      expect(strip(code(f)), f).not.toMatch(/\bSAMPLE_DATA(_WITH_PHOTO)?\b/);
+    }
+  });
+
+  it.each(DEMO_FILES)("%s: every email address is @….example", (f) => {
+    const emails = strip(code(f)).match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g) ?? [];
+    for (const e of emails) expect(e, `${f}: ${e}`).toMatch(/\.example$/);
+  });
+
+  it.each(DEMO_FILES)("%s: every website field and placeholder is ….example", (f) => {
+    const src = strip(code(f));
+    const websites = [...src.matchAll(/website:\s*"([^"]+)"/g)].map((m) => m[1]);
+    const placeholders = [...src.matchAll(/placeholder="([^"]*\.[a-z]{2,}[^"]*)"/g)].map((m) => m[1]);
+    for (const w of [...websites, ...placeholders]) expect(w, `${f}: ${w}`).toMatch(/\.example(\/|$)/);
+  });
+
+  it("the old made-up domains are gone from every demo", () => {
+    const OLD = /coastlinehomes\.com|coastlinerealty\.com|coastline\.com|delgadoelectric\.com|harborvine\.com|beaconins\.com|meridianpb\.com|adlergrant\.law|marchettimotors\.com|summithl\.com|fadedistrict\.com|lenabrooks\.photo|ellisrowe\.com|nairlabs\.io|fernandfield\.com|morganco\.com|morganandco\.com|acme\.com|acmecorp\.com/;
+    for (const f of DEMO_FILES) expect(strip(code(f)), f).not.toMatch(OLD);
   });
 });

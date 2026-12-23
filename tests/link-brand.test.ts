@@ -123,6 +123,17 @@ describe("iconHost", () => {
     expect(iconHost("evil.com/../x")).toBeNull();
     expect(iconHost(".com")).toBeNull();
   });
+  it("never asks for the icon of a reserved name that cannot resolve (the demos' .example addresses)", () => {
+    expect(iconHost("coastline.example")).toBeNull();
+    expect(iconHost("www.coastline.example")).toBeNull();
+    expect(iconHost("shop.test")).toBeNull();
+    expect(iconHost("x.invalid")).toBeNull();
+    expect(iconHost("app.localhost")).toBeNull();
+    expect(faviconFor("https://coastline.example/listings")).toBeNull();
+    // A real domain that merely contains the word is still a real domain.
+    expect(iconHost("example.com")).toBe("example.com");
+    expect(iconHost("testing.io")).toBe("testing.io");
+  });
 });
 
 describe("fullHref matches the rule the old component used", () => {

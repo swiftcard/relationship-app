@@ -104,7 +104,7 @@ export default function CardMiniBuilder({ linkedinEnabled = false }: { linkedinE
     title: sketch.title || "Your Title",
     company: sketch.company || "Your Company",
     phone: sketch.phone || "(555) 000-0000",
-    email: sketch.email || "you@email.com",
+    email: sketch.email || "you@email.example",
     website: sketch.website,
     address: addressStr,
     initials: (sketch.name || "Y")[0].toUpperCase(),
@@ -159,8 +159,8 @@ export default function CardMiniBuilder({ linkedinEnabled = false }: { linkedinE
       content: (
         <>
           <Field label="Phone" type="tel" placeholder="(555) 123-4567" value={sketch.phone} onChange={(e) => patch({ phone: e.target.value })} autoFocus />
-          <Field label="Email" type="email" placeholder="alex@morganco.com" value={sketch.email} onChange={(e) => patch({ email: e.target.value })} />
-          <Field label="Website" placeholder="morganco.com" value={sketch.website} onChange={(e) => patch({ website: e.target.value })} />
+          <Field label="Email" type="email" placeholder="alex@morganco.example" value={sketch.email} onChange={(e) => patch({ email: e.target.value })} />
+          <Field label="Website" placeholder="morganco.example" value={sketch.website} onChange={(e) => patch({ website: e.target.value })} />
           <Field label="Street address" placeholder="123 Main Street" value={sketch.street} onChange={(e) => patch({ street: e.target.value })} />
           <div className="grid grid-cols-3 gap-2">
             <Field label="City" placeholder="New York" value={sketch.city} onChange={(e) => patch({ city: e.target.value })} />

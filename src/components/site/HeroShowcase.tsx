@@ -99,7 +99,7 @@ const PERSONAS: Persona[] = [
     message: "Saturday at 11 works. I'll meet you out front, and I'll bring the disclosures and the HOA packet.",
     data: p({
       name: "Maya Castillo", title: "Realtor®", company: "Harbor & Vine Realty",
-      phone: "(415) 555-0132", email: "maya@harborvine.com", website: "harborvine.com",
+      phone: "(415) 555-0132", email: "maya@harborvine.example", website: "harborvine.example",
       cardUrl: DEMO_CARD_QR, photoUrl: "/showcase/maya.jpg",
       // "Royal Violet" info panel, lit with a soft sheen.
       customization: { accentColor: "#6D28D9", bgColor: "linear-gradient(145deg, #4f46e5 0%, #7c3aed 60%, #6d28d9 100%)", textColor: "#ffffff", finish: "sheen" },
@@ -119,7 +119,7 @@ const PERSONAS: Persona[] = [
     message: "Your quote is attached: 200A panel, permit and inspection included. I can start Tuesday morning.",
     data: p({
       name: "Ray Delgado", title: "Master Electrician", company: "Delgado Electric",
-      phone: "(512) 555-0177", email: "ray@delgadoelectric.com", website: "delgadoelectric.com",
+      phone: "(512) 555-0177", email: "ray@delgadoelectric.example", website: "delgadoelectric.example",
       cardUrl: DEMO_CARD_QR, logoUrl: "/showcase/delgado-electric.svg",
       // "Warm Amber" header stripe over a warm body.
       customization: { accentColor: "#B45309", bgColor: "linear-gradient(100deg, #b45309 0%, #d97706 60%, #f59e0b 100%)", surfaceColor: "#FFFBF3", textColor: "#ffffff", finish: "sheen" },
@@ -139,7 +139,7 @@ const PERSONAS: Persona[] = [
     message: "Bundling home and auto lowers your premium and your deductible. Want to go over it Thursday?",
     data: p({
       name: "Dana Whitfield", title: "Insurance Advisor", company: "Beacon Mutual",
-      phone: "(303) 555-0149", email: "dana@beaconins.com", website: "beaconins.com",
+      phone: "(303) 555-0149", email: "dana@beaconins.example", website: "beaconins.example",
       cardUrl: DEMO_CARD_QR, photoUrl: "/showcase/dana.jpg",
       // "Sea Glass": frosted navy panel, pale ink, bright info surface.
       customization: { accentColor: "#2F6F8F", bgColor: "linear-gradient(160deg, #1c3a5e 0%, #2f6f8f 100%)", textColor: "#f2fbff", surfaceColor: "#f8fafc", finish: "frosted" },
@@ -159,7 +159,7 @@ const PERSONAS: Persona[] = [
     message: "Your Q3 summary is attached. Happy to walk through the rebalancing whenever suits you.",
     data: p({
       name: "Preston Cole", title: "Private Banker", company: "Meridian Private Bank",
-      phone: "(212) 555-0186", email: "pcole@meridianpb.com", website: "meridianpb.com",
+      phone: "(212) 555-0186", email: "pcole@meridianpb.example", website: "meridianpb.example",
       cardUrl: DEMO_CARD_QR, logoUrl: "/showcase/meridian-bank.svg",
       // "Ivory & Gold", set in a serif, with the gilt edge.
       customization: { accentColor: "#8C6D3F", bgColor: "#FAFAF6", textColor: "#1C1612", fontFamily: SERIF, finish: "gilt" },
@@ -179,7 +179,7 @@ const PERSONAS: Persona[] = [
     message: "Confirmed for Thursday at 10. Please bring the signed engagement letter and any notices you've received.",
     data: p({
       name: "Simone Adler", title: "Managing Partner", company: "Adler & Grant LLP",
-      phone: "(646) 555-0121", email: "sadler@adlergrant.law", website: "adlergrant.law",
+      phone: "(646) 555-0121", email: "sadler@adlergrant.example", website: "adlergrant.example",
       cardUrl: DEMO_CARD_QR, photoUrl: "/showcase/simone.jpg",
       // "Carbon": woven black, cool blue accent.
       customization: { accentColor: "#5B8DEF", bgColor: "#0B0F16", textColor: "#ffffff", finish: "carbon" },
@@ -199,7 +199,7 @@ const PERSONAS: Persona[] = [
     message: "The blue one is reserved for you Saturday. It'll be detailed and waiting out front at 10.",
     data: p({
       name: "Tony Marchetti", title: "Sales Manager", company: "Marchetti Motors",
-      phone: "(702) 555-0166", email: "tony@marchettimotors.com", website: "marchettimotors.com",
+      phone: "(702) 555-0166", email: "tony@marchetti.example", website: "marchetti.example",
       cardUrl: DEMO_CARD_QR, logoUrl: "/showcase/marchetti-motors.svg",
       // "Brushed Steel" - machined metal behind the logo panel.
       customization: { accentColor: "#DC2626", bgColor: "#39414F", textColor: "#ffffff", finish: "brushed" },
@@ -224,7 +224,7 @@ const VERTICAL_PERSONAS: Persona[] = [
     message: "Great news, you're pre-approved! The letter is attached, so send it along with your offer.",
     data: p({
       name: "Marcus Webb", title: "Senior Loan Officer", company: "Summit Home Loans",
-      phone: "(214) 555-0198", email: "marcus@summithl.com", website: "summithl.com",
+      phone: "(214) 555-0198", email: "marcus@summithl.example", website: "summithl.example",
       cardUrl: DEMO_CARD_QR, photoUrl: "/showcase/marcus.jpg",
       customization: { accentColor: "#0F766E", bgColor: "#052E2B", textColor: "#ffffff", surfaceColor: "#F7FBFA", finish: "sheen" },
     }),
@@ -243,7 +243,7 @@ const VERTICAL_PERSONAS: Persona[] = [
     message: "Your gallery is live! Every favorite downloads in full resolution, with no watermark.",
     data: p({
       name: "Lena Brooks", title: "Photographer", company: "Lena Brooks Photography",
-      phone: "(503) 555-0143", email: "hello@lenabrooks.photo", website: "lenabrooks.photo",
+      phone: "(503) 555-0143", email: "hello@lenabrooks.example", website: "lenabrooks.example",
       cardUrl: DEMO_CARD_QR, photoUrl: "/showcase/lena.jpg",
       customization: { accentColor: "#BE123C", bgColor: "linear-gradient(145deg, #be123c 0%, #f43f5e 100%)", textColor: "#ffffff", finish: "sheen" },
     }),
@@ -262,7 +262,7 @@ const VERTICAL_PERSONAS: Persona[] = [
     message: "You're all set for Saturday at 2. Running late? Just reply and I'll move things around.",
     data: p({
       name: "Zoe Okafor", title: "Master Stylist", company: "Fade District Studio",
-      phone: "(404) 555-0169", email: "zoe@fadedistrict.com", website: "fadedistrict.com",
+      phone: "(404) 555-0169", email: "zoe@fadedistrict.example", website: "fadedistrict.example",
       cardUrl: DEMO_CARD_QR, photoUrl: "/showcase/zoe.jpg",
       customization: { accentColor: "#7C3AED", bgColor: "linear-gradient(135deg, #111827 0%, #6d28d9 100%)", textColor: "#ffffff", finish: "halo" },
     }),

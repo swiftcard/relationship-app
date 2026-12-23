@@ -76,10 +76,12 @@ describe("the demo headshot is sized for where it is shown", () => {
     expect(code("src/app/templates/page.tsx")).not.toMatch(/\bDEMO_HEADSHOT\b|demo-girl\.jpg/);
   });
 
-  it("every SAMPLE_DATA_WITH_PHOTO on a marketing page swaps in the small copy", () => {
+  it("every sample-with-photo on a marketing page swaps in the small copy", () => {
+    // DEMO_SAMPLE_WITH_PHOTO: the marketing copy of SAMPLE_DATA_WITH_PHOTO,
+    // with .example addresses (demo-card.ts, 2026-12-23).
     for (const f of ["src/app/templates/page.tsx", "src/components/site/AiDesignerShowcase.tsx", "src/components/site/SignatureDemo.tsx"]) {
       const src = code(f);
-      const uses = src.match(/withoutSocials\(SAMPLE_DATA_WITH_PHOTO\)[^\n]*/g) ?? [];
+      const uses = src.match(/withoutSocials\((?:DEMO_SAMPLE|SAMPLE_DATA)_WITH_PHOTO\)[^\n]*/g) ?? [];
       expect(uses.length, f).toBeGreaterThan(0);
       for (const u of uses) expect(u, f).toContain("photoUrl: DEMO_HEADSHOT_SMALL");
     }

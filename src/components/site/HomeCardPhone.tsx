@@ -3,10 +3,10 @@
 import CardScaler from "@/components/CardScaler";
 import ClassicPro from "@/components/card-templates/ClassicPro";
 import PhoneFrame from "@/components/PhoneFrame";
-import { SAMPLE_DATA, withoutSocials } from "@/components/card-templates/types";
+import { withoutSocials } from "@/components/card-templates/types";
 import { cardPageTheme } from "@/lib/card-page-theme";
 import DemoSwiftLinks from "./DemoSwiftLinks";
-import { onDemoCard } from "./demo-card";
+import { DEMO_SAMPLE, onDemoCard } from "./demo-card";
 
 // The homepage's closing panel shows a REAL SwiftCard, not a drawing of one:
 // the Classic Professional template (every new card's default) with the demo
@@ -15,8 +15,8 @@ import { onDemoCard } from "./demo-card";
 // link. Markup for the sections is the same as TemplateGallery's
 // LinkExperience. Static and aria-hidden: it is a picture of the product.
 
-const CARD = onDemoCard(withoutSocials(SAMPLE_DATA));
-const FIRST = SAMPLE_DATA.name.split(" ")[0];
+const CARD = onDemoCard(withoutSocials(DEMO_SAMPLE));
+const FIRST = DEMO_SAMPLE.name.split(" ")[0];
 const theme = cardPageTheme(null, "classic-pro");
 const panel = "w-full rounded-2xl p-4 shadow-sm";
 const panelStyle = { background: "#fff", border: "1px solid #E4DDD4" } as const;

@@ -48,7 +48,7 @@ import { DEMO_CARD_QR } from "./demo-card";
 // Same demo identity as SAMPLE_DATA (card-templates/types.tsx): Alex Morgan
 // (Realtor®) owns the office; the team works under "Coastline Realty".
 const COMPANY = "Coastline Realty";
-const WEBSITE = "coastlinehomes.com";
+const WEBSITE = "coastline.example";
 
 // The Coastline mark (public/marketing/demo-logo.svg) on a navy plate, so it
 // reads on light AND dark templates — the bare mark is white-only.
@@ -80,13 +80,13 @@ type Person = {
 
 // Licensed stock headshots (free for commercial use, no attribution required).
 const PEOPLE: Person[] = [
-  { id: "alex", name: "Alex Morgan", title: "Realtor®", email: "alex@coastlinerealty.com", photo: "/marketing/team/person1.jpg", views: 1240, leads: 128, cards: 2, lastActive: "2 hours ago", status: "active", owner: true, unique: 846, scans: 418, contacts: 187, swiftlink: 312, card: "2 cards" },
-  { id: "sofia", name: "Sofia Reyes", title: "Senior Agent", email: "sofia@coastlinerealty.com", photo: "/marketing/team/person2.jpg", views: 903, leads: 94, cards: 1, lastActive: "Yesterday", status: "active", unique: 610, scans: 297, contacts: 131, swiftlink: 204, card: "Sofia Reyes" },
-  { id: "marcus", name: "Marcus Lee", title: "Agent", email: "marcus@coastlinerealty.com", photo: "/marketing/team/person3.jpg", views: 588, leads: 61, cards: 1, lastActive: "3 days ago", status: "active", unique: 402, scans: 176, contacts: 84, swiftlink: 131, card: "Marcus Lee" },
-  { id: "elena", name: "Elena Diaz", title: "Agent", email: "elena@coastlinerealty.com", photo: "/marketing/team/person4.jpg", views: 511, leads: 52, cards: 1, lastActive: "5 days ago", status: "active", unique: 355, scans: 150, contacts: 69, swiftlink: 98, card: "Elena Diaz" },
-  { id: "dana", name: "Dana Ruiz", title: "Marketing Lead", email: "dana@coastlinerealty.com", photo: "/marketing/team/person5.jpg", views: 96, leads: 4, cards: 1, lastActive: "3 weeks ago", status: "idle", unique: 71, scans: 9, contacts: 3, swiftlink: 12, card: "Dana Ruiz" },
+  { id: "alex", name: "Alex Morgan", title: "Realtor®", email: "alex@coastline.example", photo: "/marketing/team/person1.jpg", views: 1240, leads: 128, cards: 2, lastActive: "2 hours ago", status: "active", owner: true, unique: 846, scans: 418, contacts: 187, swiftlink: 312, card: "2 cards" },
+  { id: "sofia", name: "Sofia Reyes", title: "Senior Agent", email: "sofia@coastline.example", photo: "/marketing/team/person2.jpg", views: 903, leads: 94, cards: 1, lastActive: "Yesterday", status: "active", unique: 610, scans: 297, contacts: 131, swiftlink: 204, card: "Sofia Reyes" },
+  { id: "marcus", name: "Marcus Lee", title: "Agent", email: "marcus@coastline.example", photo: "/marketing/team/person3.jpg", views: 588, leads: 61, cards: 1, lastActive: "3 days ago", status: "active", unique: 402, scans: 176, contacts: 84, swiftlink: 131, card: "Marcus Lee" },
+  { id: "elena", name: "Elena Diaz", title: "Agent", email: "elena@coastline.example", photo: "/marketing/team/person4.jpg", views: 511, leads: 52, cards: 1, lastActive: "5 days ago", status: "active", unique: 355, scans: 150, contacts: 69, swiftlink: 98, card: "Elena Diaz" },
+  { id: "dana", name: "Dana Ruiz", title: "Marketing Lead", email: "dana@coastline.example", photo: "/marketing/team/person5.jpg", views: 96, leads: 4, cards: 1, lastActive: "3 weeks ago", status: "idle", unique: 71, scans: 9, contacts: 3, swiftlink: 12, card: "Dana Ruiz" },
 ];
-const INVITE = { name: "Priya Shah", email: "priya@coastlinerealty.com", sent: "Sep 12" };
+const INVITE = { name: "Priya Shah", email: "priya@coastline.example", sent: "Sep 12" };
 
 const sum = (f: (p: Person) => number) => PEOPLE.reduce((s, p) => s + f(p), 0);
 // The Team tab's numbers are all time (as in the real console); the fictional
@@ -98,20 +98,20 @@ const CONTACTS_ALL_TIME = allTime(sum((p) => p.leads));
 
 type Lead = { id: string; name: string; email: string | null; phone: string | null; by: string; followUp: FollowUpState; when: string };
 const LEADS: Lead[] = [
-  { id: "l1", name: "Sarah Chen", email: "sarah@acme.com", phone: "(415) 555-0126", by: "Sofia Reyes", followUp: "running", when: "2 hours ago" },
-  { id: "l2", name: "Marcus Webb", email: "m.webb@northgate.co", phone: null, by: "Alex Morgan", followUp: "none", when: "5 hours ago" },
-  { id: "l3", name: "Jordan Kim", email: "jordan.kim@vela.io", phone: "(415) 555-0173", by: "Marcus Lee", followUp: "running", when: "Yesterday" },
-  { id: "l4", name: "Rachel Owens", email: "rachel@brightpath.io", phone: "(512) 555-0180", by: "Elena Diaz", followUp: "done", when: "2 days ago" },
-  { id: "l5", name: "Tom Farrell", email: "tom@farrell.dev", phone: "(628) 555-0114", by: "Sofia Reyes", followUp: "paused", when: "3 days ago" },
-  { id: "l6", name: "Nina Patel", email: "nina.patel@gmail.com", phone: "(415) 555-0192", by: "Alex Morgan", followUp: "running", when: "4 days ago" },
+  { id: "l1", name: "Sarah Chen", email: "sarah@acme.example", phone: "(415) 555-0126", by: "Sofia Reyes", followUp: "running", when: "2 hours ago" },
+  { id: "l2", name: "Marcus Webb", email: "m.webb@northgate.example", phone: null, by: "Alex Morgan", followUp: "none", when: "5 hours ago" },
+  { id: "l3", name: "Jordan Kim", email: "jordan.kim@vela.example", phone: "(415) 555-0173", by: "Marcus Lee", followUp: "running", when: "Yesterday" },
+  { id: "l4", name: "Rachel Owens", email: "rachel@brightpath.example", phone: "(512) 555-0180", by: "Elena Diaz", followUp: "done", when: "2 days ago" },
+  { id: "l5", name: "Tom Farrell", email: "tom@farrell.example", phone: "(628) 555-0114", by: "Sofia Reyes", followUp: "paused", when: "3 days ago" },
+  { id: "l6", name: "Nina Patel", email: "nina.patel@email.example", phone: "(415) 555-0192", by: "Alex Morgan", followUp: "running", when: "4 days ago" },
   { id: "l7", name: "David Brooks", email: null, phone: "(650) 555-0147", by: "Marcus Lee", followUp: "none", when: "5 days ago" },
-  { id: "l8", name: "Grace Liu", email: "grace@harborlane.com", phone: "(415) 555-0135", by: "Alex Morgan", followUp: "done", when: "1 week ago" },
+  { id: "l8", name: "Grace Liu", email: "grace@harborlane.example", phone: "(415) 555-0135", by: "Alex Morgan", followUp: "done", when: "1 week ago" },
 ];
 const MORE_LEADS: Lead[] = [
-  { id: "l9", name: "Omar Haddad", email: "omar@haddad.co", phone: "(510) 555-0166", by: "Elena Diaz", followUp: "running", when: "1 week ago" },
-  { id: "l10", name: "Claire Novak", email: "claire.novak@outlook.com", phone: null, by: "Sofia Reyes", followUp: "done", when: "1 week ago" },
-  { id: "l11", name: "Ben Carter", email: "ben@cartercap.com", phone: "(415) 555-0108", by: "Dana Ruiz", followUp: "none", when: "2 weeks ago" },
-  { id: "l12", name: "Maya Singh", email: "maya.singh@gmail.com", phone: "(628) 555-0151", by: "Alex Morgan", followUp: "running", when: "2 weeks ago" },
+  { id: "l9", name: "Omar Haddad", email: "omar@haddad.example", phone: "(510) 555-0166", by: "Elena Diaz", followUp: "running", when: "1 week ago" },
+  { id: "l10", name: "Claire Novak", email: "claire.novak@email.example", phone: null, by: "Sofia Reyes", followUp: "done", when: "1 week ago" },
+  { id: "l11", name: "Ben Carter", email: "ben@cartercap.example", phone: "(415) 555-0108", by: "Dana Ruiz", followUp: "none", when: "2 weeks ago" },
+  { id: "l12", name: "Maya Singh", email: "maya.singh@email.example", phone: "(628) 555-0151", by: "Alex Morgan", followUp: "running", when: "2 weeks ago" },
 ];
 
 const FOLLOW_UP_TONE: Record<FollowUpState, string> = {
@@ -736,7 +736,7 @@ function CardBranding() {
     title: "Sales Manager",
     company: company || "Your company",
     phone: phone || "(415) 555-0188",
-    email: "dana@" + (website ? website.replace(/^https?:\/\//, "").replace(/\/.*$/, "") : "company.com"),
+    email: "dana@" + (website ? website.replace(/^https?:\/\//, "").replace(/\/.*$/, "") : "yourcompany.example"),
     website: website || "",
     address: addrLine || undefined,
     initials: "DL",
@@ -806,7 +806,7 @@ function CardBranding() {
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-400 mb-1.5">Website</label>
-                <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="coastlinehomes.com" className={inputCls} />
+                <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="coastline.example" className={inputCls} />
               </div>
             </div>
 

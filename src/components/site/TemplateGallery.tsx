@@ -8,14 +8,14 @@ import PhotoFirst from "@/components/card-templates/PhotoFirst";
 import LocalBusiness from "@/components/card-templates/LocalBusiness";
 import LuxuryMinimal from "@/components/card-templates/LuxuryMinimal";
 import LogoFirst from "@/components/card-templates/LogoFirst";
-import { SAMPLE_DATA, withoutSocials } from "@/components/card-templates/types";
+import { withoutSocials } from "@/components/card-templates/types";
 import type { CardData } from "@/components/card-templates/types";
 import ShareButton from "@/components/ShareButton";
 import CardMiniBuilder from "./CardMiniBuilder";
 import { cardPageTheme } from "@/lib/card-page-theme";
 import DemoSwiftLinks from "./DemoSwiftLinks";
 import PhoneFrame, { StatusBar, phoneScreenWidth } from "@/components/PhoneFrame";
-import { DEMO_CARD_URL, DEMO_HEADSHOT_SMALL, onDemoCard } from "./demo-card";
+import { DEMO_CARD_URL, DEMO_HEADSHOT_SMALL, DEMO_SAMPLE, onDemoCard } from "./demo-card";
 
 // Interactive template gallery for the homepage. It renders the REAL card
 // templates (same components, same sample data as /templates and the live
@@ -26,8 +26,8 @@ import { DEMO_CARD_URL, DEMO_HEADSHOT_SMALL, onDemoCard } from "./demo-card";
 // exactly like opening a SwiftCard link. All interactions are local, so
 // nothing here ever counts as real traffic.
 
-const CARD: CardData = onDemoCard(withoutSocials(SAMPLE_DATA));
-const FIRST = SAMPLE_DATA.name.split(" ")[0];
+const CARD: CardData = onDemoCard(withoutSocials(DEMO_SAMPLE));
+const FIRST = DEMO_SAMPLE.name.split(" ")[0];
 const DEMO_URL = DEMO_CARD_URL;
 
 // Photo First is face-forward, so it gets a real headshot (royalty-free portrait).

@@ -28,11 +28,15 @@ export function hostLabel(url: string): string {
 
 /** The host to ask for a site's icon: lowercased, no "www." — one cache entry
  *  per site, and the icon is the same for both. Null for anything that is not
- *  a plausible public hostname. */
+ *  a plausible public hostname, including the reserved names that can never
+ *  resolve (.example, .test, .invalid, .localhost; RFC 2606). The marketing
+ *  demos use .example addresses, and asking for their icon was a guaranteed
+ *  404 on every page that shows the demo card. */
 export function iconHost(raw: string): string | null {
   const h = (raw || "").trim().toLowerCase().replace(/\.$/, "").replace(/^www\./, "");
   if (!h || h.length > 253 || !h.includes(".")) return null;
   if (!/^[a-z0-9.-]+$/.test(h) || /^[.-]|[.-]$|\.\./.test(h)) return null;
+  if (/\.(example|test|invalid|localhost)$/.test(h)) return null;
   return h;
 }
 

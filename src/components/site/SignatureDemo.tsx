@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import CardScaler from "@/components/CardScaler";
 import PhotoFirst from "@/components/card-templates/PhotoFirst";
-import { withoutSocials, SAMPLE_DATA, SAMPLE_DATA_WITH_PHOTO } from "@/components/card-templates/types";
+import { withoutSocials } from "@/components/card-templates/types";
 import type { CardData } from "@/components/card-templates/types";
 import SaveContactButton from "@/components/SaveContactButton";
 import ShareButton from "@/components/ShareButton";
 import DemoSwiftLinks from "./DemoSwiftLinks";
 import { cardPageTheme } from "@/lib/card-page-theme";
-import { DEMO_CARD_SLUG, DEMO_CARD_URL, DEMO_HEADSHOT_SMALL, onDemoCard } from "./demo-card";
+import { DEMO_CARD_SLUG, DEMO_CARD_URL, DEMO_HEADSHOT_SMALL, DEMO_SAMPLE, DEMO_SAMPLE_WITH_PHOTO, onDemoCard } from "./demo-card";
 
 // Email Signature showcase: a wide, realistic email whose signature is the REAL
 // SwiftCard — the PhotoFirst template rendered exactly as we ship it, with the
@@ -29,13 +29,13 @@ import { DEMO_CARD_SLUG, DEMO_CARD_URL, DEMO_HEADSHOT_SMALL, onDemoCard } from "
 // the street line that the SwiftCard example in the template gallery shows —
 // two cards for the same person that didn't match. Reading from SAMPLE_DATA is
 // what makes that impossible: a field added there now reaches both.
-const IDENTITY = SAMPLE_DATA;
-const FIRST = SAMPLE_DATA.name.split(" ")[0];
+const IDENTITY = DEMO_SAMPLE;
+const FIRST = DEMO_SAMPLE.name.split(" ")[0];
 const CARD_URL = DEMO_CARD_URL;
 
 // Byte-for-byte the gallery's Photo First card (see TemplateGallery's
 // PHOTO_FIRST_DATA): the shared sample, socials stripped, demo headshot on.
-const CARD_DATA: CardData = onDemoCard({ ...withoutSocials(SAMPLE_DATA_WITH_PHOTO), photoUrl: DEMO_HEADSHOT_SMALL });
+const CARD_DATA: CardData = onDemoCard({ ...withoutSocials(DEMO_SAMPLE_WITH_PHOTO), photoUrl: DEMO_HEADSHOT_SMALL });
 
 // The live page borrows the card's palette — same derivation, same wash.
 const THEME = cardPageTheme(null, "photo-first");
@@ -174,7 +174,7 @@ export default function SignatureDemo() {
         </div>
         <div className="p-6 sm:p-8 text-slate-700">
           <div className="text-[0.8125rem] space-y-1.5 pb-3 border-b border-slate-100">
-            <p><span className="text-slate-500">To:</span> sarah@acme.com</p>
+            <p><span className="text-slate-500">To:</span> sarah@acme.example</p>
             <p><span className="text-slate-500">Subject:</span> Great connecting today</p>
           </div>
           <div className="pt-5 text-[0.90625rem] leading-relaxed space-y-3">

@@ -5,10 +5,10 @@ import InertPreview from "@/components/InertPreview";
 import PhoneFrame, { phoneScreenWidth } from "@/components/PhoneFrame";
 import SwiftLinkProfile from "@/components/SwiftLinkProfile";
 import { usePhotoTone } from "@/components/usePhotoTone";
-import { SAMPLE_DATA, DEMO_HEADSHOT } from "@/components/card-templates/types";
+import { DEMO_HEADSHOT } from "@/components/card-templates/types";
 import { buildConnectLinks } from "@/lib/social-url";
 import { resolveLook } from "@/lib/swiftlink-looks";
-import { DEMO_CARD_SLUG } from "./demo-card";
+import { DEMO_CARD_SLUG, DEMO_SAMPLE } from "./demo-card";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://swiftcard.me";
 
@@ -38,11 +38,11 @@ const PHONE_WIDTH = 340;
 const DEFAULT_SCALE = phoneScreenWidth(PHONE_WIDTH) / NATURAL;
 
 const SOCIALS = buildConnectLinks({
-  website: SAMPLE_DATA.website,
-  linkedin: SAMPLE_DATA.linkedin,
-  instagram: SAMPLE_DATA.instagram,
-  tiktok: SAMPLE_DATA.tiktok,
-  twitter: SAMPLE_DATA.twitter,
+  website: DEMO_SAMPLE.website,
+  linkedin: DEMO_SAMPLE.linkedin,
+  instagram: DEMO_SAMPLE.instagram,
+  tiktok: DEMO_SAMPLE.tiktok,
+  twitter: DEMO_SAMPLE.twitter,
 }).map((s) => ({ label: s.label, href: s.href, color: s.color, textColor: s.textColor }));
 
 // All three paid tile sizes plus section headers. The pictures are uploads
@@ -137,12 +137,12 @@ export default function SwiftLinksPhone() {
               <SwiftLinkProfile
                 embedded
                 scrollHost="phone"
-                name={SAMPLE_DATA.name}
+                name={DEMO_SAMPLE.name}
                 // The live demo card with this identity: "View Contact Info"
                 // links to /demo-realty (/alexmorgan does not exist).
                 username={DEMO_CARD_SLUG}
                 photoUrl={DEMO_HEADSHOT}
-                subtitle={[SAMPLE_DATA.title, SAMPLE_DATA.company].join("  ·  ")}
+                subtitle={[DEMO_SAMPLE.title, DEMO_SAMPLE.company].join("  ·  ")}
                 bio="Bay Area homes, from first tour to closing day. Tap a link below to book a viewing or see what's on the market."
                 verified
                 paidTiles
