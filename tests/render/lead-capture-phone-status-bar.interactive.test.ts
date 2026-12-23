@@ -106,7 +106,13 @@ async function measure(page: Awaited<ReturnType<typeof open>>) {
       const hit = document.elementFromPoint(x, y);
       return !!hit && !content.contains(hit);
     }));
+    // A row the bar's edge cuts through: part under the bar, part showing.
+    const cutRows = [...content.querySelectorAll("*")]
+      .map((e) => ({ e, r: e.getBoundingClientRect() }))
+      .filter(({ r }) => r.width > 0 && r.height > 0 && r.height < 120 && r.top < b.bottom - 0.5 && r.bottom > b.bottom + 0.5)
+      .map(({ e, r }) => `${e.tagName} ${Math.round(r.top - b.bottom)}..${Math.round(r.bottom - b.bottom)}`);
     return {
+      cutRows,
       scrolled: screen.scrollTop,
       barTop: Math.round(b.top - s.top),
       barH: Math.round(b.height),
@@ -129,6 +135,9 @@ describe("lead-capture phone status bar", () => {
       expect(m.opaque).not.toMatch(/rgba\(.*,\s*0\)|transparent/);
       expect(m.covered, "no page content shows at the bar's height").toBe(true);
       expect(m.formTopBelowBar, "the form starts below the bar").toBeGreaterThanOrEqual(0);
+      // The bar's edge never cuts through a row (it left 1px slivers of the
+      // social icons showing at the end of the scroll).
+      expect(m.cutRows).toEqual([]);
     } finally {
       await page.close();
     }

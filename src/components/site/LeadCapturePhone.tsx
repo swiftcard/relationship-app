@@ -140,10 +140,25 @@ export default function LeadCapturePhone({
     const screen = screenRef.current, form = shareRef.current, bar = barRef.current;
     if (!screen || !form || !bar) return;
     let done = false;
-    // Just under the status bar, which stays put while the page scrolls.
+    // Just under the status bar, which stays put while the page scrolls. The
+    // page is short, so the screen often stops at its end with the form lower
+    // than that, and the edge of the bar then cuts through whatever row is
+    // there (the social icons, leaving 1px slivers). So: if a row straddles
+    // the bar's edge, scroll back until it shows whole, with the cut in the
+    // gap above it.
     const aim = () => {
       if (done) return;
       screen.scrollTop += form.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 12;
+      const cut = bar.getBoundingClientRect().bottom;
+      const boxes = [...(bar.nextElementSibling?.querySelectorAll("*") ?? [])]
+        .map((e) => e.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.height > 0);
+      const across = boxes.filter((r) => r.top < cut - 0.5 && r.bottom > cut + 0.5 && r.height < 120);
+      if (!across.length) return;
+      const rowTop = Math.min(...across.map((r) => r.top));
+      const above = boxes.filter((r) => r.bottom <= rowTop + 0.5).map((r) => r.bottom);
+      const gapMid = above.length ? (Math.max(...above) + rowTop) / 2 : rowTop - 6;
+      screen.scrollTop -= cut - gapMid;
     };
     const stop = () => { done = true; ro.disconnect(); };
     const ro = new ResizeObserver(aim);
@@ -171,11 +186,12 @@ export default function LeadCapturePhone({
           scrollable; the share form is the next thing a scroll reveals. */}
       <PhoneFrame width={300} statusBar={false} screenStyle={{ height: 650, background: "#FAF7F2" }}>
         <div ref={screenRef} className="absolute inset-0 overflow-y-auto rd-scrollbar-none">
-          {/* Stays at the top while the page scrolls under it, in the colour
-              the page starts with (its wash's first stop), as Safari's does.
-              Scrolled with the page, the homepage's view (opened on the share
-              form) put the social icons under the Dynamic Island. */}
-          <div ref={barRef} data-status-bar className="sticky top-0 z-[25]" style={{ background: `color-mix(in srgb, ${THEME.accent} 10%, #FAF7F2)` }}>
+          {/* Stays at the top while the page scrolls under it, as Safari's
+              does, in the colour of the page where the screen opens: the
+              wash's first stop at the top, plain paper down at the share form
+              (the wash is gone by 420px). Scrolled with the page, the
+              homepage's view put the social icons under the Dynamic Island. */}
+          <div ref={barRef} data-status-bar className="sticky top-0 z-[25]" style={{ background: startAt === "share" ? "#FAF7F2" : `color-mix(in srgb, ${THEME.accent} 10%, #FAF7F2)` }}>
             <StatusBar width={phoneScreenWidth(300)} />
           </div>
           <LinkExperience shareRef={shareRef} />
