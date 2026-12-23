@@ -95,7 +95,7 @@ describe("/pricing, measured", () => {
           };
         });
         expect(m.doc, "sideways scroll").toBeLessThanOrEqual(0);
-        expect(m.h1).toBe("Free to start. Unlimited on Pro.");
+        expect(m.h1).toBe("Free to start. Pro adds more.");
         expect(m.h1Color).toBe("rgb(15, 23, 42)");
         // The table fits its column at every width; nothing spills out of a cell.
         expect(m.tableOverflow).toBeLessThanOrEqual(0);

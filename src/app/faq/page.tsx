@@ -85,7 +85,7 @@ const GROUPS: Group[] = [
       },
       {
         q: "How much does SwiftCard Pro cost?",
-        a: `Pro is ${PRO_MONTHLY} a month or ${PRO_ANNUAL} a year, with a ${TRIAL_DAYS}-day free trial and no contract. Pro removes the limits: unlimited cards and contacts, follow-up by text message as well as email, AI-written follow-ups, the AI card designer, the paper business card scanner, custom designs and colors, viewer locations and full view history. Subscriptions bought on iPhone are billed and canceled through Apple.`,
+        a: `Pro is ${PRO_MONTHLY} a month or ${PRO_ANNUAL} a year, with a ${TRIAL_DAYS}-day free trial and no contract. Pro lifts the Free plan's limits on cards, contacts and links, and adds follow-up by text message as well as email, AI-written follow-ups, the AI card designer, the paper business card scanner, custom designs and colors, viewer locations and full view history. Subscriptions bought on iPhone are billed and canceled through Apple.`,
         pricing: true,
       },
       {

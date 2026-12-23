@@ -251,7 +251,7 @@ export default function Home() {
                 id="price-title"
                 label="Price"
                 title={<>Free to start. Pro is {formatUsd(PLAN_PRICES.PRO_MONTHLY_CENTS)} a month.</>}
-                lede={`Free gives you your card, Swift Links, your email signature, contacts with notes and follow-up emails. Pro adds follow-up texts, AI-written messages, unlimited cards and contacts, and sends contacts to your CRM. Pro starts with ${TRIAL_DAYS} days free, and you can cancel anytime.`}
+                lede={`Free gives you your card, Swift Links, your email signature, contacts with notes and follow-up emails. Pro adds follow-up texts, AI-written messages, more cards and contacts, and sends contacts to your CRM. Pro starts with ${TRIAL_DAYS} days free, and you can cancel anytime.`}
               />
               <p className="mt-6"><TextLink href="/pricing">See pricing</TextLink></p>
             </Section>

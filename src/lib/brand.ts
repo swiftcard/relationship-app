@@ -127,7 +127,7 @@ export const SOFTWARE_APPLICATION_JSONLD = {
       price: usd(PLAN_PRICES.PRO_MONTHLY_CENTS),
       priceCurrency: "USD",
       url: `${APP_URL}/pricing`,
-      description: `Unlimited cards and contacts, text follow-ups, AI design and full analytics. ${TRIAL_DAYS}-day free trial.`,
+      description: `Unlimited cards, no monthly contact limit, text follow-ups, AI design and full analytics. ${TRIAL_DAYS}-day free trial.`,
       priceSpecification: {
         "@type": "UnitPriceSpecification",
         price: usd(PLAN_PRICES.PRO_MONTHLY_CENTS),

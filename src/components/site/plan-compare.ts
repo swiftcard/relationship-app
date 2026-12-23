@@ -25,7 +25,10 @@ export type CompareGroup = { title: string; rows: CompareRow[] };
 
 const templates = Object.keys(META).length;
 const L = PLAN_LIMITS;
-const UNLIMITED = "Unlimited";
+// "No limit", only where there is none at all: the number of cards, extra
+// links and new contacts a month. Sending, the scanner and AI have daily or
+// hourly ceilings on every plan, so no row says those are unlimited.
+const UNLIMITED = "No limit";
 
 export const PLAN_COMPARE: CompareGroup[] = [
   {
@@ -64,7 +67,7 @@ export const PLAN_COMPARE: CompareGroup[] = [
     title: "Contacts and follow-up",
     rows: [
       { feature: "New contacts a month", free: String(L.FREE_LEADS_PER_MONTH), pro: UNLIMITED, office: UNLIMITED,
-        from: [["free", "new contacts a month"], ["pro", "Unlimited new contacts every month"]] },
+        from: [["free", "new contacts a month"], ["pro", "No monthly limit on new contacts"]] },
       { feature: "One list of everyone you've met, with notes", free: true, pro: true, office: true,
         from: [["free", "Contacts CRM: one list of everyone you've met, with notes"]] },
       { feature: "Send your card back to any contact in one tap", free: true, pro: true, office: true,

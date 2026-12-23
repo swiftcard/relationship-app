@@ -187,12 +187,14 @@ export default function PricingPage() {
       <main className="hp overflow-clip">
         <div className="mk">
         <Section labelledBy="pricing-title" className="pt-28 pb-12 sm:pt-36 sm:pb-14">
-          {/* Not "Simple, honest pricing." (a stock line, plan C.10), and not
-              the plan's "Pay when you want follow-up on autopilot": follow-up
-              emails are on every plan, so the line names what Pro changes. */}
+          {/* Not "Simple, honest pricing." (a stock line, plan C.10), not the
+              plan's "Pay when you want follow-up on autopilot" (follow-up
+              emails are on every plan), and not "Unlimited on Pro": every
+              account has a daily ceiling on texts and emails and hourly
+              limits on the scanner and AI (owner, 2026-12-23). */}
           <SectionHeader as="h1" id="pricing-title" label="Pricing" align="center"
-            title="Free to start. Unlimited on Pro."
-            lede="Free has your card, Swift Links, your email signature and follow-up emails, with limits. Pro takes the limits off and adds follow-up texts, AI-written messages and your CRM. Office gives your whole team Pro, on one brand." />
+            title="Free to start. Pro adds more."
+            lede="Free has your card, Swift Links, your email signature and follow-up emails, with limits. Pro has no cap on cards, links or new contacts a month, and adds follow-up texts, AI-written messages and your CRM. Office gives your whole team Pro, on one brand." />
           <p className="mk-body mt-3 text-center">No contracts. Cancel anytime.</p>
 
           {/* Monthly / Annual toggle */}

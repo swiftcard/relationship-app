@@ -6,9 +6,13 @@
 import { PLAN_LIMITS } from "./plan";
 import { META } from "./template-style-presets";
 
+// Pro is never called "unlimited" as a whole: every account, Pro included, has
+// a daily ceiling on texts and emails (lib/outbound-cap) and hourly limits on
+// the scanner and the AI tools. Only what has no cap at all (cards, extra
+// links) is called unlimited (owner, 2026-12-23).
 export const PLAN_DESCRIPTIONS = {
   free: "Try it out, with limits.",
-  pro: "Everything, unlimited.",
+  pro: "The full version, for one person.",
   office: "Your whole team on one brand.",
 } as const;
 
@@ -64,9 +68,9 @@ export const PLAN_FEATURES = {
     "A small SwiftCard note at the bottom of your emails and Swift Links page",
   ],
   pro: [
-    "Everything in Free, with no limits:",
+    "Everything in Free, plus:",
     "Unlimited cards, one for every job or business",
-    "Unlimited new contacts every month",
+    "No monthly limit on new contacts",
     "Unlimited extra links on your Swift Links page",
     "Follow-ups by text message, not just email",
     // generate-sequence: aiWritten only when paid. There is no other AI draft

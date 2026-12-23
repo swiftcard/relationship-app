@@ -27,7 +27,7 @@ const LIMIT_VALUES = new Set(Object.values(PLAN_LIMITS).map(String));
 // Lines about the plan as a whole, not one feature: the "everything in"
 // headers and Office's seat terms (answered under Questions instead).
 const NOT_A_ROW = [
-  "Everything in Free, with no limits:",
+  "Everything in Free, plus:",
   "Everything in Pro, for every person on your team",
   "Seats include you",
   "Add seats anytime and pay only for the rest of the billing period",
@@ -50,7 +50,7 @@ describe("the comparison table restates the plan cards", () => {
           expect(LIMIT_VALUES.has(cell), `${r.feature} / ${plan}: "${cell}" is not a PLAN_LIMITS value`).toBe(true);
           expect(plan, `${r.feature}: only Free has a number`).toBe("free");
         } else {
-          expect(cell).toBe("Unlimited");
+          expect(cell).toBe("No limit");
         }
       }
     }
