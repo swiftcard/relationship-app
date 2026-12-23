@@ -186,20 +186,21 @@ export default function SignatureMiniBuilder({ linkedinEnabled = false }: { link
 
   return (
     <>
-      <div className="flex justify-center mt-8" data-reveal="fade">
-        <button
-          ref={triggerRef}
-          type="button"
-          onClick={() => { reset(); setStep(0); setOpen(true); }}
-          className="rd-btn rd-btn-primary rd-btn-lg"
-          // .rd-btn never wraps, and at 390px this label needs 360px inside a
-          // 350px button, so it was cut off (audit 2026-12-23). It wraps to two
-          // lines on a phone and stays one line wherever it fits.
-          style={{ whiteSpace: "normal", lineHeight: 1.25, textAlign: "center" }}
-        >
-          See how your Swift Signature would look
-        </button>
-      </div>
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => { reset(); setStep(0); setOpen(true); }}
+        // The paper secondary button (app/marketing.css): since the 2026-12
+        // redesign this sits beside "Create your free Swift Signature" on
+        // /products/email-signatures, its only page.
+        className="mk-btn mk-btn-secondary mk-btn-lg"
+        // At 390px this label needs 360px inside a 350px button, so it was
+        // cut off (audit 2026-12-23). It wraps to two lines on a phone and
+        // stays one line wherever it fits (.mk-btn wraps too; kept explicit).
+        style={{ whiteSpace: "normal", lineHeight: 1.25, textAlign: "center" }}
+      >
+        See how your Swift Signature would look
+      </button>
 
       <MiniBuilderModal
         open={open}

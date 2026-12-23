@@ -220,7 +220,10 @@ describe("the Teams page sells Office", () => {
   it("has a Get Office button, preselecting Office at the minimum seats, hidden in the app", () => {
     const p = code("src/app/products/[slug]/page.tsx");
     expect(p).toContain("const GET_OFFICE_HREF = `/cards/new?plan=office&interval=monthly&seats=${PLAN_LIMITS.OFFICE_MIN_SEATS}`;");
-    const uses = p.split('{slug === "teams" && <NativeHidden><Link href={GET_OFFICE_HREF}').length - 1;
+    // Under the headline and in the closing section (since the 2026-12
+    // redesign both are the paper ButtonLink, the closing one passed to
+    // ClosingCta as its second button).
+    const uses = p.split('{slug === "teams" && <NativeHidden><ButtonLink href={GET_OFFICE_HREF}').length - 1;
     expect(uses).toBe(2);
   });
 });

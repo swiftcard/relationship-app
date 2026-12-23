@@ -166,12 +166,15 @@ export function FeatureRow({
 /** The end of a page: plain paper, one line written for that page, one button.
  *  Cream by default, so it stands apart from the deeper-cream footer under it. */
 export function ClosingCta({
-  id = "get-started", title, body, action, tone = "paper", className,
+  id = "get-started", title, body, action, secondary, tone = "paper", className,
 }: {
   id?: string;
   title: ReactNode;
   body?: ReactNode;
   action: { href: string; label: ReactNode; prefetch?: boolean };
+  /** A second, quieter button, for the rare page with two real ways in
+   *  (Teams: your own card, or Office for the team). Usually left out. */
+  secondary?: ReactNode;
   tone?: Tone;
   className?: string;
 }) {
@@ -180,8 +183,9 @@ export function ClosingCta({
       <div className="mx-auto max-w-2xl text-center">
         <h2 id={id} className="mk-h2">{title}</h2>
         {body && <p className="mk-lede mt-4">{body}</p>}
-        <div className="mt-8">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <ButtonLink href={action.href} size="lg" prefetch={action.prefetch}>{action.label}</ButtonLink>
+          {secondary}
         </div>
       </div>
     </Section>

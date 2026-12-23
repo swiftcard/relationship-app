@@ -146,7 +146,9 @@ const GUARDS: Guard[] = [
   // The homepage's "See pricing" button is GONE (owner, 2026-09-11) — the
   // closing CTA is one button now. There is nothing left to wrap, so the rule
   // is asserted the other way round, below, in "no bare /pricing link".
-  { file: "src/app/products/[slug]/page.tsx", patterns: [/<NativeHidden><Link href="\/pricing"/] },
+  // Product pages (2026-12 redesign): one quiet "Compare plans" link under the
+  // questions, a paper TextLink in a paragraph, still inside NativeHidden.
+  { file: "src/app/products/[slug]/page.tsx", patterns: [/<NativeHidden>(?:<p[^>]*>)?<(?:Text)?Link href="\/pricing"/] },
   { file: "src/app/testimonials/page.tsx", patterns: [/<NativeHidden><Link href="\/pricing"/] },
   // The cream pages (legal, company, blog, /compare, the SEO landing pages) no
   // longer each hand-roll their footer — SiteFooterMini is the one copy, so its

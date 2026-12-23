@@ -202,8 +202,10 @@ export default function SwiftLinkMiniBuilder({ linkedinEnabled = false }: { link
         ref={triggerRef}
         type="button"
         onClick={() => { reset(); history.clear(); setStep(0); setOpen(true); }}
-        className="rd-btn rd-btn-aurora rd-btn-lg mt-2"
-        data-reveal
+        // The paper secondary button (app/marketing.css): since the 2026-12
+        // redesign this sits beside "Create your free Swift Links page" on
+        // /products/swiftlinks, its only page.
+        className="mk-btn mk-btn-secondary mk-btn-lg"
       >
         See how your Swift Links page would look
       </button>
