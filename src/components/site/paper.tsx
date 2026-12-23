@@ -163,18 +163,20 @@ export function FeatureRow({
   );
 }
 
-/** The end of a page: plain paper, one line written for that page, one button. */
+/** The end of a page: plain paper, one line written for that page, one button.
+ *  Cream by default, so it stands apart from the deeper-cream footer under it. */
 export function ClosingCta({
-  id = "get-started", title, body, action, className,
+  id = "get-started", title, body, action, tone = "paper", className,
 }: {
   id?: string;
   title: ReactNode;
   body?: ReactNode;
   action: { href: string; label: ReactNode; prefetch?: boolean };
+  tone?: Tone;
   className?: string;
 }) {
   return (
-    <Section tone="paper-2" labelledBy={id} className={className}>
+    <Section tone={tone} labelledBy={id} className={className}>
       <div className="mx-auto max-w-2xl text-center">
         <h2 id={id} className="mk-h2">{title}</h2>
         {body && <p className="mk-lede mt-4">{body}</p>}

@@ -139,10 +139,10 @@ describe("no decoration in the system", () => {
   it("nothing animates", () => {
     expect(css).not.toMatch(/@keyframes|animation\s*:/);
   });
-  it("one shadow, on the frames", () => {
+  it("one shadow, only on things that float: the product frames and the nav's dropdowns", () => {
     const withShadow = rules.filter((r) => { let has = false; r.walkDecls("box-shadow", (d) => { if (/var\(--mk-shadow\)/.test(d.value)) has = true; }); return has; })
       .flatMap((r) => r.selectors);
-    expect(withShadow.sort()).toEqual([".mk .mk-frame", ".mk .mk-frame-phone"]);
+    expect(withShadow.sort()).toEqual([".mk .mk-frame", ".mk .mk-frame-phone", ".mk .mk-menu"]);
   });
 });
 
@@ -175,8 +175,28 @@ describe("one family, one scale", () => {
     expect(decl(".mk", "--mk-section", "(min-width: 768px)")).toBe("96px");
     expect(decl(".mk .mk-section", "padding-block")).toBe("var(--mk-section)");
   });
-  it("buttons are at least 48px tall", () => {
+  it("buttons are at least 48px tall; the nav bar's are 44px, the iPhone tap target", () => {
     expect(decl(".mk .mk-btn", "min-height")).toBe("48px");
     expect(decl(".mk .mk-btn-lg", "min-height")).toBe("56px");
+    expect(decl(".mk .mk-btn-sm", "min-height")).toBe("44px");
+  });
+});
+
+describe("the marketing nav and footer are on paper (step 7)", () => {
+  const nav = read("src/components/site/SiteNav.tsx");
+  const footer = read("src/components/site/SiteFooter.tsx");
+  it("both are .mk surfaces and import the system", () => {
+    expect(nav).toMatch(/className="sc-site-nav mk mk-header /);
+    expect(footer).toMatch(/className="sc-site-footer mk mk-footer/);
+    for (const src of [nav, footer]) expect(src).toContain('import "@/app/marketing.css"');
+  });
+  it("no graphite glass, gradients or white-on-dark text left", () => {
+    for (const src of [nav, footer]) {
+      expect(src).not.toMatch(/rd-aurora|rd-glow|rd-dark|rd-btn|rd-eyebrow|text-white|bg-\[#0/);
+    }
+  });
+  it("one footer for every page: the old dark/light switch is gone", () => {
+    expect(footer).toMatch(/export default function SiteFooter\(\)/);
+    expect(footer).not.toMatch(/\blight\b\s*[=?:]/);
   });
 });

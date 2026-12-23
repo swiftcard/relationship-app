@@ -8,11 +8,13 @@ import { StoreBadges } from "@/components/AppStoreBadge";
 import { trackCta } from "@/lib/events";
 import { useIsNativeApp } from "@/lib/platform";
 import { resetMarketingSketch } from "@/lib/guest-reset";
+import "@/app/marketing.css";
 
-// ── SwiftCard 2.0 marketing navigation ──────────────────────────────────────
-// Floating graphite-glass bar: transparent over the dark hero, condenses into a
-// blurred bar on scroll. Product / Solutions / Resources mega-dropdowns on
-// desktop; full-screen sheet on mobile. Every link points at a real route.
+// ── The marketing navigation ────────────────────────────────────────────────
+// A cream glass bar with a hairline under it (2026-12 redesign, "Plain paper":
+// app/marketing.css, .mk-header and .mk-nav*). It was a graphite bar; every
+// link, label and position is unchanged. Product / Solutions / Resources
+// dropdowns on desktop; a sheet on mobile. Every link points at a real route.
 
 type Item = { label: string; href: string; desc: string };
 
@@ -83,14 +85,14 @@ function Dropdown({ label, items }: { label: string; items: Item[] }) {
         onClick={() => setPinned((v) => !v)}
         aria-expanded={pinned}
         aria-haspopup="true"
-        className="inline-flex items-center gap-1.5 px-3 py-2 text-[0.875rem] font-medium text-white/70 hover:text-white transition-colors"
+        className="mk-navlink"
       >
         {label}
         <Caret />
       </button>
       {/* hover bridge + panel — visible on group-hover OR when click-pinned */}
       <div className={`${pinned ? "visible opacity-100 translate-y-0" : "invisible opacity-0 translate-y-1"} group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[340px]`}>
-        <div className="rounded-2xl border border-white/10 bg-[#0E1017]/95 backdrop-blur-xl p-2 shadow-[0_40px_80px_-32px_rgba(0,0,0,0.8)]">
+        <div className="mk-menu">
           {items.map((it) => (
             <Link
               key={it.label}
@@ -105,13 +107,10 @@ function Dropdown({ label, items }: { label: string; items: Item[] }) {
                   window.scrollTo(0, 0);
                 }
               }}
-              className="flex items-start gap-3 rounded-xl px-3 py-2.5 hover:bg-white/[0.06] transition-colors"
+              className="mk-menu-item"
             >
-              <span className="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0" style={{ background: "var(--rd-aurora)" }} />
-              <span className="min-w-0">
-                <span className="block text-[0.875rem] font-semibold text-white">{it.label}</span>
-                <span className="block text-[0.78125rem] text-white/50 leading-snug">{it.desc}</span>
-              </span>
+              <span className="mk-menu-title">{it.label}</span>
+              <span className="mk-menu-desc">{it.desc}</span>
             </Link>
           ))}
         </div>
@@ -151,21 +150,15 @@ export default function SiteNav() {
 
   return (
     <>
-      {/* Always the dark glass state so the header is visible on every page,
-          including light/cream sections at the very top. */}
+      {/* One state on every page: cream glass with a hairline, so the bar reads
+          over cream, white or a photo at the very top alike. */}
       <header
         // sc-site-nav: marketing chrome. globals.css hides it outright inside
         // the native shell — an app does not carry a website's marketing header
         // with Products/Solutions/Resources dropdowns and a signup CTA. A CSS
         // rule rather than a `native` early-return so it is gone on the first
         // painted frame, with no flash and no hydration mismatch.
-        className="sc-site-nav fixed top-0 inset-x-0 z-[70]"
-        style={{
-          background: "rgba(10,11,16,0.82)",
-          backdropFilter: "saturate(1.4) blur(14px)",
-          WebkitBackdropFilter: "saturate(1.4) blur(14px)",
-          borderBottom: "1px solid var(--rd-line-dark)",
-        }}
+        className="sc-site-nav mk mk-header fixed top-0 inset-x-0 z-[70]"
       >
         {/* px-4 on the smallest phones (320px): the logo + Get started + menu
             trigger together need every pixel, and px-5 pushed the trigger off
@@ -173,7 +166,7 @@ export default function SiteNav() {
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <HomeLink className="flex items-center gap-2.5 shrink-0">
             <SwiftCardIcon size={30} />
-            <span className="text-white font-bold text-[0.9375rem] sm:text-[1.0625rem] tracking-tight">SwiftCard</span>
+            <span className="mk-brand">SwiftCard</span>
           </HomeLink>
 
           <div className="hidden lg:flex items-center gap-1">
@@ -186,14 +179,14 @@ export default function SiteNav() {
                 // Already on the homepage → a same-route Link no-ops, so scroll to top.
                 if (window.location.pathname === "/") { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }
               }}
-              className="px-3 py-2 text-[0.875rem] font-medium text-white/70 hover:text-white transition-colors"
+              className="mk-navlink"
             >
               Home
             </HomeLink>
             <Dropdown label="Products" items={PRODUCTS} />
             <Dropdown label="Solutions" items={SOLUTIONS} />
             <Dropdown label="Resources" items={RESOURCES} />
-            {!native && <Link href="/pricing" className="px-3 py-2 text-[0.875rem] font-medium text-white/70 hover:text-white transition-colors">Pricing</Link>}
+            {!native && <Link href="/pricing" className="mk-navlink">Pricing</Link>}
           </div>
 
           <div className="hidden lg:flex items-center gap-2.5 shrink-0">
@@ -207,8 +200,8 @@ export default function SiteNav() {
                 inside 64px. Ahead of Log in, behind Get started free — signing
                 up keeps the last and strongest slot. */}
             <StoreBadges size="sm" />
-            <Link href="/login" className="px-3.5 py-2 text-[0.875rem] font-medium text-white/75 hover:text-white transition-colors">Log in</Link>
-            <Link href="/cards/new" className="rd-btn rd-btn-primary text-[0.875rem] px-4 py-2">Get started free</Link>
+            <Link href="/login" className="mk-navlink">Log in</Link>
+            <Link href="/cards/new" className="mk-btn mk-btn-primary mk-btn-sm">Get started free</Link>
           </div>
 
           {/* Mobile: the primary CTA sits beside the menu trigger. This replaces
@@ -218,11 +211,11 @@ export default function SiteNav() {
             <Link
               href="/cards/new"
               onClick={() => trackCta("create_your_card", "mobile_nav")}
-              className="rd-btn rd-btn-primary text-[0.8125rem] px-3 sm:px-3.5 py-2 whitespace-nowrap"
+              className="mk-btn mk-btn-primary mk-btn-sm whitespace-nowrap"
             >
               Get started
             </Link>
-            <button onClick={() => setOpen(true)} aria-label="Open menu" className="w-10 h-10 flex items-center justify-center rounded-xl text-white hover:bg-white/10 transition-colors">
+            <button onClick={() => setOpen(true)} aria-label="Open menu" className="mk-navlink w-11 h-11 justify-center p-0 text-[var(--mk-ink)]">
               <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" /></svg>
             </button>
           </div>
@@ -231,8 +224,8 @@ export default function SiteNav() {
 
       {/* Mobile sheet */}
       {open && (
-        <div className="fixed inset-0 z-[90] lg:hidden" role="dialog" aria-modal="true" aria-label="Site menu">
-          <div className="absolute inset-0 bg-[#06070A]/80 backdrop-blur-xl" onClick={() => setOpen(false)} aria-hidden="true" />
+        <div className="mk fixed inset-0 z-[90] lg:hidden" role="dialog" aria-modal="true" aria-label="Site menu">
+          <div className="absolute inset-0 bg-[rgba(15,23,42,0.4)]" onClick={() => setOpen(false)} aria-hidden="true" />
           {/* Capped to the DYNAMIC viewport and laid out as a flex column: the
               links scroll, the header and the Log in / Get started row never do.
               Plain `vh` on iOS Safari measures the viewport with the toolbars
@@ -240,14 +233,14 @@ export default function SiteNav() {
               the Safari toolbar; dvh + a scrolling middle keeps them on screen.
               Bottom padding clears the home indicator. */}
           <div
-            className="absolute inset-x-0 top-0 flex max-h-[100dvh] flex-col rounded-b-3xl border-b border-white/10 bg-[#0A0B10] p-5 pt-5 shadow-2xl animate-[sc-notif-in_.2s_ease]"
+            className="mk-sheet absolute inset-x-0 top-0 flex max-h-[100dvh] flex-col rounded-b-3xl p-5 pt-5"
             style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
           >
             <div className="flex shrink-0 items-center justify-between mb-5">
               <HomeLink onClick={() => setOpen(false)} className="flex items-center gap-2.5">
-                <SwiftCardIcon size={28} /><span className="text-white font-bold text-[1rem]">SwiftCard</span>
+                <SwiftCardIcon size={28} /><span className="mk-brand">SwiftCard</span>
               </HomeLink>
-              <button onClick={() => setOpen(false)} aria-label="Close" className="w-10 h-10 flex items-center justify-center rounded-xl text-white hover:bg-white/10">
+              <button onClick={() => setOpen(false)} aria-label="Close" className="mk-navlink w-11 h-11 justify-center p-0 text-[var(--mk-ink)]">
                 <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.8}><path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" /></svg>
               </button>
             </div>
@@ -259,7 +252,7 @@ export default function SiteNav() {
                   setOpen(false);
                   if (window.location.pathname === "/") window.scrollTo(0, 0);
                 }}
-                className="block rounded-xl px-3 py-2.5 text-[0.9375rem] font-medium text-white/85 hover:bg-white/[0.06]"
+                className="mk-navlink w-full"
               >
                 Home
               </HomeLink>
@@ -272,7 +265,7 @@ export default function SiteNav() {
                   type="button"
                   onClick={() => setExploreOpen((v) => !v)}
                   aria-expanded={exploreOpen}
-                  className="w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-[0.9375rem] font-medium text-white/85 hover:bg-white/[0.06] transition-colors"
+                  className="mk-navlink w-full justify-between"
                 >
                   Explore
                   <svg viewBox="0 0 12 12" className={`w-3 h-3 opacity-60 transition-transform duration-200 ${exploreOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={1.7}>
@@ -283,7 +276,7 @@ export default function SiteNav() {
                   <div className="mt-2 space-y-4">
                     {[["Products", PRODUCTS], ["Solutions", SOLUTIONS], ["Resources", MOBILE_RESOURCES]].map(([title, items]) => (
                       <div key={title as string}>
-                        <p className="rd-eyebrow text-white/40 mb-2">{title as string}</p>
+                        <p className="mk-menu-heading">{title as string}</p>
                         <div className="grid grid-cols-1 gap-0.5">
                           {(items as Item[]).map((it) => (
                             <Link
@@ -295,7 +288,7 @@ export default function SiteNav() {
                                 // homepage scrolls to the top (a same-route Link no-ops).
                                 if (it.href === "/" && window.location.pathname === "/") window.scrollTo(0, 0);
                               }}
-                              className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-white/85 hover:bg-white/[0.06]"
+                              className="mk-menu-item flex items-center justify-between gap-3"
                             >
                               {/* Both menus read the SAME items array, but this one
                                   rendered only `label` and dropped `desc` — so every
@@ -303,10 +296,10 @@ export default function SiteNav() {
                                   Share from your wrist") was invisible on a phone.
                                   Same source, same words, on both. */}
                               <span className="min-w-0">
-                                <span className="block text-[0.9375rem] font-medium">{it.label}</span>
-                                <span className="block text-[0.78125rem] text-white/45 leading-snug mt-0.5">{it.desc}</span>
+                                <span className="mk-menu-title">{it.label}</span>
+                                <span className="mk-menu-desc">{it.desc}</span>
                               </span>
-                              <svg viewBox="0 0 20 20" className="w-4 h-4 text-white/30 shrink-0" fill="currentColor"><path fillRule="evenodd" d="M7.3 4.3a1 1 0 011.4 0l5 5a1 1 0 010 1.4l-5 5a1 1 0 01-1.4-1.4L11.6 10 7.3 5.7a1 1 0 010-1.4z" clipRule="evenodd" /></svg>
+                              <svg viewBox="0 0 20 20" className="w-4 h-4 text-[var(--mk-ink-3)] shrink-0" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M7.3 4.3a1 1 0 011.4 0l5 5a1 1 0 010 1.4l-5 5a1 1 0 01-1.4-1.4L11.6 10 7.3 5.7a1 1 0 010-1.4z" clipRule="evenodd" /></svg>
                             </Link>
                           ))}
                         </div>
@@ -318,13 +311,13 @@ export default function SiteNav() {
 
               {/* Direct destinations — always their own tappable row, never
                   nested inside the Explore accordion. */}
-              {!native && <Link href="/pricing" onClick={() => setOpen(false)} className="block rounded-xl px-3 py-2.5 text-[0.9375rem] font-medium text-white/85 hover:bg-white/[0.06]">Pricing</Link>}
-              <Link href="/privacy" onClick={() => setOpen(false)} className="block rounded-xl px-3 py-2.5 text-[0.9375rem] font-medium text-white/85 hover:bg-white/[0.06]">Privacy</Link>
-              <Link href="/contact" onClick={() => setOpen(false)} className="block rounded-xl px-3 py-2.5 text-[0.9375rem] font-medium text-white/85 hover:bg-white/[0.06]">Contact</Link>
+              {!native && <Link href="/pricing" onClick={() => setOpen(false)} className="mk-navlink w-full">Pricing</Link>}
+              <Link href="/privacy" onClick={() => setOpen(false)} className="mk-navlink w-full">Privacy</Link>
+              <Link href="/contact" onClick={() => setOpen(false)} className="mk-navlink w-full">Contact</Link>
             </div>
             <div className="mt-5 grid shrink-0 grid-cols-2 gap-2.5">
-              <Link href="/login" onClick={() => setOpen(false)} className="rd-btn rd-btn-ghost-d w-full">Log in</Link>
-              <Link href="/cards/new" onClick={() => setOpen(false)} className="rd-btn rd-btn-primary w-full">Get started</Link>
+              <Link href="/login" onClick={() => setOpen(false)} className="mk-btn mk-btn-secondary w-full">Log in</Link>
+              <Link href="/cards/new" onClick={() => setOpen(false)} className="mk-btn mk-btn-primary w-full">Get started</Link>
             </div>
           </div>
         </div>

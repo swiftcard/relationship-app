@@ -131,6 +131,8 @@
     transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   }
   .mk .mk-btn-lg { min-height: 56px; padding: 14px 24px; font-size: 17px; }
+  /* The nav bar's size: 44px, the iPhone tap target, inside a 64px bar. */
+  .mk .mk-btn-sm { min-height: 44px; padding: 10px 16px; }
   .mk .mk-btn-primary { background: var(--mk-blue); color: #fff; }
   .mk .mk-btn-primary:hover { background: var(--mk-blue-hover); color: #fff; }
   .mk .mk-btn-secondary { background: var(--mk-white); color: var(--mk-ink); box-shadow: inset 0 0 0 1px var(--mk-line-strong); }
@@ -176,6 +178,59 @@
   .mk .mk-specifics { display: grid; gap: 32px; grid-template-columns: 1fr; margin: 0; padding: 0; list-style: none; }
   @media (min-width: 768px) { .mk .mk-specifics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; } }
   .mk .mk-specific { border-top: 1px solid var(--mk-line); padding-top: 20px; }
+
+  /* ── The marketing nav (components/site/SiteNav) ──────────────────────────
+     Cream glass over the page instead of the old graphite bar, a hairline
+     under it, ink words. The bar is the paper colour at 92%, written out
+     because a custom property cannot take an alpha. */
+  .mk.mk-header {
+    background: rgba(250, 247, 242, 0.92);
+    -webkit-backdrop-filter: saturate(1.2) blur(12px);
+    backdrop-filter: saturate(1.2) blur(12px);
+    border-bottom: 1px solid var(--mk-line);
+  }
+  .mk .mk-navlink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--mk-ink-2);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .mk .mk-navlink:hover, .mk .mk-navlink[aria-expanded="true"] { color: var(--mk-ink); background: var(--mk-paper-2); }
+  .mk .mk-brand { font-size: 17px; font-weight: 600; line-height: 1.2; color: var(--mk-ink); }
+  /* A dropdown floats, so it wears the one shadow. */
+  .mk .mk-menu {
+    background: var(--mk-white);
+    border: 1px solid var(--mk-line);
+    border-radius: var(--mk-radius);
+    box-shadow: var(--mk-shadow);
+    padding: 8px;
+  }
+  .mk .mk-menu-item { display: block; border-radius: 12px; padding: 10px 12px; text-decoration: none; color: var(--mk-ink); }
+  .mk .mk-menu-item:hover { background: var(--mk-paper); }
+  .mk .mk-menu-title { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--mk-ink); }
+  .mk .mk-menu-desc { display: block; font-size: 15px; line-height: 1.4; color: var(--mk-ink-3); margin-top: 2px; }
+  .mk .mk-menu-heading { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--mk-ink-3); margin: 0 0 6px; padding-inline: 12px; }
+  .mk .mk-sheet { background: var(--mk-paper); border-bottom: 1px solid var(--mk-line); }
+
+  /* ── The marketing footer (components/site/SiteFooter) ────────────────── */
+  .mk.mk-footer { background: var(--mk-paper-2); border-top: 1px solid var(--mk-line); }
+  .mk .mk-footer-title { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--mk-ink); margin: 0 0 12px; }
+  /* inline-block with 2px above and below: a 28px tall target, over the
+     24px of WCAG 2.5.8 (as inline text it measured 19px). */
+  .mk .mk-footer-link { display: inline-block; padding-block: 2px; font-size: 15px; line-height: 1.6; color: var(--mk-ink-2); text-decoration: none; }
+  .mk .mk-footer-link:hover { color: var(--mk-ink); text-decoration: underline; text-underline-offset: 3px; }
 }
 
 /* The focus ring in the marketing blue. The site-wide rule in globals.css is
