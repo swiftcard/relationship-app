@@ -2,6 +2,7 @@ import PhoneFrame from "@/components/PhoneFrame";
 import { WalletScreen, ShareSheetScreen } from "@/components/site/ShareWaysPhones";
 import { SwiftCardIcon } from "@/components/SwiftCardLogo";
 import { SAMPLE_DATA, DEMO_HEADSHOT } from "@/components/card-templates/types";
+import { DEMO_CARD_QR } from "./demo-card";
 
 // The three "How it works" pictures on the homepage. Each one copies a real
 // screen rather than inventing one:
@@ -99,7 +100,7 @@ export function SaveScene() {
           <div className="mx-2.5 mt-2 bg-white rounded-[7px] divide-y divide-[#e5e5ea]">
             <div className="px-2 py-1.5"><p className="text-[5.5px] text-black">mobile</p><p className="text-[7.5px] text-[#007AFF]">{SAMPLE_DATA.phone}</p></div>
             <div className="px-2 py-1.5"><p className="text-[5.5px] text-black">email</p><p className="text-[7.5px] text-[#007AFF] truncate">{SAMPLE_DATA.email}</p></div>
-            <div className="px-2 py-1.5"><p className="text-[5.5px] text-black">homepage</p><p className="text-[7.5px] text-[#007AFF] truncate">{SAMPLE_DATA.cardUrl}</p></div>
+            <div className="px-2 py-1.5"><p className="text-[5.5px] text-black">homepage</p><p className="text-[7.5px] text-[#007AFF] truncate">{DEMO_CARD_QR}</p></div>
           </div>
         </div>
       </PhoneFrame>

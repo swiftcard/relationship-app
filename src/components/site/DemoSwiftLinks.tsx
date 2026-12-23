@@ -4,6 +4,7 @@ import SocialLinkIntercept from "@/components/SocialLinkIntercept";
 import CardActionLinks from "@/components/CardActionLinks";
 import { SAMPLE_DATA } from "@/components/card-templates/types";
 import { buildConnectLinks } from "@/lib/social-url";
+import { DEMO_CARD_SLUG } from "./demo-card";
 
 // The card page's "Swift Links" box, as the marketing mockups show it.
 //
@@ -66,22 +67,23 @@ export default function DemoSwiftLinks({ compact = true }: { compact?: boolean }
 
       <div className={compact ? "my-3" : "my-4"}>{RULE}</div>
 
-      <div style={{ pointerEvents: "none" }}>
+      <div inert style={{ pointerEvents: "none" }}>
         <SocialLinkIntercept
           links={CONNECT_LINKS}
-          cardOwner="alexmorgan"
+          cardOwner={DEMO_CARD_SLUG}
           ownerFirstName={FIRST}
           variant="rail"
-          // A marketing mock is not a visitor on a card. pointerEvents:none
-          // above already makes these untappable, but that is a style someone
-          // could remove while redesigning; this says it in the contract.
+          // A marketing mock is not a visitor on a card. `inert` above makes
+          // these untappable and keeps them out of the Tab order, but that is
+          // markup someone could remove while redesigning; this says it in
+          // the contract.
           suppressTracking
         />
       </div>
 
       <div className={compact ? "my-3" : "my-4"}>{RULE}</div>
 
-      <div style={{ pointerEvents: "none" }}>
+      <div inert style={{ pointerEvents: "none" }}>
         <CardActionLinks links={ACTION_LINKS} />
       </div>
     </>

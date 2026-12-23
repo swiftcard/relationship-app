@@ -10,6 +10,7 @@ import TrafficChart, { type TrafficBucket } from "@/components/TrafficChart";
 import LinksPageTabs from "@/components/LinksPageTabs";
 import CreateDemo from "@/components/CreateDemo";
 import SwiftLinkLivePreview from "@/components/SwiftLinkLivePreview";
+import { DEMO_CARD_QR } from "./demo-card";
 
 // Same demo identity as SAMPLE_DATA (card-templates/types.tsx) and every other
 // marketing demo (SwiftLinksPhone, SignatureDemo, TeamsDashboard) — one person,
@@ -24,7 +25,7 @@ const DEMO_CARD: CardData = withoutSocials({
   initials: "AM",
   photoUrl: "/marketing/demo-girl.jpg",
   logoUrl: null,
-  cardUrl: "swiftcard.me/alexmorgan",
+  cardUrl: DEMO_CARD_QR,
 });
 
 // Marketing-site replica of the real Pro /dashboard, inside a browser chrome.
@@ -222,9 +223,9 @@ function CardSharePanel() {
           heading, hint or caption; 2026-10-07: no Download under it). */}
       <div data-demo="your-card" className="bg-gray-900 border border-gray-800/80 rounded-2xl p-5">
         {/* The REAL card template, same identity as every marketing demo.
-            pointerEvents: none — the template renders tel:/mailto:/https:
-            links, and this person doesn't exist. */}
-        <div className="rounded-xl overflow-hidden" style={{ pointerEvents: "none" }}>
+            Inert — the template renders tel:/mailto:/https: links, and this
+            person doesn't exist; pointer-events alone left them tabbable. */}
+        <div inert className="rounded-xl overflow-hidden" style={{ pointerEvents: "none" }}>
           <CardScaler><ClassicPro data={DEMO_CARD} /></CardScaler>
         </div>
       </div>
@@ -439,7 +440,7 @@ function LinksPageView() {
                   <p className="mt-2">Best,</p>
                   <div className="mt-3">
                     <p className="text-[0.875rem] text-gray-900 mb-1.5"><strong>{DEMO_CARD.name}</strong> | {DEMO_CARD.company}</p>
-                    <div className="w-[240px] max-w-full rounded-[10px] overflow-hidden border border-gray-200" style={{ pointerEvents: "none" }}>
+                    <div inert className="w-[240px] max-w-full rounded-[10px] overflow-hidden border border-gray-200" style={{ pointerEvents: "none" }}>
                       <CardScaler><ClassicPro data={DEMO_CARD} /></CardScaler>
                     </div>
                     <span className="inline-block mt-2 text-[0.875rem] font-bold text-blue-600">Contact me</span>

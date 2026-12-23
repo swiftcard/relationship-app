@@ -8,6 +8,7 @@ import { usePhotoTone } from "@/components/usePhotoTone";
 import { SAMPLE_DATA, DEMO_HEADSHOT } from "@/components/card-templates/types";
 import { buildConnectLinks } from "@/lib/social-url";
 import { resolveLook } from "@/lib/swiftlink-looks";
+import { DEMO_CARD_SLUG } from "./demo-card";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://swiftcard.me";
 
@@ -128,7 +129,9 @@ export default function SwiftLinksPhone() {
                 embedded
                 scrollHost="phone"
                 name={SAMPLE_DATA.name}
-                username="alexmorgan"
+                // The live demo card with this identity: "View Contact Info"
+                // links to /demo-realty (/alexmorgan does not exist).
+                username={DEMO_CARD_SLUG}
                 photoUrl={DEMO_HEADSHOT}
                 subtitle={[SAMPLE_DATA.title, SAMPLE_DATA.company].join("  ·  ")}
                 bio="Bay Area homes, from first tour to closing day. Tap a link below to book a viewing or see what's on the market."

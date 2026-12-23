@@ -11,6 +11,7 @@ import {
   type AiDesignBrief, type CardData, type CustomLayout,
 } from "@/components/card-templates/types";
 import { AI_THEMES, buildDesign, fallbackSpec, type AiTheme, type DesignContext } from "@/lib/ai-card-design";
+import { DEMO_CARD_QR, onDemoCard } from "./demo-card";
 import "@/app/home.css";
 
 // ── The AI Card Designer, shown on /templates ────────────────────────────────
@@ -34,7 +35,7 @@ import "@/app/home.css";
 // the page sell-free for the iOS shell with nothing to hide.
 
 const DEMO_LOGO = "/marketing/demo-logo.svg";
-const DEMO: CardData = { ...withoutSocials(SAMPLE_DATA_WITH_PHOTO), logoUrl: DEMO_LOGO };
+const DEMO: CardData = onDemoCard({ ...withoutSocials(SAMPLE_DATA_WITH_PHOTO), logoUrl: DEMO_LOGO });
 
 function contextFor(d: CardData): DesignContext {
   return {
@@ -82,15 +83,15 @@ function monogram(text: string, bg: string, fg: string): string {
 type Found = { data: CardData; theme: AiTheme; colors: string[]; variant: number };
 const FOUND: Found[] = [
   {
-    data: { ...DEMO, name: "Jordan Ellis", title: "Principal Architect", company: "Ellis & Rowe", phone: "(212) 555-0142", email: "jordan@ellisrowe.com", website: "ellisrowe.com", address: "", initials: "JE", photoUrl: null, logoUrl: monogram("ER", "#1f2a44", "#faf7f2"), cardUrl: "swiftcard.me/jordanellis" },
+    data: { ...DEMO, name: "Jordan Ellis", title: "Principal Architect", company: "Ellis & Rowe", phone: "(212) 555-0142", email: "jordan@ellisrowe.com", website: "ellisrowe.com", address: "", initials: "JE", photoUrl: null, logoUrl: monogram("ER", "#1f2a44", "#faf7f2"), cardUrl: DEMO_CARD_QR },
     theme: "classic", colors: [], variant: 2, // split-panel, cream and navy
   },
   {
-    data: { ...DEMO, name: "Priya Nair", title: "Founder & CEO", company: "Nair Labs", phone: "(650) 555-0117", email: "priya@nairlabs.io", website: "nairlabs.io", address: "", initials: "PN", photoUrl: null, logoUrl: monogram("N", "#22d3ee", "#0b1120"), cardUrl: "swiftcard.me/priyanair" },
+    data: { ...DEMO, name: "Priya Nair", title: "Founder & CEO", company: "Nair Labs", phone: "(650) 555-0117", email: "priya@nairlabs.io", website: "nairlabs.io", address: "", initials: "PN", photoUrl: null, logoUrl: monogram("N", "#22d3ee", "#0b1120"), cardUrl: DEMO_CARD_QR },
     theme: "tech", colors: ["#0b1120", "#22d3ee"], variant: 0, // diagonal, cyan on ink
   },
   {
-    data: { ...DEMO, name: "Marcus Lee", title: "Landscape Designer", company: "Fern & Field", phone: "(503) 555-0163", email: "marcus@fernandfield.com", website: "fernandfield.com", address: "", initials: "ML", photoUrl: null, logoUrl: monogram("F", "#c8b27a", "#1f3a2d"), cardUrl: "swiftcard.me/marcuslee" },
+    data: { ...DEMO, name: "Marcus Lee", title: "Landscape Designer", company: "Fern & Field", phone: "(503) 555-0163", email: "marcus@fernandfield.com", website: "fernandfield.com", address: "", initials: "ML", photoUrl: null, logoUrl: monogram("F", "#c8b27a", "#1f3a2d"), cardUrl: DEMO_CARD_QR },
     theme: "nature", colors: [], variant: 0, // orb-corner, forest green
   },
 ];

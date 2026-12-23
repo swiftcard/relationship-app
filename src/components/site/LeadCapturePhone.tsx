@@ -9,6 +9,7 @@ import ShareButton from "@/components/ShareButton";
 import DemoSwiftLinks from "./DemoSwiftLinks";
 import { cardPageTheme } from "@/lib/card-page-theme";
 import PhoneFrame, { StatusBar, phoneScreenWidth } from "@/components/PhoneFrame";
+import { DEMO_CARD_URL, onDemoCard } from "./demo-card";
 
 // The lead-capture page phone: the REAL card-open experience exactly as a
 // visitor sees it when they open a SwiftCard link — the real card template plus
@@ -19,9 +20,9 @@ import PhoneFrame, { StatusBar, phoneScreenWidth } from "@/components/PhoneFrame
 // network); everything else is display-only. Nothing here ever counts as real
 // traffic.
 
-const CARD: CardData = { ...withoutSocials(SAMPLE_DATA), photoUrl: "/marketing/demo-girl.jpg" };
+const CARD: CardData = onDemoCard({ ...withoutSocials(SAMPLE_DATA), photoUrl: "/marketing/demo-girl.jpg" });
 const FIRST = SAMPLE_DATA.name.split(" ")[0];
-const DEMO_URL = "https://swiftcard.me/alexmorgan";
+const DEMO_URL = DEMO_CARD_URL;
 
 // The live page borrows the card's palette — same derivation, same wash.
 const THEME = cardPageTheme(null, "photo-first");
@@ -36,8 +37,10 @@ function LinkExperience() {
   return (
     <div className="px-4 pt-2 pb-8" style={{ background: THEME.pageBackground, ["--sc-accent" as string]: THEME.accent, ["--sc-accent-text" as string]: THEME.accentText }}>
       <div className="mx-auto max-w-[300px] flex flex-col gap-4">
-        {/* The real card template — contact links are display-only in the demo */}
-        <div className="rounded-2xl overflow-hidden" style={{ pointerEvents: "none" }}>
+        {/* The real card template. Inert, not only pointer-events:none: the
+            template renders real tel:/mailto:/https: links for a person who
+            doesn't exist, and pointer-events alone left them in the Tab order. */}
+        <div inert className="rounded-2xl overflow-hidden" style={{ pointerEvents: "none" }}>
           <CardScaler><PhotoFirst data={CARD} /></CardScaler>
         </div>
 

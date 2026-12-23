@@ -15,6 +15,7 @@ import CardMiniBuilder from "./CardMiniBuilder";
 import { cardPageTheme } from "@/lib/card-page-theme";
 import DemoSwiftLinks from "./DemoSwiftLinks";
 import PhoneFrame, { StatusBar, phoneScreenWidth } from "@/components/PhoneFrame";
+import { DEMO_CARD_URL, onDemoCard } from "./demo-card";
 
 // Interactive template gallery for the homepage. It renders the REAL card
 // templates (same components, same sample data as /templates and the live
@@ -25,9 +26,9 @@ import PhoneFrame, { StatusBar, phoneScreenWidth } from "@/components/PhoneFrame
 // exactly like opening a SwiftCard link. All interactions are local, so
 // nothing here ever counts as real traffic.
 
-const CARD: CardData = withoutSocials(SAMPLE_DATA);
+const CARD: CardData = onDemoCard(withoutSocials(SAMPLE_DATA));
 const FIRST = SAMPLE_DATA.name.split(" ")[0];
-const DEMO_URL = "https://swiftcard.me/alexmorgan";
+const DEMO_URL = DEMO_CARD_URL;
 
 // Photo First is face-forward, so it gets a real headshot (royalty-free portrait).
 const PHOTO_FIRST_DATA: CardData = { ...CARD, photoUrl: "/marketing/demo-girl.jpg" };
@@ -63,8 +64,10 @@ function LinkExperience({ id, Component, data }: { id: string; Component: Tmpl["
   return (
     <div className="px-4 pt-2 pb-8" style={{ background: theme.pageBackground, ["--sc-accent" as string]: theme.accent, ["--sc-accent-text" as string]: theme.accentText }}>
       <div className="mx-auto max-w-[300px] flex flex-col gap-4">
-        {/* The real card template — contact links are display-only in the demo */}
-        <div className="rounded-2xl overflow-hidden" style={{ pointerEvents: "none" }}>
+        {/* The real card template. Inert, not only pointer-events:none: the
+            template renders real tel:/mailto:/https: links for a person who
+            doesn't exist, and pointer-events alone left them in the Tab order. */}
+        <div inert className="rounded-2xl overflow-hidden" style={{ pointerEvents: "none" }}>
           <CardScaler><Component data={data} /></CardScaler>
         </div>
 
