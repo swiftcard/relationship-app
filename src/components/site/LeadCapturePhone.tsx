@@ -128,6 +128,7 @@ export default function LeadCapturePhone({
   startAt?: "top" | "share";
 } = {}) {
   const screenRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const shareRef = useRef<HTMLDivElement>(null);
 
   // Scroll the phone's own screen (never the page) so the form sits near its
@@ -136,12 +137,13 @@ export default function LeadCapturePhone({
   // the visitor touches the phone.
   useEffect(() => {
     if (startAt !== "share") return;
-    const screen = screenRef.current, form = shareRef.current;
-    if (!screen || !form) return;
+    const screen = screenRef.current, form = shareRef.current, bar = barRef.current;
+    if (!screen || !form || !bar) return;
     let done = false;
+    // Just under the status bar, which stays put while the page scrolls.
     const aim = () => {
       if (done) return;
-      screen.scrollTop += form.getBoundingClientRect().top - screen.getBoundingClientRect().top - 12;
+      screen.scrollTop += form.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 12;
     };
     const stop = () => { done = true; ro.disconnect(); };
     const ro = new ResizeObserver(aim);
@@ -169,7 +171,13 @@ export default function LeadCapturePhone({
           scrollable; the share form is the next thing a scroll reveals. */}
       <PhoneFrame width={300} statusBar={false} screenStyle={{ height: 650, background: "#FAF7F2" }}>
         <div ref={screenRef} className="absolute inset-0 overflow-y-auto rd-scrollbar-none">
-          <StatusBar width={phoneScreenWidth(300)} />
+          {/* Stays at the top while the page scrolls under it, in the colour
+              the page starts with (its wash's first stop), as Safari's does.
+              Scrolled with the page, the homepage's view (opened on the share
+              form) put the social icons under the Dynamic Island. */}
+          <div ref={barRef} data-status-bar className="sticky top-0 z-[25]" style={{ background: `color-mix(in srgb, ${THEME.accent} 10%, #FAF7F2)` }}>
+            <StatusBar width={phoneScreenWidth(300)} />
+          </div>
           <LinkExperience shareRef={shareRef} />
         </div>
       </PhoneFrame>
