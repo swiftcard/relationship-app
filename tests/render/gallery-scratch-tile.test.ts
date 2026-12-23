@@ -138,3 +138,44 @@ describe("homepage gallery: Start from scratch tile", () => {
     });
   }
 });
+
+// The label above the grid was a letter-spaced capitals eyebrow, and on a
+// phone it wrapped to a lone "LIVE" (review pass, 2026-12-23). Sentence case,
+// balanced: one line, or two lines of a similar length.
+describe("homepage gallery: its label", () => {
+  for (const width of [320, 390, 768, 1280]) {
+    it(`reads in sentence case and never leaves one word on a line at ${width}px`, async () => {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      await page.route(`${ORIGIN}/**`, (route) =>
+        new URL(route.request().url()).pathname === "/"
+          ? route.fulfill({
+              status: 200, contentType: "text/html",
+              body: `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head>
+                <body><div id="root"></div><script>window.process={env:{}};</script><script>${bundle}</script></body></html>`,
+            })
+          : route.fulfill({ status: 200, contentType: "application/json", body: "{}" }),
+      );
+      await page.goto(`${ORIGIN}/`);
+      await page.waitForSelector("text=Six designer templates");
+      const m = await page.evaluate(() => {
+        const p = [...document.querySelectorAll("p")].find((e) => e.textContent?.startsWith("Six designer templates"))!;
+        const range = document.createRange();
+        range.selectNodeContents(p);
+        const lines = new Map<number, number>();
+        for (const r of range.getClientRects()) {
+          if (r.width < 1) continue;
+          const top = Math.round(r.top / 4) * 4;
+          lines.set(top, (lines.get(top) ?? 0) + r.width);
+        }
+        const widths = [...lines.entries()].sort((a, b) => a[0] - b[0]).map(([, w]) => w);
+        return { transform: getComputedStyle(p).textTransform, widths };
+      });
+      expect(m.transform).not.toBe("uppercase");
+      expect(m.widths.length).toBeGreaterThan(0);
+      expect(m.widths.length).toBeLessThanOrEqual(2);
+      const last = m.widths[m.widths.length - 1];
+      expect(last / Math.max(...m.widths), `last line ${Math.round(last)}px of ${m.widths.map(Math.round).join("/")}`).toBeGreaterThan(0.4);
+      await page.close();
+    });
+  }
+});
