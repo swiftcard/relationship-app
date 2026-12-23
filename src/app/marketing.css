@@ -146,6 +146,25 @@
   }
   .mk .mk-link:hover { text-decoration-thickness: 2px; }
 
+  /* A short link in a row of them (the homepage's "Built for" jobs): a white
+     pill on the warm hairline, tall enough to tap, no shadow. */
+  .mk .mk-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--mk-white);
+    box-shadow: inset 0 0 0 1px var(--mk-line-strong);
+    color: var(--mk-ink);
+    font-size: 15px;
+    line-height: 1.2;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color .15s;
+  }
+  .mk .mk-chip:hover { background: var(--mk-paper-2); }
+
   /* ── The real product, shown large ────────────────────────────────────────
      A frame around a real screen or a real component. The one shadow lives
      here: a frame is the only thing on the page that floats. */

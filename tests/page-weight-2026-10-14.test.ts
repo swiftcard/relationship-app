@@ -88,8 +88,11 @@ describe("below-the-fold replicas are built in the browser, not shipped in the H
   });
 
   // 2026-12 redesign, step 8b: the pain sections brought LeadCapturePhone (and
-  // two pieces of DashboardDemo, which the DashboardDemo row covers).
-  it.each(["HeroFrames", "TemplateGallery", "LeadCapturePhone", "DashboardDemo", "TeamsDashboard", "HomeCardPhone", "HowItWorksScenes"])(
+  // two pieces of DashboardDemo, which the DashboardDemo row covers). Step 8c:
+  // the Teams dashboard went to /products/teams and the closing panel's card
+  // went with the panel; HomeCardPhone now reaches the page only inside the
+  // hero frames, which are this list's first row.
+  it.each(["HeroFrames", "TemplateGallery", "LeadCapturePhone", "DashboardDemo", "HowItWorksScenes"])(
     "%s is a dynamic import the homepage never imports directly",
     (name) => {
       expect(lazy).toMatch(new RegExp(`dynamic\\(\\(\\) => import\\("@/components/site/${name}"\\)`));
@@ -99,7 +102,7 @@ describe("below-the-fold replicas are built in the browser, not shipped in the H
 
   // The Swift Links, Signature, Ways-to-share and Apple Watch sections moved to
   // their product pages (approved plan, 2026-12); their replicas went with them.
-  it.each(["SwiftLinksPhone", "SignatureDemo", "ShareWaysPhones", "WatchShareImage"])(
+  it.each(["SwiftLinksPhone", "SignatureDemo", "ShareWaysPhones", "WatchShareImage", "TeamsDashboard"])(
     "%s left the homepage with its section",
     (name) => {
       expect(lazy).not.toContain(`@/components/site/${name}`);
@@ -107,9 +110,19 @@ describe("below-the-fold replicas are built in the browser, not shipped in the H
     },
   );
 
+  // HomeCardPhone kept its own row until step 8c took the closing panel's card
+  // away. It still reaches the homepage, inside the hero frames only, and the
+  // rule that row held still holds: never shipped in the page's own chunk.
+  it("HomeCardPhone reaches the homepage only inside the lazy hero frames", () => {
+    expect(home).not.toContain("HomeCardPhone");
+    expect(lazy).not.toContain("@/components/site/HomeCardPhone");
+    expect(lazy).toMatch(/dynamic\(\(\) => import\("@\/components\/site\/HeroFrames"\)/);
+    expect(code("src/components/site/HeroFrames.tsx")).toContain("HomeCardPhone");
+  });
+
   it("every lazy component mounts through a Deferred", () => {
     const renders = lazy.match(/<(HeroFramesCompact|HeroFrames|TemplateGallery|LeadCapturePhone|DashboardTrafficDemo|ContactListDemo|DashboardDemo|TeamsDashboard|HomeCardPhone|Scene)\b/g) ?? [];
-    expect(renders.length).toBe(10);
+    expect(renders.length).toBe(8);
     for (const r of renders) {
       const at = lazy.indexOf(r);
       expect(lazy.lastIndexOf("<Deferred", at), r).toBeGreaterThan(lazy.lastIndexOf("</Deferred>", at));
@@ -124,7 +137,10 @@ describe("below-the-fold replicas are built in the browser, not shipped in the H
       "goes out while you&apos;re on the next job.",
       "Know when they open your card again.",
       "Everyone you met, in one list.",
-      "One brand.",
+      "Free to start. Pro is",
+      "People who meet people for a living.",
+      "Every card on brand. Every contact in one place.",
+      "Be the one they remember.",
     ]) {
       expect(home, heading).toContain(heading);
     }

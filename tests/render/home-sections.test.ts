@@ -30,6 +30,7 @@ vi.mock("next/navigation", () => ({
 const { default: Home } = await import("@/app/page");
 const { default: FollowUpDemo } = await import("@/components/site/FollowUpDemo");
 const { DashboardTrafficDemo } = await import("@/components/site/DashboardDemo");
+const { FOR_PAGES } = await import("@/components/site/for-pages");
 const PAGE_CSS = ["src/app/home.css", "src/app/marketing.css"].map((f) => readFileSync(f, "utf8")).join("\n");
 
 let browser: Browser;
@@ -159,6 +160,72 @@ describe("How it works and the five pain sections", () => {
         // The whole dashboard from 768; below it, only the Traffic box.
         expect(m.dashboard).toBe(width >= 768);
         expect(m.traffic).toBe(width < 768);
+      } finally {
+        await page.close();
+      }
+    });
+  }
+});
+
+describe("the price, Built for, Teams and the close (step 8c)", () => {
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    it(`${width}px`, async () => {
+      const page = await open(width, homeHtml);
+      try {
+        const m = await page.evaluate(() => {
+          const box = (e: Element) => e.getBoundingClientRect();
+          const named = (id: string) => {
+            const sec = document.getElementById(id)!;
+            const h2 = sec.querySelector("h2")!;
+            return { labelled: sec.getAttribute("aria-labelledby") === h2.id, text: h2.textContent, color: getComputedStyle(h2).color };
+          };
+          const builtFor = document.getElementById("built-for")!;
+          const chips = [...builtFor.querySelectorAll("a.mk-chip")].map((a) => ({ href: a.getAttribute("href"), h: box(a).height, r: box(a).right, l: box(a).left }));
+          const teams = document.getElementById("teams")!;
+          const buttons = [...teams.querySelectorAll("a.mk-btn")].map((a) => ({ text: a.textContent, href: a.getAttribute("href"), h: box(a).height }));
+          const close = document.querySelector("section[aria-labelledby='get-started']")!;
+          const sections = [...document.querySelectorAll("main section")].map((s) => s.id || s.getAttribute("aria-labelledby"));
+          return {
+            doc: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            vw: document.documentElement.clientWidth,
+            price: named("price"),
+            priceLinks: [...document.querySelectorAll("#price a[href]")].map((a) => a.getAttribute("href")),
+            builtFor: named("built-for"),
+            chips,
+            teams: named("teams"),
+            buttons,
+            specifics: [...teams.querySelectorAll(".mk-specific h3")].map((e) => e.textContent),
+            close: { title: close.querySelector("h2")!.textContent, links: [...close.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]) },
+            order: sections,
+            old: document.querySelectorAll(".hp-final, .hp-final-rings, .hp-card, [data-hp-head]").length,
+          };
+        });
+        expect(m.doc, "sideways scroll").toBeLessThanOrEqual(0);
+        // In page order, after the five pains; the close is the last section.
+        expect(m.order.slice(-5)).toEqual(["contacts", "price", "built-for", "teams", "get-started"]);
+        // The price block: its headline names Pro's real monthly price, and its one link is Pricing.
+        expect(m.price.labelled).toBe(true);
+        expect(m.price.text).toMatch(/^Free to start\. Pro is \$\d+\.\d{2} a month\.$/);
+        expect(m.priceLinks).toEqual(["/pricing"]);
+        // Built for: one tappable chip per /for page, none off the screen.
+        expect(m.builtFor.labelled).toBe(true);
+        expect(m.chips.map((c) => c.href)).toEqual(FOR_PAGES.map((f) => f.href));
+        for (const c of m.chips) {
+          expect(c.h).toBeGreaterThanOrEqual(44);
+          expect(c.l).toBeGreaterThanOrEqual(0);
+          expect(c.r).toBeLessThanOrEqual(m.vw);
+        }
+        // Teams: the plan's headline, three real Office specifics, its two ways in.
+        expect(m.teams.text).toBe("Every card on brand. Every contact in one place.");
+        expect(m.teams.color).toBe("rgb(15, 23, 42)");
+        expect(m.specifics).toEqual(["Set it once", "Every contact, kept", "Seats as you grow"]);
+        expect(m.buttons.map((b) => [b.text, b.href])).toEqual([["Explore Office", "/products/teams"], ["Book a demo", "/demo"]]);
+        for (const b of m.buttons) expect(b.h).toBeGreaterThanOrEqual(44);
+        // The close: plain paper, one line, one button.
+        expect(m.close.title).toBe("Be the one they remember.");
+        expect(m.close.links).toEqual([["Create your free card", "/cards/new"]]);
+        // Nothing of the old dark panel or the old Teams cards is left.
+        expect(m.old).toBe(0);
       } finally {
         await page.close();
       }

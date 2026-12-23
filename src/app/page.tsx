@@ -1,19 +1,19 @@
 import { SOFTWARE_APPLICATION_JSONLD, jsonLdScript } from "@/lib/brand";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { TRIAL_DAYS } from "@/lib/plan";
+import { PLAN_PRICES, TRIAL_DAYS } from "@/lib/plan";
+import { formatUsd } from "@/lib/currency";
 import SiteNav from "@/components/site/SiteNav";
 import HomeHero from "@/components/site/HomeHero";
-import { FeatureRow, Section, SectionHeader, TextLink } from "@/components/site/paper";
+import { ButtonLink, ClosingCta, FeatureRow, Section, SectionHeader, Specifics, TextLink } from "@/components/site/paper";
+import { FOR_PAGES } from "@/components/site/for-pages";
 import SiteFooter from "@/components/site/SiteFooter";
 import ScrollReveal from "@/components/ScrollReveal";
-import HomeHeadingReveal from "@/components/site/HomeHeadingReveal";
 import IntegrationLogos from "@/components/site/IntegrationLogos";
 import FollowUpDemo from "@/components/site/FollowUpDemo";
 import { INTEGRATIONS } from "@/components/site/integration-brands";
 import {
-  LazyTemplateGallery, LazyLeadCapturePhone, LazyDashboardDemo, LazyDashboardTraffic, LazyContactList,
-  LazyTeamsDashboard, LazyHomeCardPhone, LazyScene,
+  LazyTemplateGallery, LazyLeadCapturePhone, LazyDashboardDemo, LazyDashboardTraffic, LazyContactList, LazyScene,
 } from "@/components/site/HomeLazy";
 import NativeHidden from "@/components/NativeHidden";
 import NativeHomeGate from "@/components/NativeHomeGate";
@@ -30,31 +30,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-// One gradient definition every icon on the page strokes with, so the icons
-// carry the same deep-blue → sky fade as the headline.
-function IconGradient() {
-  return (
-    <svg width="0" height="0" className="absolute" aria-hidden="true">
-      <defs>
-        <linearGradient id="hp-ico" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#1D3FB8" />
-          <stop offset="50%" stopColor="#2563EB" />
-          <stop offset="100%" stopColor="#4DA8F5" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-function Ico({ d }: { d: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="url(#hp-ico)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={d} />
-    </svg>
-  );
-}
-
-
 // The problem, in three short lines (plan D.3 §2). Each is answered further
 // down the page by a real feature; none is a statistic.
 const PROBLEMS = [
@@ -69,6 +44,13 @@ const STEPS = [
   { scene: "save", t: "They save you and send theirs.", d: "One tap on Save Contact puts you in their phone. The same page asks for their details, so you get theirs too." },
   { scene: "lead", t: "SwiftCard follows up.", d: "You're told the moment they share. Switch on a follow-up and the emails go out for you." },
 ] as const;
+
+// Teams (plan D.3 §7): Office's real features, from plan-content's list.
+const TEAM_SPECIFICS = [
+  { title: "Set it once", body: "Your logo, company details and card design, locked so every teammate's card stays on brand." },
+  { title: "Every contact, kept", body: "Everything your team collects lands in one list you can export, and stays when someone leaves." },
+  { title: "Seats as you grow", body: "Invite teammates by email. Add a seat anytime and pay only for the rest of the billing period." },
+];
 
 // The CRMs a Pro account sends contacts to, from the one list the logo band and
 // /products/integrations also read (the spreadsheet is said separately).
@@ -96,9 +78,7 @@ export default function Home() {
       <GuestFlowReset />
       <BadgeCloseButton />
       <ScrollReveal />
-      <HomeHeadingReveal />
       <SiteNav />
-      <IconGradient />
 
       {/* `.hp` scopes every homepage-only style in home.css.
           QrAsImages: every card on this page is a picture of the product, so
@@ -111,8 +91,8 @@ export default function Home() {
       <main className="hp overflow-clip">
         {/* ═══════════════ THE 2026-12 REDESIGN ═══════════════
             Plain paper (app/marketing.css, the `.mk` scope): the hero, the
-            problem, How it works and the five pain sections. Teams and the
-            closing panel after it are restyled in the next step. */}
+            problem, How it works, the five pain sections, the price (web
+            only), Built for, Teams and the close. */}
         <div className="mk">
           <HomeHero />
 
@@ -256,88 +236,70 @@ export default function Home() {
             />
             <div className="mt-14"><IntegrationLogos /></div>
           </Section>
-        </div>
 
-        {/* ═══════════════ TEAMS ═══════════════ */}
-        <section id="teams" className="relative py-24 sm:py-28 overflow-hidden">
-          <div className="relative max-w-7xl mx-auto px-5 sm:px-6">
-            <div className="max-w-2xl" data-hp-head>
-              <span className="hp-kicker">Teams &amp; Offices</span>
-              <h2 className="rd-h2 text-[clamp(2.1rem,4.4vw,3.4rem)] text-slate-900 mt-4">
-                One brand. <span className="hp-fill">Everyone on it.</span>
-              </h2>
-              <p className="hp-lede mt-4">
-                Locked branding, shared templates and one place to manage seats. Every rep looks sharp and every lead is accounted for.
-              </p>
-            </div>
-            <div className="mt-12 grid sm:grid-cols-3 gap-4" id="leads">
-              {[
-                // Owner, 2026-09-17: branding now reaches Swift Links pages too
-                // (Branding → Links: company bio, Instagram, pinned links, look).
-                { t: "Uniform branding", d: "Lock logo, colors, fonts and template so every card is on brand, and set the bio, Instagram and pinned links on every Swift Links page.", icon: "M4 7.5A2.5 2.5 0 016.5 5h11A2.5 2.5 0 0120 7.5v9a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 16.5v-9zM8 10h8M8 14h5" },
-                { t: "Lead capture, built in", d: "Every card and page captures contacts straight to your CRM.", icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 20a8 8 0 0116 0M18 8h4M20 6v4" },
-                { t: "Seats & roles", d: "Add or remove people in seconds. One bill, full control.", icon: "M9 11a3 3 0 100-6 3 3 0 000 6zM3 19a6 6 0 0112 0M17 10a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM15.5 13.5A5 5 0 0121 18" },
-              ].map((f, i) => (
-                <div key={f.t} className="hp-card" data-reveal style={{ transitionDelay: `${i * 90}ms` }}>
-                  <span className="hp-feat-ico"><Ico d={f.icon} /></span>
-                  <p className="text-slate-900 font-semibold text-[1.0625rem] mt-4">{f.t}</p>
-                  <p className="text-slate-500 text-[0.875rem] mt-1.5 leading-relaxed">{f.d}</p>
+          {/* ═══════════════ PRICE (plan D.3 §5) ═══════════════
+              Web only: the iOS shell never shows a price or a way to pricing
+              (App Review 3.1.1; tests/native-suppression). Read from plan.ts
+              at render time, never typed. Follow-up EMAILS are on every plan,
+              so the line names what Pro adds rather than "follow-up for $X". */}
+          <NativeHidden>
+            <Section id="price" labelledBy="price-title">
+              <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-16">
+                <SectionHeader
+                  id="price-title"
+                  label="Price"
+                  title={<>Free to start. Pro is {formatUsd(PLAN_PRICES.PRO_MONTHLY_CENTS)} a month.</>}
+                  lede="Free gives you your card, Swift Links, your email signature, contacts with notes and follow-up emails. Pro adds follow-up texts, AI-written messages, unlimited cards and contacts, and sends contacts to your CRM."
+                />
+                <div className="md:pb-1">
+                  <p className="mk-body">Pro starts with {TRIAL_DAYS} days free. Cancel anytime.</p>
+                  <p className="mt-3"><TextLink href="/pricing">See pricing</TextLink></p>
                 </div>
-              ))}
-            </div>
-            <div className="mt-8" data-reveal="fade">
-              <LazyTeamsDashboard />
-            </div>
-            {/* A small team that's ready gets the self-serve path; a bigger or
-                unsure buyer gets a way to ask first. */}
-            <div className="mt-8 flex flex-wrap items-center gap-3" data-reveal>
-              <Link href="/products/teams" className="rd-btn rd-btn-primary">Explore Office</Link>
-              <Link href="/contact?topic=office" className="rd-btn rd-btn-ghost-l">Talk to us about your team</Link>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════ FINAL CTA ═══════════════ */}
-        <section className="relative px-4 sm:px-6 pb-20 sm:pb-28">
-          <div className="hp-final max-w-7xl mx-auto px-6 sm:px-14 py-16 sm:py-24" data-reveal="scale">
-            <div className="hp-final-rings hidden md:block" aria-hidden="true"><span /><span /><span /><span /></div>
-            {/* A real SwiftCard, rising out of the panel. */}
-            <div className="hp-final-phone hidden lg:block"><LazyHomeCardPhone media="(min-width: 1024px)" /></div>
-            {/* lg: the text column stops 22rem short of the panel's right edge,
-                where the absolute phone sits. Without the cap, at 1024-1200px
-                the 42rem column ran under the phone — the headline and
-                "cancel anytime" printed across the card. From ~1190px the full
-                42rem fits, so wide screens are unchanged. */}
-            <div className="relative max-w-2xl lg:max-w-[min(42rem,calc(100%_-_22rem))]">
-              <h2 className="rd-display text-white text-[clamp(2.4rem,5.5vw,4.4rem)]">
-                Be the one they remember.
-              </h2>
-              <p className="text-white/85 text-[1.15rem] mt-5 max-w-[480px]">
-                Your free SwiftCard takes 60 seconds. Share it today.
-              </p>
-              <div className="mt-9 flex flex-wrap items-center gap-4">
-                <Link href="/cards/new" className="hp-btn-white">Create your free card <span aria-hidden="true">→</span></Link>
-                {/* TRIAL_DAYS so this line can never drift from what checkout
-                    actually grants. Web only (NativeHidden): the iOS shell must
-                    not advertise purchases (App Review 3.1.1). */}
-                <NativeHidden>
-                  <p className="text-white/85 text-[0.9375rem]">
-                    <span className="font-bold text-white">Pro starts with {TRIAL_DAYS} days free</span> · cancel anytime
-                  </p>
-                </NativeHidden>
               </div>
+            </Section>
+          </NativeHidden>
+
+          {/* ═══════════════ BUILT FOR (plan D.3 §6) ═══════════════
+              No reviews, scores or logos until the owner gives real ones
+              (owner, 2026-12): only the /for pages, from the one list the
+              footer also reads. */}
+          <Section id="built-for" tone="paper-2" labelledBy="built-for-title">
+            <SectionHeader id="built-for-title" label="Built for" title="People who meet people for a living." lede="See how it works in your line of work." />
+            <ul className="mt-8 flex flex-wrap gap-3 list-none p-0">
+              {FOR_PAGES.map((f) => (
+                <li key={f.href}>
+                  <Link href={f.href} prefetch={false} className="mk-chip">{f.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
+
+          {/* ═══════════════ TEAMS (plan D.3 §7) ═══════════════
+              Office's real features (plan-content); the Teams dashboard is on
+              /products/teams. "Book a demo" is the plain link the pricing
+              page's button is, so it works before hydration. */}
+          <Section id="teams" labelledBy="teams-title">
+            <SectionHeader
+              id="teams-title"
+              label="Teams"
+              title="Every card on brand. Every contact in one place."
+              lede="Office puts your whole team on SwiftCard, with everything in Pro for each person."
+            />
+            <Specifics className="mt-10" items={TEAM_SPECIFICS} />
+            <div className="mt-10 flex flex-wrap items-center gap-3">
+              <ButtonLink href="/products/teams">Explore Office</ButtonLink>
+              <ButtonLink href="/demo" variant="secondary" prefetch={false}>Book a demo</ButtonLink>
             </div>
-            {/* Phones and tablets: the same real card, rising out of the bottom of the panel.
-                pt-6: the tilt lifts the phone's top-right corner above its own
-                box, and overflow-hidden (which crops the bottom into the panel
-                edge) sliced that corner off (owner, 2026-09-30). The height grows
-                by the same 24px and mt-10 became mt-4, so the gap above and
-                the bottom crop are both unchanged. */}
-            <div className="lg:hidden relative mt-4 -mb-16 sm:-mb-24 h-[344px] pt-6 overflow-hidden flex justify-center">
-              <div className="rotate-[-3deg] origin-top"><LazyHomeCardPhone width={250} media="(max-width: 1023.98px)" /></div>
-            </div>
-          </div>
-        </section>
+          </Section>
+
+          {/* ═══════════════ CLOSING ═══════════════ */}
+          <ClosingCta
+            title="Be the one they remember."
+            body="Make your free card in about a minute and share it today."
+            action={{ href: "/cards/new", label: "Create your free card" }}
+            className="border-t border-[var(--mk-line)]"
+          />
+        </div>
       </main>
       </QrAsImages>
 

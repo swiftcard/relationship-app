@@ -24,14 +24,13 @@ const HeroFramesCompact = dynamic(() => import("@/components/site/HeroFrames").t
 const TemplateGallery = dynamic(() => import("@/components/site/TemplateGallery"), { ssr: false });
 // 2026-12 redesign: the Swift Links, Signature, Ways-to-share and Apple Watch
 // sections left the homepage (each is on its product page), and with them
-// their replicas here. The pain sections brought the share-back form, one
+// their replicas here; so did the Teams dashboard (on /products/teams) and the
+// closing panel's card. The pain sections brought the share-back form, one
 // piece of the dashboard for a phone, and the Contacts list.
 const LeadCapturePhone = dynamic(() => import("@/components/site/LeadCapturePhone"), { ssr: false });
 const DashboardDemo = dynamic(() => import("@/components/site/DashboardDemo"), { ssr: false });
 const DashboardTrafficDemo = dynamic(() => import("@/components/site/DashboardDemo").then((m) => m.DashboardTrafficDemo), { ssr: false });
 const ContactListDemo = dynamic(() => import("@/components/site/DashboardDemo").then((m) => m.ContactListDemo), { ssr: false });
-const TeamsDashboard = dynamic(() => import("@/components/site/TeamsDashboard"), { ssr: false });
-const HomeCardPhone = dynamic(() => import("@/components/site/HomeCardPhone"), { ssr: false });
 const ShareScene = dynamic(() => import("@/components/site/HowItWorksScenes").then((m) => m.ShareScene), { ssr: false });
 const SaveScene = dynamic(() => import("@/components/site/HowItWorksScenes").then((m) => m.SaveScene), { ssr: false });
 const LeadScene = dynamic(() => import("@/components/site/HowItWorksScenes").then((m) => m.LeadScene), { ssr: false });
@@ -112,25 +111,6 @@ export function LazyContactList() {
   return (
     <Deferred minHeight={300}>
       <ContactListDemo />
-    </Deferred>
-  );
-}
-
-export function LazyTeamsDashboard() {
-  return (
-    <Deferred minHeight={520}>
-      <WideDemo minWidth={820} naturalHeight={914}>
-        <TeamsDashboard />
-      </WideDemo>
-    </Deferred>
-  );
-}
-
-/** The closing panel's real card: one copy for desktop, one for phones, each built only at its width. */
-export function LazyHomeCardPhone({ width, media }: { width?: number; media: string }) {
-  return (
-    <Deferred media={media}>
-      <HomeCardPhone width={width} />
     </Deferred>
   );
 }

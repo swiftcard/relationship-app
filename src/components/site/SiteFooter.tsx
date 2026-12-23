@@ -3,6 +3,7 @@ import { SwiftCardIcon } from "@/components/SwiftCardLogo";
 import HomeLink from "@/components/site/HomeLink";
 import SalesChat from "@/components/site/SalesChat";
 import NativeHidden from "@/components/NativeHidden";
+import { FOR_PAGES } from "@/components/site/for-pages";
 import { StoreBadges } from "@/components/AppStoreBadge";
 import RateUsLink from "@/components/RateUsLink";
 import "@/app/marketing.css";
@@ -34,16 +35,8 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
     // orphans — pages with no internal links barely rank, and ranking for
     // "digital business card for <industry>" is their entire job.
     title: "Who it's for",
-    links: [
-      { label: "Real estate agents", href: "/for/real-estate-agents" },
-      { label: "Contractors", href: "/for/contractors" },
-      { label: "Insurance agents", href: "/for/insurance-agents" },
-      { label: "Loan officers", href: "/for/loan-officers" },
-      { label: "Lawyers", href: "/for/lawyers" },
-      { label: "Photographers", href: "/for/photographers" },
-      { label: "Barbers & stylists", href: "/for/barbers-and-stylists" },
-      { label: "Car salespeople", href: "/for/car-salespeople" },
-    ],
+    // The same list as the homepage's "Built for" row (site/for-pages).
+    links: [...FOR_PAGES],
   },
   {
     title: "Resources",
