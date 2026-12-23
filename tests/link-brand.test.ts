@@ -123,13 +123,14 @@ describe("iconHost", () => {
     expect(iconHost("evil.com/../x")).toBeNull();
     expect(iconHost(".com")).toBeNull();
   });
-  it("never asks for the icon of a reserved name that cannot resolve (the demos' .example addresses)", () => {
+  it("never asks for the icon of a .example address (the demos'), which cannot resolve", () => {
     expect(iconHost("coastline.example")).toBeNull();
     expect(iconHost("www.coastline.example")).toBeNull();
-    expect(iconHost("shop.test")).toBeNull();
-    expect(iconHost("x.invalid")).toBeNull();
-    expect(iconHost("app.localhost")).toBeNull();
+    expect(iconHost("COASTLINE.EXAMPLE")).toBeNull();
     expect(faviconFor("https://coastline.example/listings")).toBeNull();
+    // .test stays askable: the render tests stand in for real sites with .test
+    // hosts they answer themselves (link-icons-and-previews.interactive).
+    expect(iconHost("good.test")).toBe("good.test");
     // A real domain that merely contains the word is still a real domain.
     expect(iconHost("example.com")).toBe("example.com");
     expect(iconHost("testing.io")).toBe("testing.io");
