@@ -88,7 +88,8 @@ export default function SiteFooter() {
               <SwiftCardIcon size={30} />
               <span className="mk-brand">SwiftCard</span>
             </HomeLink>
-            <p className="mk-body max-w-[260px]">
+            {/* Balanced: wrapped greedily, it ended on "for you." alone. */}
+            <p data-footer-blurb className="mk-body max-w-[260px] text-balance">
               The digital business card that saves you to their phone, gets their details back, and sends the follow-up for you.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-2.5">

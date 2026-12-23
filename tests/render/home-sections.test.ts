@@ -198,6 +198,14 @@ describe("the price, Built for, Teams and the close (step 8c)", () => {
             // The integration logos start at the Contacts text's left edge.
             logosDx: Math.round(box(document.querySelector("[data-integration-logos] > *")!).left - box(document.querySelector("#contacts h2")!).left),
             priceLinks: [...document.querySelectorAll("#price a[href]")].map((a) => a.getAttribute("href")),
+            // The footer blurb's lines, by width: balanced, never a short last line.
+            blurb: (() => {
+              const range = document.createRange();
+              range.selectNodeContents(document.querySelector("[data-footer-blurb]")!);
+              const lines = new Map<number, number>();
+              for (const r of range.getClientRects()) if (r.width > 0) lines.set(Math.round(r.top), (lines.get(Math.round(r.top)) ?? 0) + r.width);
+              return [...lines.entries()].sort((a, b) => a[0] - b[0]).map(([, w]) => Math.round(w));
+            })(),
             // One column: the link starts where the headline starts, under the copy.
             priceColumn: (() => {
               const t = box(document.querySelector("#price h2")!);
@@ -228,6 +236,7 @@ describe("the price, Built for, Teams and the close (step 8c)", () => {
         expect(m.price.text).toMatch(/^Free to start\. Pro is \$\d+\.\d{2} a month\.$/);
         expect(m.logosDx, "integration logos line up with the text").toBe(0);
         expect(m.priceLinks).toEqual(["/pricing"]);
+        expect(m.blurb[m.blurb.length - 1] / Math.max(...m.blurb), `footer blurb lines ${m.blurb.join("/")}`).toBeGreaterThan(0.6);
         expect(m.priceColumn.dx, "See pricing sits in the headline's column").toBe(0);
         expect(m.priceColumn.below, "See pricing sits under the copy").toBeGreaterThan(0);
         // Built for: one tappable chip per /for page, none off the screen.
