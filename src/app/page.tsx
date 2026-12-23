@@ -243,19 +243,17 @@ export default function Home() {
               at render time, never typed. Follow-up EMAILS are on every plan,
               so the line names what Pro adds rather than "follow-up for $X". */}
           <NativeHidden>
+            {/* One column, like every other section: with the trial line and
+                the link in a column of their own at the far right, they read
+                as stranded on a wide screen (review pass, 2026-12-23). */}
             <Section id="price" labelledBy="price-title">
-              <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-16">
-                <SectionHeader
-                  id="price-title"
-                  label="Price"
-                  title={<>Free to start. Pro is {formatUsd(PLAN_PRICES.PRO_MONTHLY_CENTS)} a month.</>}
-                  lede="Free gives you your card, Swift Links, your email signature, contacts with notes and follow-up emails. Pro adds follow-up texts, AI-written messages, unlimited cards and contacts, and sends contacts to your CRM."
-                />
-                <div className="md:pb-1">
-                  <p className="mk-body">Pro starts with {TRIAL_DAYS} days free. Cancel anytime.</p>
-                  <p className="mt-3"><TextLink href="/pricing">See pricing</TextLink></p>
-                </div>
-              </div>
+              <SectionHeader
+                id="price-title"
+                label="Price"
+                title={<>Free to start. Pro is {formatUsd(PLAN_PRICES.PRO_MONTHLY_CENTS)} a month.</>}
+                lede={`Free gives you your card, Swift Links, your email signature, contacts with notes and follow-up emails. Pro adds follow-up texts, AI-written messages, unlimited cards and contacts, and sends contacts to your CRM. Pro starts with ${TRIAL_DAYS} days free, and you can cancel anytime.`}
+              />
+              <p className="mt-6"><TextLink href="/pricing">See pricing</TextLink></p>
             </Section>
           </NativeHidden>
 

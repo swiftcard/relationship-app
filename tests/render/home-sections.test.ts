@@ -190,6 +190,13 @@ describe("the price, Built for, Teams and the close (step 8c)", () => {
             vw: document.documentElement.clientWidth,
             price: named("price"),
             priceLinks: [...document.querySelectorAll("#price a[href]")].map((a) => a.getAttribute("href")),
+            // One column: the link starts where the headline starts, under the copy.
+            priceColumn: (() => {
+              const t = box(document.querySelector("#price h2")!);
+              const lede = box(document.querySelector("#price .mk-lede")!);
+              const a = box(document.querySelector("#price a[href]")!);
+              return { dx: Math.round(a.left - t.left), below: Math.round(a.top - lede.bottom) };
+            })(),
             builtFor: named("built-for"),
             chips,
             teams: named("teams"),
@@ -207,6 +214,8 @@ describe("the price, Built for, Teams and the close (step 8c)", () => {
         expect(m.price.labelled).toBe(true);
         expect(m.price.text).toMatch(/^Free to start\. Pro is \$\d+\.\d{2} a month\.$/);
         expect(m.priceLinks).toEqual(["/pricing"]);
+        expect(m.priceColumn.dx, "See pricing sits in the headline's column").toBe(0);
+        expect(m.priceColumn.below, "See pricing sits under the copy").toBeGreaterThan(0);
         // Built for: one tappable chip per /for page, none off the screen.
         expect(m.builtFor.labelled).toBe(true);
         expect(m.chips.map((c) => c.href)).toEqual(FOR_PAGES.map((f) => f.href));
