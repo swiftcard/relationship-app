@@ -6,7 +6,10 @@ import { INTEGRATIONS } from "./integration-brands";
 
 export default function IntegrationLogos() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+    // Left-aligned with the section's text, like every other row on the page.
+    // Centered, a phone wrapped it into an uneven pyramid (review pass,
+    // 2026-12-23).
+    <div data-integration-logos className="flex flex-wrap items-center justify-start gap-3 sm:gap-4">
       {INTEGRATIONS.map((it) => (
         // Plain paper (2026-12 redesign): a white chip on the warm hairline,
         // no drop shadow.

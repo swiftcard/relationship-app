@@ -195,6 +195,8 @@ describe("the price, Built for, Teams and the close (step 8c)", () => {
             doc: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             vw: document.documentElement.clientWidth,
             price: named("price"),
+            // The integration logos start at the Contacts text's left edge.
+            logosDx: Math.round(box(document.querySelector("[data-integration-logos] > *")!).left - box(document.querySelector("#contacts h2")!).left),
             priceLinks: [...document.querySelectorAll("#price a[href]")].map((a) => a.getAttribute("href")),
             // One column: the link starts where the headline starts, under the copy.
             priceColumn: (() => {
@@ -224,6 +226,7 @@ describe("the price, Built for, Teams and the close (step 8c)", () => {
         // The price block: its headline names Pro's real monthly price, and its one link is Pricing.
         expect(m.price.labelled).toBe(true);
         expect(m.price.text).toMatch(/^Free to start\. Pro is \$\d+\.\d{2} a month\.$/);
+        expect(m.logosDx, "integration logos line up with the text").toBe(0);
         expect(m.priceLinks).toEqual(["/pricing"]);
         expect(m.priceColumn.dx, "See pricing sits in the headline's column").toBe(0);
         expect(m.priceColumn.below, "See pricing sits under the copy").toBeGreaterThan(0);
