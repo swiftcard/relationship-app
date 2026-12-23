@@ -139,7 +139,9 @@ describe("below-the-fold replicas are built in the browser, not shipped in the H
       "Everyone you met, in one list.",
       "Free to start. Pro is",
       "People who meet people for a living.",
-      "Every card on brand. Every contact in one place.",
+      // Two lines from 640px (6ece8163), so each sentence is its own span.
+      "Every card on brand.</span>",
+      "Every contact in one place.</span>",
       "Be the one they remember.",
     ]) {
       expect(home, heading).toContain(heading);
