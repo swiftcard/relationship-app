@@ -31,7 +31,6 @@ const COMPARE_SLUGS = [
   "hihello-alternative",
   "mobilo-alternative",
   "linq-alternative",
-  "dot-alternative",
 ];
 
 const PRODUCT_SLUGS = [

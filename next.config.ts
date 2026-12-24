@@ -131,6 +131,16 @@ const nextConfig: NextConfig = {
         destination: "/settings/flows",
         permanent: false,
       },
+      // The Dot comparison page is down: every line on it was about Dot, and
+      // Dot's own site could not be read to check them (owner, 2026-12-24:
+      // "remove anything you can't verify"). Anyone holding the old link gets
+      // the comparison hub. Not permanent: the page can come back once its
+      // facts have been checked on dot.cards, and a cached 308 would outlive that.
+      {
+        source: "/compare/dot-alternative",
+        destination: "/compare",
+        permanent: false,
+      },
     ];
   },
 };

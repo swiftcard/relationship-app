@@ -84,7 +84,9 @@ describe("competitor prices: only what their own pricing page showed", () => {
   // is a typed number.
   const typedDollar = /\$\d/;
 
-  it.each(["linktree-alternative", "popl-alternative", "mobilo-alternative", "linq-alternative", "dot-alternative"])(
+  // dot-alternative left this list on 2026-12-24 because the page itself is
+  // down (see "every competitor claim" below); the rule holds for the rest.
+  it.each(["linktree-alternative", "popl-alternative", "mobilo-alternative", "linq-alternative"])(
     "%s quotes no competitor number",
     (key) => {
       const block = entry(key);
@@ -118,5 +120,88 @@ describe("competitor prices: only what their own pricing page showed", () => {
   it("both pages say when the prices were checked", () => {
     expect(slug).toContain("checked in December 2026");
     expect(hub).toContain("checked in December 2026");
+  });
+});
+
+// ── Owner, 2026-12-24 (step 12): "every competitor price or feature claim must
+// be checked on the competitor's live site at the time you write it, with
+// 'checked December 2026' on the page. Remove anything you can't verify."
+//
+// Read on 2026-12-24, the old pages were wrong in places: Popl and Mobilo both
+// send follow-up emails (marked with a cross), HiHello has a contact manager on
+// every plan (marked "via 3rd-party integrations"), Mobilo has a link-in-bio
+// page (a cross), and Linq no longer sells cards at all. Not finding a feature
+// on two pages is not proof a company lacks it, so the pages now say only what
+// each site lists, name the pages read, and never mark anything as missing.
+describe("every competitor claim comes from that company's own site", () => {
+  const slug = code("src/app/compare/[slug]/page.tsx");
+  const hub = code("src/app/compare/page.tsx");
+  const entries = () => [...slug.matchAll(/^ {2}"([a-z-]+-alternative)": \{/gm)].map((m) => m[1]);
+
+  it("no cell marks a competitor feature as missing or second-rate", () => {
+    for (const src of [slug, hub]) {
+      expect(src).not.toMatch(/"✗"|✗/);
+      expect(src).not.toMatch(/them: "(?:Limited|Via 3rd-party[^"]*|Basic[^"]*CRM[^"]*)"/);
+      expect(src).not.toMatch(/(?:linktree|popl|blinq): "(?:✗|N\/A|Limited|Via 3rd-party[^"]*)"/);
+    }
+  });
+
+  it("each page names the pages it read, on the company's own domain", () => {
+    const domains: Record<string, string> = {
+      "linktree-alternative": "linktr.ee/", "popl-alternative": "popl.co", "blinq-alternative": "blinq.me",
+      "hihello-alternative": "hihello.com", "mobilo-alternative": "mobilocard.com", "linq-alternative": "linqapp.com/",
+    };
+    expect(entries().sort()).toEqual(Object.keys(domains).sort());
+    for (const [key, domain] of Object.entries(domains)) {
+      const start = slug.indexOf(`  "${key}": {`);
+      const block = slug.slice(start, slug.indexOf("\n  \"", start + 5) === -1 ? undefined : slug.indexOf("\n  \"", start + 5));
+      const sources = block.match(/sources: \[([^\]]*)\]/)?.[1] ?? "";
+      expect(sources, key).toContain(domain);
+    }
+    expect(slug).toContain("{c.sources.join(\", \")}");
+  });
+
+  it("both pages say \"checked December 2026\" where the reader sees it", () => {
+    for (const src of [slug, hub]) {
+      expect(src).toContain("Checked December 2026");
+      expect(src).toContain("checked in December 2026");
+    }
+  });
+
+  it("Popl and Mobilo send follow-up emails, and the pages say so", () => {
+    expect(slug).toContain("Follow-up emails through Event Flows");
+    expect(slug).toContain("Follow-up emails, and automatic texts with your contact details");
+    expect(slug).not.toMatch(/you'd wire that up through third-party tools|Popl expects you to assemble/i);
+  });
+
+  it("Linq: the page says what Linq's site says, that it stopped selling cards", () => {
+    expect(slug).toMatch(/no longer sells digital business cards/);
+    expect(slug).not.toMatch(/established digital-card company|wide hardware line/);
+  });
+
+  it("Dot: down until its site can be read, and the old link lands on /compare", () => {
+    expect(entries()).not.toContain("dot-alternative");
+    expect(hub).not.toMatch(/dot-alternative|"dot"/);
+    expect(code("src/app/sitemap.ts")).not.toContain("dot-alternative");
+    expect(code("src/lib/blog-related.ts")).not.toContain("dot-alternative");
+    expect(code("next.config.ts")).toMatch(/source: "\/compare\/dot-alternative",\s*destination: "\/compare",\s*permanent: false/);
+  });
+
+  it("no implied proof: nobody is said to switch, and no unmeasured timing", () => {
+    for (const src of [slug, hub]) {
+      expect(src).not.toMatch(/Why people switch|People switch to SwiftCard|Most people (?:are done|finish)/);
+    }
+  });
+
+  it("NFC: no promise that every tag can be rewritten", () => {
+    // A tag its maker locked can't be rewritten, and the browser writer is
+    // Android Chrome only (knowledge base, "NFC cards and tags").
+    expect(slug).not.toMatch(/writes? (?:your )?(?:new )?(?:card )?link to any (?:NFC )?tag/i);
+    expect(slug).toMatch(/locked by their maker/);
+    expect(slug).not.toMatch(/a few dollars/);
+  });
+
+  it("follow-up is switched on per contact, never sent to every lead by itself", () => {
+    expect(slug).not.toMatch(/go to every captured lead|starts automatically|sends? (?:it )?to every (?:new )?lead/i);
   });
 });
