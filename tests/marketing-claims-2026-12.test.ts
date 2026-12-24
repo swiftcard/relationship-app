@@ -47,6 +47,30 @@ describe("the realtor page claims only what the product records", () => {
   });
 });
 
+// Step 11 of the 2026-12 redesign read every /for page against the knowledge
+// base. A link someone forwards never carries who passed it on (KB:
+// dashboard, "a forwarded link never carries where the first person came
+// from"), so no page may promise to show which partner or referrer sent a
+// contact. A scan is a view until the person shares their details; the share
+// form has no event-date field; texts are on Pro; and a statistic needs a
+// source.
+describe("the /for pages promise only what the product records", () => {
+  const src = code("src/app/for/[slug]/page.tsx");
+  it("no referral attribution", () => {
+    expect(src).not.toMatch(/tagged as a referral|referral is tagged|which (?:partner|referrer) sen[dt]s?|track which referral partners/i);
+  });
+  it("a scan is not a lead", () => {
+    expect(src).not.toMatch(/every scan is a (?:tracked )?lead/i);
+  });
+  it("no form field that does not exist", () => {
+    expect(src).not.toMatch(/event date straight/i);
+    expect(src).not.toMatch(/partner-referral form/i);
+  });
+  it("no unsourced statistic about buyers", () => {
+    expect(src).not.toMatch(/most buyers visit twice/i);
+  });
+});
+
 describe("competitor prices: only what their own pricing page showed", () => {
   const slug = code("src/app/compare/[slug]/page.tsx");
   const hub = code("src/app/compare/page.tsx");
