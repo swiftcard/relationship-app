@@ -34,9 +34,9 @@ export const marketingDocs = defineDocs([
       "logo download", "brand assets", "screenshots", "founder", "who made swiftcard", "interview",
     ],
     answer:
-      "swiftcard.me/press is the press and media kit: a quotable one-liner, fast facts (company, founding, launch dates, platforms, integrations), the founding story, a logo download, the current App Store screenshots, a boilerplate paragraph and a .zip with everything. Press contact is hello@swiftcard.me, and founder interviews, a founder photo and product demos are available on request. SwiftCard is operated by Swift Card Inc in New York and was started by a college student.",
+      "swiftcard.me/press is the press and media kit: a quotable one-liner, fast facts (company, founded 2026, on the App Store since September 2, 2026, platforms, integrations), what it does, a logo download, the current App Store screenshots, a boilerplate paragraph and a .zip with everything. Press contact is hello@swiftcard.me, or the contact form at swiftcard.me/contact. SwiftCard is made by Swift Card Inc., a company in New York.",
     detail:
-      "The page deliberately publishes no user counts, revenue or funding details — we only state what we can verify. Do not invent statistics for a journalist; point them at the page and the email address.",
+      "The page deliberately publishes no user counts, revenue or funding details, and it is about the company: no founder is named, pictured or offered for interview, and there is no reply-time promise. Do not name or describe a founder, offer interviews, or invent statistics for a journalist; point them at the page and the email address.",
   },
 
   {
@@ -90,7 +90,7 @@ export const marketingDocs = defineDocs([
       "who uses", "how many users", "customers", "case study",
     ],
     answer:
-      "swiftcard.me/testimonials (\"Why SwiftCard\" in the menus) has two parts. Most of it is what SwiftCard does for different professions — real estate, sales, recruiting, creators, consultants — written as use cases, not customer quotes. Below that is a \"What people say on the App Store\" section carrying real reviews pulled live from the iOS App Store, next to Apple's own average rating and total rating count. It also has a \"Used SwiftCard? Leave a review\" panel with a Write a review button that opens the App Store review form (that panel is not shown in an Android browser — the reviews are on the App Store). We don't publish user counts or statistics we don't have. The best way to judge it is the free plan, which takes about a minute to set up at swiftcard.me/cards/new.",
+      "swiftcard.me/testimonials (\"Why SwiftCard\" in the menus) has two parts. Most of it is what SwiftCard does for different professions — real estate, sales, recruiting, creators, consultants — written as use cases, not customer quotes. Below that is a \"What people say on the App Store\" section carrying real reviews pulled live from the iOS App Store, next to Apple's own average rating and total rating count. It also has a \"Used SwiftCard? Leave a review\" panel with a Write a review button that opens the App Store review form (that panel is not shown in an Android browser — the reviews are on the App Store). We don't publish user counts or statistics we don't have. The best way to judge it is the free plan at swiftcard.me/cards/new.",
     detail:
       "The review section is fed by Apple's public customer-reviews RSS feed at request time — nothing is written by hand, and the section renders nothing at all if the feed is empty or unreachable. Only reviews rated 4.5 stars and up are shown, which the page discloses in a line under them; the score beside the heading is Apple's own lifetime average across EVERY rating, never an average of the selection. This is deliberate and legally required (FTC 16 CFR Part 465 on fake reviews). Never invent a statistic, a customer count, a rating, an award, a testimonial, or a named customer, and never imply one exists. Reviews can only be left on the App Store, so someone without the iPhone app has no way to leave one; point them at the free plan or swiftcard.me/contact.",
   },

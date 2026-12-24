@@ -51,7 +51,8 @@ describe("marketing grey text passes WCAG AA on every light background", () => {
 
   it.each([
     ["src/app/products/[slug]/page.tsx", "{it.short}"],
-    ["src/components/site/AppStoreReviews.tsx", "text-center mt-8 max-w-xl mx-auto leading-relaxed"],
+    // The disclosure under the reviews (paper since 2026-12 step 12: mk-body, 15px ink-3).
+    ["src/components/site/AppStoreReviews.tsx", "Reviews written on the App Store, shown here"],
     ["src/components/site/SwiftLinksPhone.tsx", "Scroll on phone to view"],
     ["src/components/demo/DemoBookingFlow.tsx", "(optional)"],
   ])("%s: the light-grey caption is slate-500", (file, marker) => {
@@ -92,10 +93,12 @@ describe("no link prefetches /download", () => {
     }
     return out;
   }
-  const withLink = files(join(ROOT, "src")).filter((f) => /<Link[^>]*href="\/download"/.test(code(f).replace(/\n\s*/g, " ")));
+  // Link, and the paper wrappers around it (TextLink, ButtonLink: 2026-12 redesign),
+  // which pass prefetch straight through to Link.
+  const withLink = files(join(ROOT, "src")).filter((f) => /<(?:Link|TextLink|ButtonLink)[^>]*href="\/download"/.test(code(f).replace(/\n\s*/g, " ")));
   it("found the /download links", () => expect(withLink.length).toBeGreaterThanOrEqual(2));
   it.each(withLink)("%s", (file) => {
-    const tags = code(file).replace(/\n\s*/g, " ").match(/<Link[^>]*href="\/download"[^>]*>/g)!;
+    const tags = code(file).replace(/\n\s*/g, " ").match(/<(?:Link|TextLink|ButtonLink)[^>]*href="\/download"[^>]*>/g)!;
     for (const t of tags) expect(t, "a prefetch follows the redirect to the store and fails").toContain("prefetch={false}");
   });
 });
