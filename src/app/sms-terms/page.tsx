@@ -9,7 +9,8 @@ import "@/app/home.css";
 export const metadata: Metadata = {
   title: "SMS & Messaging Terms | SwiftCard",
   description:
-    "How text messaging works on SwiftCard: the messages we send, how consent is collected, message frequency, rates, and how to opt out with STOP or get help with HELP.",
+    "How text messages work on SwiftCard: what we send, how consent is collected, message frequency, rates, and how to opt out with STOP or get help with HELP.",
+  alternates: { canonical: "/sms-terms" },
 };
 
 const LAST_UPDATED = "July 27, 2026";

@@ -129,9 +129,9 @@ export default function SwiftLinkMiniBuilder({ linkedinEnabled = false }: { link
           <div className="pt-1">
             <span className="block text-slate-500 text-[0.75rem] font-medium mb-1.5">Profile photo</span>
             <ImageUpload guest field="photo" shape="circle" currentUrl={sketch.headshot} label="" adjustKey={photoAdjustKey} onUploaded={(u) => patch({ headshot: u || null })} />
-            <ProfilePhotoSuggest guest email={sketch.email} linkedinEnabled={linkedinEnabled} returnTo="/?builder=swiftlink" scope="builder:swiftlink" beforeLeave={holdForHop} onConfirm={(u) => patch({ headshot: u })} />
+            <ProfilePhotoSuggest guest email={sketch.email} linkedinEnabled={linkedinEnabled} returnTo="/products/swiftlinks?builder=swiftlink" scope="builder:swiftlink" beforeLeave={holdForHop} onConfirm={(u) => patch({ headshot: u })} />
             {/* Only used to look your headshot up — never shown on the page. */}
-            <Field label="Email (only used to find your headshot)" type="email" placeholder="alex@morganco.com" value={sketch.email} onChange={(e) => patch({ email: e.target.value })} />
+            <Field label="Email (only used to find your headshot)" type="email" placeholder="alex@morganco.example" value={sketch.email} onChange={(e) => patch({ email: e.target.value })} />
           </div>
         </>
       ),
@@ -202,8 +202,10 @@ export default function SwiftLinkMiniBuilder({ linkedinEnabled = false }: { link
         ref={triggerRef}
         type="button"
         onClick={() => { reset(); history.clear(); setStep(0); setOpen(true); }}
-        className="rd-btn rd-btn-aurora rd-btn-lg mt-2"
-        data-reveal
+        // The paper secondary button (app/marketing.css): since the 2026-12
+        // redesign this sits beside "Create your free Swift Links page" on
+        // /products/swiftlinks, its only page.
+        className="mk-btn mk-btn-secondary mk-btn-lg"
       >
         See how your Swift Links page would look
       </button>

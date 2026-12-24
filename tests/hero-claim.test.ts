@@ -107,9 +107,12 @@ describe("the ring belongs to the pill, not the input", () => {
   });
 
   it("no inline box-shadow on the form, which could not answer focus at all", () => {
+    // Since the 2026-12 redesign the form has no inline style at all (the
+    // gradient it carried is gone); if one comes back it still may not hold
+    // the shadow.
     const style = CLAIM.match(/<form[\s\S]*?style=\{\{([\s\S]*?)\}\}/);
-    expect(style).not.toBeNull();
-    expect(style![1]).not.toMatch(/boxShadow/);
+    if (style) expect(style[1]).not.toMatch(/boxShadow/);
+    expect(FORM_TAG.replace(/\/\/.*$/gm, "")).not.toMatch(/boxShadow|box-shadow/);
   });
 
   it("motion is dropped for reduced-motion", () => {
@@ -133,12 +136,14 @@ describe("a full name fits the field on a phone", () => {
   });
 
   it("the button's phone padding stays trimmed", () => {
-    expect(CLAIM).toMatch(/<button[^>]*className="[^"]*!px-2\.5\b/s);
+    // `!` optional: it was needed only to beat the unlayered .rd-btn the button
+    // wore until the 2026-12 redesign; the padding is what is pinned.
+    expect(CLAIM).toMatch(/<button[^>]*className="[^"]*(?<![\w:-])!?px-2\.5\b/s);
   });
 
   it("desktop spacing is untouched", () => {
     for (const re of [/\bsm:pl-5\b/, /\bsm:pr-2\.5\b/, /\bsm:gap-3\b/]) expect(FORM_TAG).toMatch(re);
-    expect(CLAIM).toMatch(/<button[^>]*className="[^"]*sm:!px-6\b/s);
+    expect(CLAIM).toMatch(/<button[^>]*className="[^"]*sm:!?px-6\b/s);
   });
 
   it("the field grows into whatever space is left", () => {

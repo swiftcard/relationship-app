@@ -11,18 +11,28 @@ const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\
 
 describe("the homepage hero paints with no media to download", () => {
   const home = code("src/app/page.tsx");
+  const hero = code("src/components/site/HomeHero.tsx");
 
   // Owner, 2026-10-18: the networking video was replaced by the navy-tinted
   // gradient from the launch posts. The hero must not quietly grow a video
   // (the old LCP at 6.0 s) or a full-bleed photo back.
   it("the hero has no <video>, no HeroVideo and no background photo", () => {
-    expect(home).not.toMatch(/<video/);
-    expect(home).not.toContain("HeroVideo");
-    expect(home).not.toContain("hero-bg-poster");
+    for (const src of [home, hero]) {
+      expect(src).not.toMatch(/<video/);
+      expect(src).not.toContain("HeroVideo");
+      expect(src).not.toContain("hero-bg-poster");
+    }
   });
 
-  it("the hero background is the launch-post gradient", () => {
-    expect(home).toContain("radial-gradient(110% 75% at 82% 8%, #EDF2FB 0%, #DDE6F6 45%, #CFDBF1 100%)");
+  // 2026-12 redesign (plan D.2, approved): the launch-post gradient gave way to
+  // plain paper. The rule is the same one: nothing behind the headline to
+  // download or paint first, so the headline is the largest paint and comes
+  // with the HTML.
+  it("the hero is plain paper: no gradient, no image behind the headline, words in the server HTML", () => {
+    expect(hero).toMatch(/className="mk-section mk-paper /);
+    expect(hero).not.toMatch(/gradient\(|url\(/);
+    expect(read("src/components/site/HomeHero.tsx")).not.toMatch(/^["']use client["']/m);
+    expect(hero).toContain("Meet someone. Keep them.");
   });
 });
 
@@ -69,11 +79,20 @@ describe("below-the-fold replicas are built in the browser, not shipped in the H
   const home = code("src/app/page.tsx");
   const lazy = code("src/components/site/HomeLazy.tsx");
 
-  it("the desktop hero showcase is deferred and gated on the width that shows it", () => {
-    expect(lazy).toMatch(/<Deferred when="idle" media="\(min-width: 1280px\)">\s*<HeroShowcase \/>/);
+  // 2026-12 redesign: the six-persona showcase gave way to the hero's three
+  // real frames, shown from lg (1024) where the old one waited for xl.
+  it("the desktop hero frames are deferred and gated on the width that shows them", () => {
+    expect(lazy).toMatch(/<Deferred when="idle" media="\(min-width: 1024px\)">\s*<HeroFrames \/>/);
+    expect(lazy).toMatch(/<Deferred media="\(max-width: 1023\.98px\)"[^>]*>\s*<HeroFramesCompact \/>/);
+    expect(code("src/components/site/HomeHero.tsx")).not.toMatch(/from "@\/components\/site\/HeroFrames"/);
   });
 
-  it.each(["HeroShowcase", "TemplateGallery", "DashboardDemo", "TeamsDashboard", "SignatureDemo", "ShareWaysPhones", "WatchShareImage", "SwiftLinksPhone", "HomeCardPhone", "HowItWorksScenes"])(
+  // 2026-12 redesign, step 8b: the pain sections brought LeadCapturePhone (and
+  // two pieces of DashboardDemo, which the DashboardDemo row covers). Step 8c:
+  // the Teams dashboard went to /products/teams and the closing panel's card
+  // went with the panel; HomeCardPhone now reaches the page only inside the
+  // hero frames, which are this list's first row.
+  it.each(["HeroFrames", "TemplateGallery", "LeadCapturePhone", "DashboardDemo", "HowItWorksScenes"])(
     "%s is a dynamic import the homepage never imports directly",
     (name) => {
       expect(lazy).toMatch(new RegExp(`dynamic\\(\\(\\) => import\\("@/components/site/${name}"\\)`));
@@ -81,9 +100,29 @@ describe("below-the-fold replicas are built in the browser, not shipped in the H
     },
   );
 
+  // The Swift Links, Signature, Ways-to-share and Apple Watch sections moved to
+  // their product pages (approved plan, 2026-12); their replicas went with them.
+  it.each(["SwiftLinksPhone", "SignatureDemo", "ShareWaysPhones", "WatchShareImage", "TeamsDashboard"])(
+    "%s left the homepage with its section",
+    (name) => {
+      expect(lazy).not.toContain(`@/components/site/${name}`);
+      expect(home).not.toContain(name);
+    },
+  );
+
+  // HomeCardPhone kept its own row until step 8c took the closing panel's card
+  // away. It still reaches the homepage, inside the hero frames only, and the
+  // rule that row held still holds: never shipped in the page's own chunk.
+  it("HomeCardPhone reaches the homepage only inside the lazy hero frames", () => {
+    expect(home).not.toContain("HomeCardPhone");
+    expect(lazy).not.toContain("@/components/site/HomeCardPhone");
+    expect(lazy).toMatch(/dynamic\(\(\) => import\("@\/components\/site\/HeroFrames"\)/);
+    expect(code("src/components/site/HeroFrames.tsx")).toContain("HomeCardPhone");
+  });
+
   it("every lazy component mounts through a Deferred", () => {
-    const renders = lazy.match(/<(HeroShowcase|TemplateGallery|SwiftLinksPhone|SignatureDemo|DashboardDemo|ShareWaysPhones|WatchShareImage|TeamsDashboard|HomeCardPhone|Scene)\b/g) ?? [];
-    expect(renders.length).toBe(10);
+    const renders = lazy.match(/<(HeroFramesCompact|HeroFrames|TemplateGallery|LeadCapturePhone|DashboardTrafficDemo|ContactListDemo|DashboardDemo|TeamsDashboard|HomeCardPhone|Scene)\b/g) ?? [];
+    expect(renders.length).toBe(8);
     for (const r of renders) {
       const at = lazy.indexOf(r);
       expect(lazy.lastIndexOf("<Deferred", at), r).toBeGreaterThan(lazy.lastIndexOf("</Deferred>", at));
@@ -91,7 +130,20 @@ describe("below-the-fold replicas are built in the browser, not shipped in the H
   });
 
   it("the section copy around them stays server-rendered in page.tsx", () => {
-    for (const heading of ["A card they", "Everything you do.", "See who&apos;s looking.", "One brand.", "From hello to"]) {
+    for (const heading of [
+      "From hello to",
+      "They'll still have your number next month.",
+      "Get their number back, not just give yours.",
+      "goes out while you&apos;re on the next job.",
+      "Know when they open your card again.",
+      "Everyone you met, in one list.",
+      "Free to start. Pro is",
+      "People who meet people for a living.",
+      // Two lines from 640px (6ece8163), so each sentence is its own span.
+      "Every card on brand.</span>",
+      "Every contact in one place.</span>",
+      "Be the one they remember.",
+    ]) {
       expect(home, heading).toContain(heading);
     }
     expect(home).not.toContain("<Deferred");

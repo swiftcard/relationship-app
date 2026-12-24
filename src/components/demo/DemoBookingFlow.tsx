@@ -256,7 +256,7 @@ export default function DemoBookingFlow({ variant, seats, onClose, headingId = "
             {STEPS.map((s, i) => (
               <li key={s.key} className="min-w-0" aria-current={i === stepIndex ? "step" : undefined}>
                 <span className={`block h-1 rounded-full transition-colors ${i <= stepIndex ? "bg-blue-600" : "bg-slate-200"}`} aria-hidden />
-                <span className={`mt-1.5 block text-[0.6875rem] font-semibold ${i === stepIndex ? "text-slate-900" : i < stepIndex ? "text-blue-700" : "text-slate-400"}`}>
+                <span className={`mt-1.5 block text-[0.6875rem] font-semibold ${i === stepIndex ? "text-slate-900" : i < stepIndex ? "text-blue-700" : "text-slate-500"}`}>
                   <span className="sr-only">Step {i + 1} of 3: </span>{s.label}
                 </span>
               </li>
@@ -328,12 +328,12 @@ export default function DemoBookingFlow({ variant, seats, onClose, headingId = "
 
             <div className="mt-5 grid sm:grid-cols-2 gap-x-4 gap-y-4">
               <div>
-                <label htmlFor="demo-role" className={labelCls}>Your role <span className="font-normal text-slate-400">(optional)</span></label>
+                <label htmlFor="demo-role" className={labelCls}>Your role <span className="font-normal text-slate-500">(optional)</span></label>
                 <input id="demo-role" name="role" autoComplete="organization-title" maxLength={DEMO_LIMITS.role} value={draft.role} onChange={(e) => set("role", e.target.value)}
                   className={`${inputCls} border-slate-200`} placeholder="Owner, manager…" />
               </div>
               <div>
-                <label htmlFor="demo-crm" className={labelCls}>CRM you use <span className="font-normal text-slate-400">(optional)</span></label>
+                <label htmlFor="demo-crm" className={labelCls}>CRM you use <span className="font-normal text-slate-500">(optional)</span></label>
                 <div className="relative">
                   <select id="demo-crm" name="crm" value={draft.crm} onChange={(e) => set("crm", e.target.value)} className={`${inputCls} border-slate-200 appearance-none pr-10`}>
                     <option value="">Choose one</option>
@@ -345,7 +345,7 @@ export default function DemoBookingFlow({ variant, seats, onClose, headingId = "
             </div>
 
             <div className="mt-4">
-              <label htmlFor="demo-notes" className={labelCls}>Anything you want us to cover? <span className="font-normal text-slate-400">(optional)</span></label>
+              <label htmlFor="demo-notes" className={labelCls}>Anything you want us to cover? <span className="font-normal text-slate-500">(optional)</span></label>
               <textarea id="demo-notes" name="notes" rows={3} maxLength={DEMO_LIMITS.notes} value={draft.notes} onChange={(e) => set("notes", e.target.value)}
                 className={`${inputCls} border-slate-200 resize-none`} placeholder="What your team needs, questions you have…" />
             </div>

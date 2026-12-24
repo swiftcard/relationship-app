@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
+import { marketingShare } from "@/lib/share-meta";
 import Link from "next/link";
 import SiteNav from "@/components/site/SiteNav";
 import SiteFooterMini from "@/components/site/SiteFooterMini";
 import HomeHeadingReveal from "@/components/site/HomeHeadingReveal";
 import "@/app/home.css";
 
+const DESCRIPTION =
+  "SwiftCard is a digital business card and link-in-bio platform operated by Swift Card Inc. Company information, leadership, and legal policies.";
+
 export const metadata: Metadata = {
   title: "Company | SwiftCard",
   alternates: { canonical: "/company" },
-  description:
-    "SwiftCard is a digital business card and link-in-bio platform operated by Swift Card Inc. Company information, leadership, and legal policies.",
+  description: DESCRIPTION,
+  ...marketingShare({ title: "SwiftCard company information", description: DESCRIPTION, path: "/company" }),
 };
 
 function H2({ children }: { children: React.ReactNode }) {

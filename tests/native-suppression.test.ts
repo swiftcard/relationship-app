@@ -146,8 +146,12 @@ const GUARDS: Guard[] = [
   // The homepage's "See pricing" button is GONE (owner, 2026-09-11) — the
   // closing CTA is one button now. There is nothing left to wrap, so the rule
   // is asserted the other way round, below, in "no bare /pricing link".
-  { file: "src/app/products/[slug]/page.tsx", patterns: [/<NativeHidden><Link href="\/pricing"/] },
-  { file: "src/app/testimonials/page.tsx", patterns: [/<NativeHidden><Link href="\/pricing"/] },
+  // Product pages (2026-12 redesign): one quiet "Compare plans" link under the
+  // questions, a paper TextLink in a paragraph, still inside NativeHidden.
+  { file: "src/app/products/[slug]/page.tsx", patterns: [/<NativeHidden>(?:<p[^>]*>)?<(?:Text)?Link href="\/pricing"/] },
+  // Why SwiftCard (2026-12 redesign): "See pricing" is the closing CTA's paper
+  // secondary button, still inside NativeHidden.
+  { file: "src/app/testimonials/page.tsx", patterns: [/<NativeHidden><(?:Button)?Link href="\/pricing"/] },
   // The cream pages (legal, company, blog, /compare, the SEO landing pages) no
   // longer each hand-roll their footer — SiteFooterMini is the one copy, so its
   // Pricing link is the one that has to stay gated. /compare keeps its own
@@ -189,13 +193,26 @@ describe("HelpWidget native greeting/suggestions drop the upgrade prompt", () =>
 });
 
 // The homepage used to carry a "See pricing" link wrapped in <NativeHidden>.
-// The button was removed outright, so the wrapper check above no longer has a
-// subject — but the underlying rule still has to hold: the iOS shell must never
-// be shown a route to pricing. Assert the absence directly, so deleting the
-// link cannot quietly delete the protection with it.
+// The button was removed outright (owner, 2026-09-11), and until the 2026-12
+// redesign the page had no /pricing link at all. The redesign's approved plan
+// brought one back in its own price block ("Free to start. Pro is ... a
+// month."), hidden in the app. The rule underneath never changed: the iOS
+// shell must never be shown a route to pricing. So every /pricing link on the
+// homepage sits inside <NativeHidden>, and the price block's words do too.
 describe("the homepage offers the shell no way to pricing", () => {
-  it("carries no /pricing link at all, wrapped or otherwise", () => {
-    const src = readFileSync(join(process.cwd(), "src/app/page.tsx"), "utf8");
-    expect(src).not.toMatch(/href="\/pricing"/);
+  // What renders: comments and import lines are not the page.
+  const src = readFileSync(join(process.cwd(), "src/app/page.tsx"), "utf8")
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "")
+    .replace(/^import [\s\S]*?;$/gm, "");
+  const outsideNativeHidden = src.replace(/<NativeHidden>[\s\S]*?<\/NativeHidden>/g, "");
+
+  it("carries no /pricing link outside <NativeHidden>", () => {
+    expect(outsideNativeHidden).not.toMatch(/\/pricing\b/);
+  });
+
+  it("names no price outside <NativeHidden>", () => {
+    expect(outsideNativeHidden).not.toMatch(/PLAN_PRICES|formatUsd|TRIAL_DAYS|\$\d/);
   });
 });

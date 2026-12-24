@@ -1,0 +1,405 @@
+/* ── Plain paper, real product: the marketing design system (2026-12) ───────
+   docs/website-plan.md, section D.2, approved by the owner on 2026-12-23.
+
+   MARKETING PAGES ONLY. Every rule here is scoped under `.mk`, the wrapper a
+   redesigned marketing page (and the marketing nav and footer) puts around
+   itself. The app, its dashboard, the card templates and the iPhone shell
+   never render `.mk`, so nothing here can reach them; the app keeps its
+   #1D4ED8 blue and its Apple-style look (locked since 2026-10-15).
+
+   The rules:
+   - Cream page, near-black ink, white cards. Blue #14359F is the only accent:
+     primary buttons, links and key numbers.
+   - One hairline colour. No gradients on text, buttons or backgrounds.
+   - One family (Geist), semibold display sizes, normal tracking. The scale is
+     56/40/28/20/17/15 on desktop and 40/30/24/18/17/15 on a phone.
+   - An 8px grid: 64px between sections on a phone, 96px on desktop.
+   - One shadow, only on things that float (a product frame).
+   - Still by default. Nothing here animates; motion that explains something
+     is added where it is used, and respects reduced motion.
+
+   Layered as `components`, under Tailwind's utilities, so a page can still
+   adjust spacing with a utility class. The order statement below repeats the
+   one Tailwind emits from globals.css; whichever stylesheet loads first, the
+   layers stack the same way. Pinned by tests/marketing-design-system.test.ts
+   (tokens, scope, contrast) and tests/render/marketing-paper.test.ts (sizes,
+   tap targets and the focus ring, measured). */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mk {
+    --mk-paper: #FAF7F2;
+    --mk-paper-2: #F3EEE6;
+    --mk-white: #FFFFFF;
+    --mk-ink: #0F172A;
+    --mk-ink-2: #334155;
+    /* The quietest text colour. 5.49:1 on --mk-paper-2, the darkest surface
+       it sits on (5.93:1 on cream, 6.34:1 on white). */
+    --mk-ink-3: #576070;
+    --mk-blue: #14359F;
+    --mk-blue-hover: #0F2A85;
+    --mk-line: #E4DDD4;
+    --mk-line-strong: #CFC5B8;
+    --mk-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 24px 48px -28px rgba(15, 23, 42, 0.28);
+    --mk-radius: 16px;
+    --mk-radius-lg: 24px;
+    --mk-gutter: 20px;
+    --mk-section: 64px;
+    --mk-max: 1200px;
+    /* Older marketing pieces reused on a redesigned page (the template
+       gallery, the dashboard demo) read Tailwind's slate-500 for secondary
+       text; .hp darkened it for contrast (audit 2026-12-23) and .mk keeps
+       that fix: 5.0:1 or better on every surface here. */
+    --color-slate-500: #56667f;
+
+    font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--mk-ink);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  @media (min-width: 768px) {
+    .mk { --mk-gutter: 32px; --mk-section: 96px; }
+  }
+
+  /* ── Surfaces ─────────────────────────────────────────────────────────── */
+  /* On the wrapper itself (<main class="mk mk-paper">) or on a section in it. */
+  .mk.mk-paper, .mk .mk-paper { background: var(--mk-paper); }
+  .mk.mk-paper-2, .mk .mk-paper-2 { background: var(--mk-paper-2); }
+  .mk.mk-white, .mk .mk-white { background: var(--mk-white); }
+  .mk .mk-card {
+    background: var(--mk-white);
+    border: 1px solid var(--mk-line);
+    border-radius: var(--mk-radius);
+  }
+
+  /* ── Layout ───────────────────────────────────────────────────────────── */
+  .mk .mk-container {
+    width: 100%;
+    max-width: calc(var(--mk-max) + 2 * var(--mk-gutter));
+    margin-inline: auto;
+    padding-inline: var(--mk-gutter);
+  }
+  .mk .mk-section { padding-block: var(--mk-section); }
+  .mk .mk-rule { border: 0; border-top: 1px solid var(--mk-line); margin: 0; }
+
+  /* ── Type ─────────────────────────────────────────────────────────────── */
+  .mk :is(.mk-display, .mk-h2, .mk-h3, .mk-h4) {
+    font-weight: 600;
+    letter-spacing: normal;
+    color: var(--mk-ink);
+    text-wrap: balance;
+    margin: 0;
+  }
+  .mk .mk-display { font-size: 40px; line-height: 1.1; }
+  .mk .mk-h2 { font-size: 30px; line-height: 1.15; }
+  .mk .mk-h3 { font-size: 24px; line-height: 1.25; }
+  .mk .mk-h4 { font-size: 18px; line-height: 1.35; }
+  @media (min-width: 768px) {
+    .mk .mk-display { font-size: 56px; line-height: 1.05; }
+    .mk .mk-h2 { font-size: 40px; line-height: 1.1; }
+    .mk .mk-h3 { font-size: 28px; line-height: 1.2; }
+    .mk .mk-h4 { font-size: 20px; line-height: 1.3; }
+  }
+  .mk .mk-lede { font-size: 17px; line-height: 1.55; color: var(--mk-ink-2); text-wrap: pretty; margin: 0; }
+  .mk .mk-body { font-size: 15px; line-height: 1.6; color: var(--mk-ink-2); text-wrap: pretty; margin: 0; }
+  .mk .mk-muted { color: var(--mk-ink-3); }
+  /* A section's short label ("How it works"): plain blue text, not a
+     gradient, not capitals. */
+  .mk .mk-label { display: inline-block; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--mk-blue); margin: 0; }
+  /* Key numbers (a price): blue, tabular. */
+  .mk .mk-number { color: var(--mk-blue); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ── Actions ──────────────────────────────────────────────────────────── */
+  .mk .mk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    border: 0;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .mk .mk-btn-lg { min-height: 56px; padding: 14px 24px; font-size: 17px; }
+  /* The nav bar's size: 44px, the iPhone tap target, inside a 64px bar. */
+  .mk .mk-btn-sm { min-height: 44px; padding: 10px 16px; }
+  .mk .mk-btn-primary { background: var(--mk-blue); color: #fff; }
+  .mk .mk-btn-primary:hover { background: var(--mk-blue-hover); color: #fff; }
+  .mk .mk-btn-secondary { background: var(--mk-white); color: var(--mk-ink); box-shadow: inset 0 0 0 1px var(--mk-line-strong); }
+  .mk .mk-btn-secondary:hover { background: var(--mk-paper-2); color: var(--mk-ink); }
+  .mk .mk-link {
+    color: var(--mk-blue);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .mk .mk-link:hover { text-decoration-thickness: 2px; }
+
+  /* One link in an even grid of them (the homepage's "Built for" jobs): a
+     white tile on the warm hairline, a button's radius, tall enough to tap,
+     no shadow. Tiles in a grid, not pills in a wrapping row: the pills left
+     one alone on its own line at 1440 (review pass, 2026-12-23). */
+  .mk .mk-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 100%;
+    min-height: 52px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: var(--mk-white);
+    box-shadow: inset 0 0 0 1px var(--mk-line-strong);
+    color: var(--mk-ink);
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 600;
+    text-decoration: none;
+    text-wrap: balance;
+    transition: background-color .15s, box-shadow .15s;
+  }
+  .mk .mk-chip:hover { background: var(--mk-paper-2); box-shadow: inset 0 0 0 1px var(--mk-ink-3, #6B7280); }
+  .mk .mk-chip-arrow { display: none; color: var(--mk-blue); flex: none; }
+  @media (min-width: 768px) {
+    .mk .mk-chip { padding: 8px 16px; }
+    .mk .mk-chip-arrow { display: inline; }
+  }
+
+  /* ── A comparison table (/pricing) ────────────────────────────────────────
+     Hairlines between rows, the plan names pinned under the 64px nav while
+     the table scrolls, a blue tick or a short grey bar. On a phone, four
+     columns left each feature name a third of the width and five lines deep,
+     so there each feature reads across the full width with its three values
+     on a line under it, under the pinned plan names. The markup carries its
+     table roles itself (PlanCompareTable), so changing `display` here does
+     not cost a screen reader the table. */
+  .mk .mk-compare { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; line-height: 1.4; }
+  .mk .mk-compare .mk-compare-plan { width: 22%; }
+  .mk .mk-compare thead th {
+    position: sticky;
+    top: 64px;
+    z-index: 1;
+    background: var(--mk-paper);
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--mk-line-strong);
+    color: var(--mk-ink);
+    font-weight: 600;
+    text-align: center;
+  }
+  .mk .mk-compare thead th:first-child { text-align: left; padding-left: 0; }
+  .mk .mk-compare .mk-compare-group {
+    padding: 28px 0 10px;
+    border-bottom: 1px solid var(--mk-line-strong);
+    color: var(--mk-ink);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .mk .mk-compare tbody th[scope="row"] { padding: 12px 12px 12px 0; color: var(--mk-ink-2); font-weight: 400; text-align: left; }
+  .mk .mk-compare td { padding: 12px 4px; color: var(--mk-ink); font-weight: 600; text-align: center; }
+  .mk .mk-compare tbody tr + tr { border-top: 1px solid var(--mk-line); }
+  .mk .mk-compare-yes { display: inline-block; width: 18px; height: 18px; color: var(--mk-blue); vertical-align: middle; }
+  .mk .mk-compare-no { display: inline-block; width: 12px; height: 2px; border-radius: 1px; background: var(--mk-line-strong); vertical-align: middle; }
+  @media (max-width: 639.98px) {
+    .mk .mk-compare, .mk .mk-compare thead, .mk .mk-compare tbody { display: block; }
+    .mk .mk-compare colgroup { display: none; }
+    .mk .mk-compare tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .mk .mk-compare thead { position: sticky; top: 64px; z-index: 1; background: var(--mk-paper); border-bottom: 1px solid var(--mk-line-strong); }
+    .mk .mk-compare thead th { position: static; border-bottom: 0; }
+    /* "Feature" is for a screen reader only; the plan names take the row. */
+    .mk .mk-compare thead th:first-child { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .mk .mk-compare .mk-compare-group, .mk .mk-compare tbody th[scope="row"] { grid-column: 1 / -1; }
+    .mk .mk-compare tbody th[scope="row"] { padding: 14px 0 6px; color: var(--mk-ink); }
+    .mk .mk-compare td { padding: 0 4px 14px; }
+  }
+  @media (min-width: 768px) {
+    .mk .mk-compare { font-size: 15px; }
+    .mk .mk-compare .mk-compare-plan { width: 17%; }
+    .mk .mk-compare thead th, .mk .mk-compare td { padding-inline: 8px; }
+    .mk .mk-compare .mk-compare-group { font-size: 17px; }
+  }
+
+  /* ── The AI card designer and the template tiles (/templates) ─────────────
+     White panels on paper with one hairline; the example cards sit on the
+     deeper cream. The "photo" of someone else's card is tilted and outlined
+     rather than lifted: the one shadow stays on the product frames. */
+  .mk .mk-ai-panel, .mk .mk-panel { display: flex; flex-direction: column; height: 100%; padding: 24px; background: var(--mk-white); border: 1px solid var(--mk-line); border-radius: var(--mk-radius-lg); }
+  .mk .mk-ai-brief { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .mk .mk-ai-brief-item { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.4; color: var(--mk-ink-3); white-space: nowrap; }
+  .mk .mk-ai-swatch { width: 22px; height: 22px; border-radius: 999px; box-shadow: 0 0 0 2px var(--mk-white); }
+  .mk .mk-ai-chip { display: inline-block; min-width: 4.6rem; padding: 2px 10px; border: 1px solid var(--mk-line-strong); border-radius: 999px; background: var(--mk-white); font-size: 15px; font-weight: 600; color: var(--mk-blue); text-align: center; }
+  .mk .mk-ai-stage { padding: 16px; border-radius: var(--mk-radius); background: var(--mk-paper-2); }
+  @media (min-width: 640px) { .mk .mk-ai-stage { padding: 24px; } }
+  .mk .mk-ai-photo { position: relative; padding: 6px; border-radius: 14px; background: var(--mk-white); box-shadow: 0 0 0 1px var(--mk-line-strong); transform: rotate(-3deg); overflow: hidden; }
+  .mk .mk-ai-arrow { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--mk-line-strong); background: var(--mk-white); color: var(--mk-blue); }
+  .mk .mk-ai-tag { position: absolute; right: 8px; bottom: -10px; padding: 2px 10px; border-radius: 999px; background: var(--mk-blue); color: var(--mk-white); font-size: 15px; font-weight: 600; line-height: 1.4; }
+  .mk .mk-ai-steps { display: grid; gap: 32px; grid-template-columns: 1fr; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 640px) { .mk .mk-ai-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .mk .mk-ai-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; } }
+
+  /* A template tile: the whole tile is one button, the chosen one outlined in blue. */
+  .mk .mk-tile { display: block; width: 100%; height: 100%; padding: 10px; text-align: left; background: var(--mk-white); border: 1px solid var(--mk-line); border-radius: var(--mk-radius); cursor: pointer; font: inherit; color: inherit; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  @media (min-width: 640px) { .mk .mk-tile { padding: 16px; border-radius: var(--mk-radius-lg); } }
+  .mk .mk-tile:hover { border-color: var(--mk-line-strong); }
+  .mk .mk-tile[aria-pressed="true"] { border-color: var(--mk-blue); box-shadow: 0 0 0 1px var(--mk-blue); }
+  .mk .mk-tile-mark { display: grid; place-items: center; flex-shrink: 0; width: 22px; height: 22px; border-radius: 999px; border: 1px solid var(--mk-line-strong); color: transparent; }
+  .mk .mk-tile[aria-pressed="true"] .mk-tile-mark { border-color: var(--mk-blue); background: var(--mk-blue); color: var(--mk-white); }
+
+  /* The bar that appears once a template is chosen: paper glass over the page. */
+  .mk .mk-applybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 16px 20px max(16px, env(safe-area-inset-bottom)); background: rgba(250, 247, 242, 0.94); -webkit-backdrop-filter: saturate(1.2) blur(12px); backdrop-filter: saturate(1.2) blur(12px); border-top: 1px solid var(--mk-line); }
+
+  /* ── A form on paper (/contact) ───────────────────────────────────────────
+     16px text in the fields, so an iPhone doesn't zoom in on focus; a
+     hairline that turns blue with a flat ring on focus. */
+  .mk .mk-field-label { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--mk-ink); }
+  .mk .mk-field { display: block; width: 100%; padding: 12px 14px; border: 1px solid var(--mk-line-strong); border-radius: 12px; background: var(--mk-white); font: inherit; font-size: 16px; line-height: 1.45; color: var(--mk-ink); outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  .mk .mk-field::placeholder { color: var(--mk-ink-3); }
+  .mk .mk-field:focus { border-color: var(--mk-blue); box-shadow: 0 0 0 3px rgba(20, 53, 159, 0.18); }
+  .mk .mk-field-select { appearance: none; padding-right: 40px; background-repeat: no-repeat; background-position: right 14px center; background-size: 12px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23334155' stroke-width='1.7'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .mk .mk-field-error { margin: 0; padding: 10px 14px; border: 1px solid #FECACA; border-radius: 12px; background: #FEF2F2; font-size: 15px; line-height: 1.45; color: #B91C1C; }
+
+  /* ── SwiftCard next to another company (/compare) ─────────────────────────
+     Words, not ticks: each cell says what that company's own site lists, so
+     a cell can be read and checked on its own. On a phone the table becomes
+     a list (the row's question, then one line per company, named by the
+     cell's data-product); the markup carries explicit table roles, so a
+     screen reader still gets a table when `display` changes. */
+  .mk .mk-vs { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+  .mk .mk-vs thead th { padding: 0 12px 12px; border-bottom: 1px solid var(--mk-line-strong); text-align: left; font-weight: 600; color: var(--mk-ink); }
+  .mk .mk-vs thead th:first-child { padding-left: 0; }
+  .mk .mk-vs .mk-vs-us { color: var(--mk-blue); }
+  .mk .mk-vs tbody th[scope="row"] { width: 26%; padding: 14px 12px 14px 0; text-align: left; font-weight: 600; color: var(--mk-ink); vertical-align: top; }
+  .mk .mk-vs td { padding: 14px 12px; color: var(--mk-ink-2); vertical-align: top; text-align: left; }
+  .mk .mk-vs td:first-of-type { color: var(--mk-ink); }
+  .mk .mk-vs tbody tr + tr { border-top: 1px solid var(--mk-line); }
+  @media (max-width: 639.98px) {
+    .mk .mk-vs, .mk .mk-vs thead, .mk .mk-vs tbody, .mk .mk-vs tr, .mk .mk-vs th, .mk .mk-vs td { display: block; }
+    .mk .mk-vs thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .mk .mk-vs tbody tr { padding: 16px 0; }
+    .mk .mk-vs tbody th[scope="row"] { width: auto; padding: 0 0 6px; }
+    .mk .mk-vs td { padding: 4px 0; }
+    .mk .mk-vs td::before { content: attr(data-product) ": " / ""; font-weight: 600; color: var(--mk-ink); }
+  }
+
+  /* ── The real product, shown large ────────────────────────────────────────
+     A frame around a real screen or a real component. The one shadow lives
+     here: a frame is the only thing on the page that floats. */
+  .mk .mk-frame {
+    position: relative;
+    background: var(--mk-white);
+    border-radius: var(--mk-radius-lg);
+    box-shadow: var(--mk-shadow), 0 0 0 1px var(--mk-line);
+    overflow: hidden;
+  }
+  .mk .mk-frame-phone {
+    border-radius: 44px;
+    padding: 10px;
+    background: var(--mk-ink);
+    box-shadow: var(--mk-shadow);
+  }
+  .mk .mk-frame-phone > .mk-frame-screen { border-radius: 34px; overflow: hidden; background: var(--mk-white); }
+  /* "Sample card": what is shown is made-up data on the real product. */
+  .mk .mk-sample {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--mk-ink-3);
+    margin: 12px 0 0;
+  }
+
+  /* ── Three specifics ──────────────────────────────────────────────────── */
+  .mk .mk-specifics { display: grid; gap: 32px; grid-template-columns: 1fr; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 768px) { .mk .mk-specifics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; } }
+  .mk .mk-specific { border-top: 1px solid var(--mk-line); padding-top: 20px; }
+
+  /* ── The marketing nav (components/site/SiteNav) ──────────────────────────
+     Cream glass over the page instead of the old graphite bar, a hairline
+     under it, ink words. The bar is the paper colour at 92%, written out
+     because a custom property cannot take an alpha. */
+  .mk.mk-header {
+    background: rgba(250, 247, 242, 0.92);
+    -webkit-backdrop-filter: saturate(1.2) blur(12px);
+    backdrop-filter: saturate(1.2) blur(12px);
+    border-bottom: 1px solid var(--mk-line);
+  }
+  .mk .mk-navlink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--mk-ink-2);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .mk .mk-navlink:hover, .mk .mk-navlink[aria-expanded="true"] { color: var(--mk-ink); background: var(--mk-paper-2); }
+  .mk .mk-brand { font-size: 17px; font-weight: 600; line-height: 1.2; color: var(--mk-ink); }
+  /* A dropdown floats, so it wears the one shadow. */
+  .mk .mk-menu {
+    background: var(--mk-white);
+    border: 1px solid var(--mk-line);
+    border-radius: var(--mk-radius);
+    box-shadow: var(--mk-shadow);
+    padding: 8px;
+  }
+  .mk .mk-menu-item { display: block; border-radius: 12px; padding: 10px 12px; text-decoration: none; color: var(--mk-ink); }
+  .mk .mk-menu-item:hover { background: var(--mk-paper); }
+  .mk .mk-menu-title { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--mk-ink); }
+  .mk .mk-menu-desc { display: block; font-size: 15px; line-height: 1.4; color: var(--mk-ink-3); margin-top: 2px; }
+  .mk .mk-menu-heading { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--mk-ink-3); margin: 0 0 6px; padding-inline: 12px; }
+  .mk .mk-sheet { background: var(--mk-paper); border-bottom: 1px solid var(--mk-line); }
+
+  /* ── The marketing footer (components/site/SiteFooter) ────────────────── */
+  .mk.mk-footer { background: var(--mk-paper-2); border-top: 1px solid var(--mk-line); }
+  .mk .mk-footer-title { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--mk-ink); margin: 0 0 12px; }
+  /* inline-block with 2px above and below: a 28px tall target, over the
+     24px of WCAG 2.5.8 (as inline text it measured 19px). */
+  .mk .mk-footer-link { display: inline-block; padding-block: 2px; font-size: 15px; line-height: 1.6; color: var(--mk-ink-2); text-decoration: none; }
+  .mk .mk-footer-link:hover { color: var(--mk-ink); text-decoration: underline; text-underline-offset: 3px; }
+}
+
+/* The focus ring in the marketing blue. The site-wide rule in globals.css is
+   unlayered (it has to beat `focus:outline-none` everywhere), so this one is
+   unlayered too, and more specific: it keeps that rule's 3px ring and offset
+   and changes only the colour. */
+.mk :is(
+  a[href], button, input, select, textarea, summary,
+  [tabindex]:not([tabindex="-1"]),
+  [role="button"], [role="switch"], [role="tab"], [role="link"], [role="menuitem"]
+):focus-visible {
+  outline-color: var(--mk-blue);
+}
+
+/* The homepage name box (components/site/HeroClaim) on paper: a hairline
+   border instead of the floating shadow, and its focus ring in the marketing
+   blue. Unlayered for the same reason as the rule above: globals.css draws the
+   pill's ring unlayered, and a layered rule loses to it whatever its
+   specificity. Both are rings drawn with box-shadow (an inset border and a
+   halo), not elevation: nothing here lifts off the page. */
+.mk .sc-claim {
+  box-shadow: inset 0 0 0 1px var(--mk-line-strong);
+}
+.mk .sc-claim:focus-within {
+  box-shadow: inset 0 0 0 2px var(--mk-blue), 0 0 0 4px rgba(20, 53, 159, 0.16);
+}

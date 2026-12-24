@@ -45,7 +45,9 @@ describe("the marketing demos show one identity", () => {
 
   it("SignatureDemo derives its card instead of retyping the identity", () => {
     expect(signature, "SignatureDemo no longer builds its card from the shared sample").toContain(
-      "withoutSocials(SAMPLE_DATA_WITH_PHOTO)",
+      // DEMO_SAMPLE_WITH_PHOTO is the shared sample with .example addresses
+      // (demo-card.ts, 2026-12-23); still one source for every demo.
+      "withoutSocials(DEMO_SAMPLE_WITH_PHOTO)",
     );
     // The drift pattern itself: a hand-written identity literal. `company:` and
     // `phone:` keys with string values are how the old copy diverged.

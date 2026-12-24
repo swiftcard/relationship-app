@@ -5,9 +5,10 @@ import InertPreview from "@/components/InertPreview";
 import PhoneFrame, { phoneScreenWidth } from "@/components/PhoneFrame";
 import SwiftLinkProfile from "@/components/SwiftLinkProfile";
 import { usePhotoTone } from "@/components/usePhotoTone";
-import { SAMPLE_DATA, DEMO_HEADSHOT } from "@/components/card-templates/types";
+import { DEMO_HEADSHOT } from "@/components/card-templates/types";
 import { buildConnectLinks } from "@/lib/social-url";
 import { resolveLook } from "@/lib/swiftlink-looks";
+import { DEMO_CARD_SLUG, DEMO_SAMPLE } from "./demo-card";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://swiftcard.me";
 
@@ -37,19 +38,21 @@ const PHONE_WIDTH = 340;
 const DEFAULT_SCALE = phoneScreenWidth(PHONE_WIDTH) / NATURAL;
 
 const SOCIALS = buildConnectLinks({
-  website: SAMPLE_DATA.website,
-  linkedin: SAMPLE_DATA.linkedin,
-  instagram: SAMPLE_DATA.instagram,
-  tiktok: SAMPLE_DATA.tiktok,
-  twitter: SAMPLE_DATA.twitter,
+  website: DEMO_SAMPLE.website,
+  linkedin: DEMO_SAMPLE.linkedin,
+  instagram: DEMO_SAMPLE.instagram,
+  tiktok: DEMO_SAMPLE.tiktok,
+  twitter: DEMO_SAMPLE.twitter,
 }).map((s) => ({ label: s.label, href: s.href, color: s.color, textColor: s.textColor }));
 
 // All three paid tile sizes plus section headers. The pictures are uploads
 // (media), as an owner's own would be, so no tile shows some other site's
 // preview image; each row's logo comes from the same /api/link-icon the live
-// page uses. Uploads must be https (lib/swiftlink-tiles), so the demo's own
-// pictures are addressed on the site's public origin.
-const pic = (file: string) => ({ url: `${APP_URL}/marketing/${file}`, type: "image" as const });
+// page uses. Uploads must be https (lib/swiftlink-tiles), except our own
+// pictures by PATH (OWN_MARKETING_IMAGE there): they load from whichever
+// server shows the page. As absolute URLs on the public origin, every local
+// build and preview fetched them from production (audit 2026-12-23).
+const pic = (file: string) => ({ url: `/marketing/${file}`, type: "image" as const });
 const LINKS = [
   { emoji: "", label: "On the market", url: "", kind: "header" as const },
   { emoji: "🎥", label: "Neighborhood tour", url: "https://www.youtube.com", size: "featured" as const, media: pic("ll-video.jpg") },
@@ -79,7 +82,7 @@ export default function SwiftLinksPhone() {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="flex items-center gap-1.5 text-slate-400 text-[0.75rem] font-medium">
+      <div className="flex items-center gap-1.5 text-slate-500 text-[0.75rem] font-medium">
         <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M12 5v14M12 19l-4-4M12 19l4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
         Scroll on phone to view
       </div>
@@ -111,8 +114,15 @@ export default function SwiftLinksPhone() {
       >
         <div ref={boxRef} className="relative flex-1 min-h-0 overflow-hidden">
           <div
-            className="absolute top-0 left-0 overflow-y-auto rd-scrollbar-none"
+            className="absolute top-0 left-0 overflow-y-auto rd-scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#2563EB]"
             data-swiftlinks-phone-scroll
+            // Keyboard users scroll it too (WCAG 2.1.1; axe
+            // scrollable-region-focusable flagged it, audit 2026-12-23): it is
+            // one tab stop with a name, and the arrow keys scroll it. The page
+            // inside stays inert.
+            tabIndex={0}
+            role="region"
+            aria-label="Sample Swift Links page. Use the arrow keys to scroll."
             style={{
               // The screen's height in PAGE pixels: scaled down, it fills the
               // screen exactly.
@@ -127,10 +137,12 @@ export default function SwiftLinksPhone() {
               <SwiftLinkProfile
                 embedded
                 scrollHost="phone"
-                name={SAMPLE_DATA.name}
-                username="alexmorgan"
+                name={DEMO_SAMPLE.name}
+                // The live demo card with this identity: "View Contact Info"
+                // links to /demo-realty (/alexmorgan does not exist).
+                username={DEMO_CARD_SLUG}
                 photoUrl={DEMO_HEADSHOT}
-                subtitle={[SAMPLE_DATA.title, SAMPLE_DATA.company].join("  ·  ")}
+                subtitle={[DEMO_SAMPLE.title, DEMO_SAMPLE.company].join("  ·  ")}
                 bio="Bay Area homes, from first tour to closing day. Tap a link below to book a viewing or see what's on the market."
                 verified
                 paidTiles

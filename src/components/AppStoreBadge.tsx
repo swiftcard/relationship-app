@@ -26,10 +26,12 @@ const SIZES: Record<Size, { pad: string; glyph: string; top: string; main: strin
   // already fill a 375px row), which is why the nav badge is inside a
   // `hidden lg:flex` cluster and there is no phone equivalent.
   sm: { pad: "px-3 py-1.5", glyph: "w-[17px] h-[17px]", top: "text-[0.5625rem]", main: "text-[0.78125rem]", gap: "gap-2", radius: "rounded-xl" },
-  // Hero: sits directly beside "See how it works" (.rd-btn + .rd-btn-lg), and
-  // the height is not a guess — that button is padding 1rem + font-size 1rem at
-  // line-height 1 + a 1px border = exactly 50px. This lands on 50 too:
-  // py-2.5 (20) + the two label lines at leading-tight (10×1.25 + 14×1.25 = 30).
+  // Hero: sits directly beside "See a real card" (HomeHero; until the 2026-12
+  // redesign "See how it works"), and the height is not a guess — that button
+  // is held at this badge's height, 52px (min-h-[52px]): py-2.5 (20) + the two
+  // label lines at leading-tight (10×1.25 + 14×1.25 = 30) + the 1px border
+  // above and below (globals.css .sc-appstore-badge). Measured in
+  // tests/render/home-hero.test.ts; the old 50px sum left the border out.
   // Anything else and the two sit a pixel or two off from each other, which is
   // the kind of thing you cannot unsee once you notice it.
   // px-3 on phones, px-4 from sm up: this badge sits beside a 186px button in a
@@ -173,6 +175,10 @@ export function GetTheAppBadge({ size = "sm", className = "", onClick }: { size?
     <NativeHidden>
       <Link
         href="/download"
+        // No prefetch: on a phone /download answers with a redirect to the
+        // App Store or Google Play, which a prefetch cannot follow, so every
+        // page with this badge logged a failed request (audit 2026-12-23).
+        prefetch={false}
         onClick={onClick}
         className={`sc-appstore-badge sc-store-get relative overflow-hidden inline-flex items-center ${s.gap} ${s.radius} ${s.pad} transition-colors ${className}`}
       >

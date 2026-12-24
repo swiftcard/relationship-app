@@ -111,19 +111,22 @@ describe("the offer is never shown to someone who won't get it", () => {
 
 // ── The design is self-enforcing (owner sign-off 2026-08-19) ─────────────────
 // "Make sure this current Pro design is implemented across any Pro pricing
-// plan that comes up." Every Pro plan CARD in the codebase carries the
-// "MOST POPULAR" badge — that marker is the tripwire: a new file that renders
-// a Pro card without the approved price block (ProTrialPrice) or without the
-// black ink trio fails here, so the design can't fork silently.
+// plan that comes up." Every Pro plan CARD in the codebase carries a "Pro"
+// plan heading (<p …>Pro</p>) and the Pro card's glare (rd-glisten-card) —
+// those markers are the tripwire: a new file that renders a Pro card without
+// the approved price block (ProTrialPrice) or without the black ink trio
+// fails here, so the design can't fork silently. (The marker used to be the
+// "MOST POPULAR" badge; the owner removed that chip on 2026-12-23.)
 import { execSync } from "node:child_process";
 
 describe("any Pro plan card, present or future, uses the approved design", () => {
-  const cardFiles = execSync('grep -rl "MOST POPULAR" src --include="*.tsx"', { cwd: root })
+  const cardFiles = execSync('grep -rlE "rd-glisten-card|>Pro</p>" src --include="*.tsx"', { cwd: root })
     .toString().trim().split("\n").filter(Boolean);
 
   it("the Pro-card marker exists in exactly one place (tripwire sanity)", () => {
     // Every Pro card is PlanTierCards' ProPlanCard (2026-09-30). A second
-    // file with the badge is a hand-drawn Pro card — the drift this prevents.
+    // file with the heading or the glare is a hand-drawn Pro card — the drift
+    // this prevents.
     expect(cardFiles.map((f) => f.replace(/\\/g, "/"))).toEqual(["src/components/PlanTierCards.tsx"]);
   });
 

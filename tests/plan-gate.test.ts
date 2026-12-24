@@ -46,7 +46,7 @@ describe("PlanGate web branch renders children byte-for-byte", () => {
 
 describe("PlanGate native notice is neutral — no selling", () => {
   const NATIVE_COPY =
-    "Pro feature — You've used your 5 free leads this month. Unlimited leads are only available on the Pro plan";
+    "Pro feature — You've used your 5 free leads this month. Pro has no monthly limit on new leads";
   const rawOut = renderToStaticMarkup(h(PlanNotice, { tier: "pro" as const, copy: NATIVE_COPY }));
   // React escapes text nodes for HTML; decode the entities React emits so we can
   // compare against the exact human copy string.
@@ -65,7 +65,7 @@ describe("PlanGate native notice is neutral — no selling", () => {
     // sells the plan right here is untrue and reads as steering. The notice
     // strips the phrase at render time.
     const text = out.replace(/<[^>]+>/g, "");
-    expect(text).toContain("Unlimited leads are only available on the Pro plan");
+    expect(text).toContain("Pro has no monthly limit on new leads");
     expect(text).not.toContain("swiftcard.me");
   });
 

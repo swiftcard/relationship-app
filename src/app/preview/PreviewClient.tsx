@@ -46,14 +46,14 @@ const CARDS: DemoCard[] = [
       { location: "Miami, US", card: 512, link: 227 },
     ],
     leads: [
-      { id: "s1", name: "Sarah Chen", source: "LinkedIn", company: "Acme Corp", email: "sarah@acmecorp.com", time: "2m ago", read: false },
-      { id: "s2", name: "Priya Patel", source: "Instagram bio", company: "Brightline Studio", email: "priya@brightline.studio", time: "1h ago", read: false },
-      { id: "s3", name: "James Carter", source: null, company: "Carter Logistics", email: "james@carterlogistics.com", time: "Yesterday", read: true },
-      { id: "s4", name: "Tom Nguyen", source: "QR code scan", company: "Nguyen & Co.", email: "tom@nguyenco.com", time: "3d ago", read: true },
+      { id: "s1", name: "Sarah Chen", source: "LinkedIn", company: "Acme Corp", email: "sarah@acmecorp.example", time: "2m ago", read: false },
+      { id: "s2", name: "Priya Patel", source: "Instagram bio", company: "Brightline Studio", email: "priya@brightline.example", time: "1h ago", read: false },
+      { id: "s3", name: "James Carter", source: null, company: "Carter Logistics", email: "james@carterlogistics.example", time: "Yesterday", read: true },
+      { id: "s4", name: "Tom Nguyen", source: "QR code scan", company: "Nguyen & Co.", email: "tom@nguyenco.example", time: "3d ago", read: true },
     ],
     data: {
       name: "Alex Morgan", title: "Account Executive", company: "Northwind SaaS",
-      phone: "(415) 555-0142", email: "alex@northwind.io", website: "northwind.io",
+      phone: "(415) 555-0142", email: "alex@northwind.example", website: "northwind.example",
       address: "", initials: "AM", photoUrl: null, logoUrl: null, customization: { accentColor: "#2563eb" },
     },
   },
@@ -67,15 +67,15 @@ const CARDS: DemoCard[] = [
       { location: "Sacramento, US", card: 903, link: 366 },
     ],
     leads: [
-      { id: "r1", name: "Nathan Cole", source: "QR code scan", company: "Cole Family Trust", email: "nathan.cole@gmail.com", time: "12m ago", read: false },
-      { id: "r2", name: "Elena Ruiz", source: "Swift Signature", company: "Ruiz Design", email: "elena@ruizdesign.co", time: "2h ago", read: false },
-      { id: "r3", name: "David Kim", source: "NFC tap", company: "Kim Dental", email: "david@kimdental.com", time: "Yesterday", read: false },
-      { id: "r4", name: "Olivia Brooks", source: "Instagram bio", company: "Brooks Bakery", email: "olivia@brooksbakery.com", time: "4d ago", read: true },
+      { id: "r1", name: "Nathan Cole", source: "QR code scan", company: "Cole Family Trust", email: "nathan.cole@email.example", time: "12m ago", read: false },
+      { id: "r2", name: "Elena Ruiz", source: "Swift Signature", company: "Ruiz Design", email: "elena@ruizdesign.example", time: "2h ago", read: false },
+      { id: "r3", name: "David Kim", source: "NFC tap", company: "Kim Dental", email: "david@kimdental.example", time: "Yesterday", read: false },
+      { id: "r4", name: "Olivia Brooks", source: "Instagram bio", company: "Brooks Bakery", email: "olivia@brooksbakery.example", time: "4d ago", read: true },
     ],
     data: {
       name: "Alex Morgan", title: "Realtor®", company: "Coastline Realty",
-      phone: "(415) 555-0188", email: "alex@coastlinerealty.com", website: "coastlinehomes.com",
-      address: "1200 Ocean Ave\nSan Francisco\nCA 94122", initials: "AM", photoUrl: null, logoUrl: null, customization: { accentColor: "#d97706" },
+      phone: "(415) 555-0188", email: "alex@coastline.example", website: "coastline.example",
+      address: "123 Example Street\nSan Francisco, CA", initials: "AM", photoUrl: null, logoUrl: null, customization: { accentColor: "#d97706" },
     },
   },
 ];
@@ -309,7 +309,7 @@ export default function PreviewClient({ embedded = false }: { embedded?: boolean
       <p className="text-gray-300 text-xs mb-3">Here&apos;s how it looks at the bottom of an email you send:</p>
       <div className="rounded-xl border border-gray-700/60 bg-white overflow-hidden">
         <div className="px-4 py-2.5 border-b border-gray-200 text-[0.75rem] text-gray-400 space-y-0.5">
-          <p><span className="text-gray-400">To:</span> sarah@acme.com</p>
+          <p><span className="text-gray-400">To:</span> sarah@acme.example</p>
           <p><span className="text-gray-400">Subject:</span> Great connecting today</p>
         </div>
         <div className="px-4 py-3 text-[0.8125rem] text-gray-800 leading-relaxed">

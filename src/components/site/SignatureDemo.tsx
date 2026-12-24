@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import CardScaler from "@/components/CardScaler";
 import PhotoFirst from "@/components/card-templates/PhotoFirst";
-import { withoutSocials, SAMPLE_DATA, SAMPLE_DATA_WITH_PHOTO, DEMO_HEADSHOT } from "@/components/card-templates/types";
+import { withoutSocials } from "@/components/card-templates/types";
 import type { CardData } from "@/components/card-templates/types";
 import SaveContactButton from "@/components/SaveContactButton";
 import ShareButton from "@/components/ShareButton";
 import DemoSwiftLinks from "./DemoSwiftLinks";
 import { cardPageTheme } from "@/lib/card-page-theme";
+import { DEMO_CARD_SLUG, DEMO_CARD_URL, DEMO_HEADSHOT_SMALL, DEMO_SAMPLE, DEMO_SAMPLE_WITH_PHOTO, onDemoCard } from "./demo-card";
 
 // Email Signature showcase: a wide, realistic email whose signature is the REAL
 // SwiftCard — the PhotoFirst template rendered exactly as we ship it, with the
@@ -28,13 +29,13 @@ import { cardPageTheme } from "@/lib/card-page-theme";
 // the street line that the SwiftCard example in the template gallery shows —
 // two cards for the same person that didn't match. Reading from SAMPLE_DATA is
 // what makes that impossible: a field added there now reaches both.
-const IDENTITY = SAMPLE_DATA;
-const FIRST = SAMPLE_DATA.name.split(" ")[0];
-const CARD_URL = "https://swiftcard.me/alexmorgan";
+const IDENTITY = DEMO_SAMPLE;
+const FIRST = DEMO_SAMPLE.name.split(" ")[0];
+const CARD_URL = DEMO_CARD_URL;
 
 // Byte-for-byte the gallery's Photo First card (see TemplateGallery's
 // PHOTO_FIRST_DATA): the shared sample, socials stripped, demo headshot on.
-const CARD_DATA: CardData = withoutSocials(SAMPLE_DATA_WITH_PHOTO);
+const CARD_DATA: CardData = onDemoCard({ ...withoutSocials(DEMO_SAMPLE_WITH_PHOTO), photoUrl: DEMO_HEADSHOT_SMALL });
 
 // The live page borrows the card's palette — same derivation, same wash.
 const THEME = cardPageTheme(null, "photo-first");
@@ -45,13 +46,15 @@ const PERSON = {
   // always sets it — the fallback just keeps the demo honest if it ever stops.
   email: IDENTITY.email, phone: IDENTITY.phone, website: IDENTITY.website ?? "",
   linkedin: IDENTITY.linkedin, instagram: IDENTITY.instagram, twitter: IDENTITY.twitter, tiktok: IDENTITY.tiktok,
-  photoUrl: DEMO_HEADSHOT,
+  photoUrl: DEMO_HEADSHOT_SMALL,
 };
 
 const PANEL = "w-full rounded-2xl p-5 shadow-sm";
 const panelStyle = { background: "#fff", border: "1px solid #E4DDD4" } as const;
 // The boxes are a faithful preview — disable interaction so the marketing page
 // never triggers a vCard download, a lead POST, or a stacked full-screen modal.
+// Always used with `inert`, which also keeps their links and fields out of the
+// Tab order (pointer-events alone did not).
 const showOnly = { pointerEvents: "none" as const };
 
 // The SwiftCard exactly as a recipient gets it — the same card and the same
@@ -91,7 +94,7 @@ function SwiftCardPopup({ onClose }: { onClose: () => void }) {
         <div className="relative w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
           <div className="flex flex-col items-center gap-5 rounded-3xl px-4 py-6" style={{ background: THEME.pageBackground, ["--sc-accent" as string]: THEME.accent, ["--sc-accent-text" as string]: THEME.accentText }}>
             {/* The SwiftCard — identical PhotoFirst card as the signature */}
-            <div className="w-full" style={showOnly}>
+            <div inert className="w-full" style={showOnly}>
               <CardScaler><PhotoFirst data={CARD_DATA} /></CardScaler>
             </div>
 
@@ -100,8 +103,8 @@ function SwiftCardPopup({ onClose }: { onClose: () => void }) {
             <div className={PANEL} style={panelStyle}>
               <p className="text-slate-900 font-bold text-[0.9375rem] tracking-tight">Save {FIRST}&apos;s contact</p>
               <p className="text-slate-500 text-xs mt-1 mb-4">One tap adds them to your phone contacts. No app needed.</p>
-              <div style={showOnly}>
-                <SaveContactButton person={PERSON} username="alexmorgan" source="signature_demo" cardOwner="alexmorgan" ownerFirstName={FIRST} suppressTracking />
+              <div inert style={showOnly}>
+                <SaveContactButton person={PERSON} username={DEMO_CARD_SLUG} source="signature_demo" cardOwner={DEMO_CARD_SLUG} ownerFirstName={FIRST} suppressTracking />
               </div>
             </div>
 
@@ -114,7 +117,7 @@ function SwiftCardPopup({ onClose }: { onClose: () => void }) {
             {/* Share your info */}
             <div className={PANEL} style={panelStyle}>
               <p className="text-slate-900 font-bold text-[0.9375rem] tracking-tight mb-4">Share your info with {FIRST}</p>
-              <div style={showOnly}>
+              <div inert style={showOnly}>
                 {/* Blank form — a faithful copy of the real LeadCaptureForm, empty. */}
                 <div className="w-full space-y-3">
                   <input type="text" placeholder="Your name *" readOnly className="w-full bg-white border border-gray-200 text-gray-900 placeholder-gray-400 rounded-xl px-4 py-3 text-sm focus:outline-none shadow-sm" />
@@ -134,7 +137,7 @@ function SwiftCardPopup({ onClose }: { onClose: () => void }) {
                 only since 2026-10-05; the "Show QR Code" control was removed
                 from the card page). */}
             <div className={PANEL} style={panelStyle}>
-              <ShareButton url={CARD_URL} text={`Connect with ${FIRST} and save their contact instantly.`} label="Share this card" warm={false} />
+              <ShareButton url={CARD_URL} text={`Connect with ${FIRST} and save their contact.`} label="Share this card" warm={false} />
             </div>
           </div>
         </div>
@@ -171,8 +174,8 @@ export default function SignatureDemo() {
         </div>
         <div className="p-6 sm:p-8 text-slate-700">
           <div className="text-[0.8125rem] space-y-1.5 pb-3 border-b border-slate-100">
-            <p><span className="text-slate-400">To:</span> sarah@acme.com</p>
-            <p><span className="text-slate-400">Subject:</span> Great connecting today</p>
+            <p><span className="text-slate-500">To:</span> sarah@acme.example</p>
+            <p><span className="text-slate-500">Subject:</span> Great connecting today</p>
           </div>
           <div className="pt-5 text-[0.90625rem] leading-relaxed space-y-3">
             <p>Hi Sarah,</p>
@@ -184,7 +187,7 @@ export default function SignatureDemo() {
           <div className="mt-5 pt-5 border-t border-slate-100">
             <p className="text-[0.875rem] text-slate-900 mb-2"><strong>Alex Morgan</strong> <span className="text-slate-500">| Coastline Realty</span></p>
             <div className="relative w-[300px] max-w-full transition-transform hover:-translate-y-0.5">
-              <div className="rounded-2xl overflow-hidden shadow-[0_10px_30px_-14px_rgba(8,10,18,0.4)]" style={{ pointerEvents: "none", background: "#FAF7F2" }}>
+              <div inert className="rounded-2xl overflow-hidden shadow-[0_10px_30px_-14px_rgba(8,10,18,0.4)]" style={{ pointerEvents: "none", background: "#FAF7F2" }}>
                 <CardScaler><PhotoFirst data={CARD_DATA} /></CardScaler>
               </div>
               <button onClick={() => setOpen(true)} aria-label="Open Alex Morgan's SwiftCard" className="absolute inset-0 z-10 rounded-2xl cursor-pointer" />

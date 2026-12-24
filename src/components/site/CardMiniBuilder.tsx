@@ -104,7 +104,7 @@ export default function CardMiniBuilder({ linkedinEnabled = false }: { linkedinE
     title: sketch.title || "Your Title",
     company: sketch.company || "Your Company",
     phone: sketch.phone || "(555) 000-0000",
-    email: sketch.email || "you@email.com",
+    email: sketch.email || "you@email.example",
     website: sketch.website,
     address: addressStr,
     initials: (sketch.name || "Y")[0].toUpperCase(),
@@ -159,9 +159,9 @@ export default function CardMiniBuilder({ linkedinEnabled = false }: { linkedinE
       content: (
         <>
           <Field label="Phone" type="tel" placeholder="(555) 123-4567" value={sketch.phone} onChange={(e) => patch({ phone: e.target.value })} autoFocus />
-          <Field label="Email" type="email" placeholder="alex@morganco.com" value={sketch.email} onChange={(e) => patch({ email: e.target.value })} />
-          <Field label="Website" placeholder="morganco.com" value={sketch.website} onChange={(e) => patch({ website: e.target.value })} />
-          <Field label="Street address" placeholder="123 Main Street" value={sketch.street} onChange={(e) => patch({ street: e.target.value })} />
+          <Field label="Email" type="email" placeholder="alex@morganco.example" value={sketch.email} onChange={(e) => patch({ email: e.target.value })} />
+          <Field label="Website" placeholder="morganco.example" value={sketch.website} onChange={(e) => patch({ website: e.target.value })} />
+          <Field label="Street address" placeholder="123 Example Street" value={sketch.street} onChange={(e) => patch({ street: e.target.value })} />
           <div className="grid grid-cols-3 gap-2">
             <Field label="City" placeholder="New York" value={sketch.city} onChange={(e) => patch({ city: e.target.value })} />
             <Field label="State" placeholder="NY" value={sketch.stateRegion} onChange={(e) => patch({ stateRegion: e.target.value })} />
@@ -247,7 +247,7 @@ export default function CardMiniBuilder({ linkedinEnabled = false }: { linkedinE
             Never add a min-height: with an aspect ratio it derives the WIDTH
             and pushes the box off a phone's edge. The content fits a 320px
             phone's 140×80 tile — the title wraps to two lines there and the
-            "60 seconds" line only shows from sm up. `relative overflow-hidden`
+            "No signup needed" line only shows from sm up. `relative overflow-hidden`
             clips the glare sweep. The button is outline-none, so keyboard
             focus shows here as a ring, like the templates' focus outline. */}
         <div
@@ -261,7 +261,7 @@ export default function CardMiniBuilder({ linkedinEnabled = false }: { linkedinE
           </span>
           <div className="min-w-0">
             <p className="text-slate-800 font-semibold text-[0.8125rem] sm:text-[0.9375rem] leading-tight text-balance">See how your card looks</p>
-            <p className="hidden sm:block text-slate-500 text-[0.75rem] leading-tight mt-1">60 seconds · no signup</p>
+            <p className="hidden sm:block text-slate-500 text-[0.75rem] leading-tight mt-1">No signup needed</p>
           </div>
         </div>
       </button>

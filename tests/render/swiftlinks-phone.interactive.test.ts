@@ -63,7 +63,7 @@ async function mount(browser: Browser, width: number): Promise<Page> {
     return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: html });
   });
   await page.goto("https://swiftcard.me/");
-  await page.waitForSelector("[data-swiftlinks-phone-scroll] h1");
+  await page.waitForSelector("[data-swiftlinks-phone-scroll] [data-sl-name]"); // the demo name (a p, not an h1, since 2026-12)
   return page;
 }
 
@@ -106,6 +106,10 @@ describe.each(engines)("marketing Swift Links phone (%s)", (_name, engine) => {
       expect(s.fit.h).toBeLessThan(1.5);
       expect(s.heroOpacity).toBe(1);
       expect(s.badge, "the corner badge is missing").toBe(true);
+      // The demo is a picture of someone's page inside ours: its name is not a
+      // heading of ours. /products/swiftlinks had two h1s until 2026-12 (SEO
+      // pass, step 13): the page's own and this one.
+      expect(await page.evaluate(() => document.querySelectorAll("[data-swiftlinks-phone-scroll] h1").length), "an h1 inside the demo phone").toBe(0);
 
       await scrollPhone(page, 70);
       s = await state(page);

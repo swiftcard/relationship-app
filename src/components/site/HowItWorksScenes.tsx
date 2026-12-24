@@ -1,13 +1,14 @@
 import PhoneFrame from "@/components/PhoneFrame";
 import { WalletScreen, ShareSheetScreen } from "@/components/site/ShareWaysPhones";
 import { SwiftCardIcon } from "@/components/SwiftCardLogo";
-import { SAMPLE_DATA, DEMO_HEADSHOT } from "@/components/card-templates/types";
+import { DEMO_CARD_QR, DEMO_HEADSHOT_SMALL, DEMO_SAMPLE } from "./demo-card";
 
 // The three "How it works" pictures on the homepage. Each one copies a real
 // screen rather than inventing one:
 //   1. Share  — the two REAL screens from "Ways to share": the card as an
 //               Apple Wallet pass, and the iOS share sheet mid-share. Both are
-//               imported from ShareWaysPhones, so this step and that section
+//               imported from ShareWaysPhones, so this step and the Ways to
+//               share phones (on /products/wallet since the 2026-12 redesign)
 //               can never drift apart.
 //   2. Save   — what "Save Contact" opens on an iPhone: the contact sheet with
 //               the photo, name, title, and the details from the card.
@@ -43,8 +44,6 @@ function StepPhone({ children, tilt = 0 }: { children: React.ReactNode; tilt?: n
 export function ShareScene() {
   return (
     <>
-      {/* Rings pulse out from the QR on your screen. */}
-      {[0, 1, 2].map((k) => <span key={k} className="hp-pulse" style={{ left: "33%", top: "48%", width: 70, height: 70, margin: "-35px 0 0 -35px" }} />)}
       {/* Left phone: your card in Apple Wallet — the real pass face. */}
       <div className="absolute top-2 left-[32%] -translate-x-1/2">
         <StepPhone tilt={-4}><WalletScreen /></StepPhone>
@@ -80,13 +79,13 @@ export function SaveScene() {
                   hint in the homepage's RSC payload, so every page that
                   prefetched "/" (any logo link) downloaded this 119KB photo. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={DEMO_HEADSHOT} alt="" loading="lazy" decoding="async" className="w-[52px] h-[52px] rounded-full object-cover" />
+              <img src={DEMO_HEADSHOT_SMALL} alt="" loading="lazy" decoding="async" className="w-[52px] h-[52px] rounded-full object-cover" />
               <span className="hp-pop hp-pop-2 absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#34C759] grid place-items-center ring-2 ring-[#F2F2F7]">
                 <svg viewBox="0 0 20 20" className="w-2.5 h-2.5 text-white" fill="currentColor"><path fillRule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-7.5 7.5a1 1 0 01-1.4 0L3.3 9.7a1 1 0 011.4-1.4L8.5 12l6.8-6.7a1 1 0 011.4 0z" clipRule="evenodd" /></svg>
               </span>
             </div>
-            <p className="text-[11px] font-semibold text-black mt-1.5">{SAMPLE_DATA.name}</p>
-            <p className="text-[7px] text-[#6b6b70]">{SAMPLE_DATA.title} · {SAMPLE_DATA.company}</p>
+            <p className="text-[11px] font-semibold text-black mt-1.5">{DEMO_SAMPLE.name}</p>
+            <p className="text-[7px] text-[#6b6b70]">{DEMO_SAMPLE.title} · {DEMO_SAMPLE.company}</p>
           </div>
           <div className="grid grid-cols-4 gap-1 px-2.5 mt-2.5">
             {ACTIONS.map((a) => (
@@ -97,9 +96,9 @@ export function SaveScene() {
             ))}
           </div>
           <div className="mx-2.5 mt-2 bg-white rounded-[7px] divide-y divide-[#e5e5ea]">
-            <div className="px-2 py-1.5"><p className="text-[5.5px] text-black">mobile</p><p className="text-[7.5px] text-[#007AFF]">{SAMPLE_DATA.phone}</p></div>
-            <div className="px-2 py-1.5"><p className="text-[5.5px] text-black">email</p><p className="text-[7.5px] text-[#007AFF] truncate">{SAMPLE_DATA.email}</p></div>
-            <div className="px-2 py-1.5"><p className="text-[5.5px] text-black">homepage</p><p className="text-[7.5px] text-[#007AFF] truncate">{SAMPLE_DATA.cardUrl}</p></div>
+            <div className="px-2 py-1.5"><p className="text-[5.5px] text-black">mobile</p><p className="text-[7.5px] text-[#007AFF]">{DEMO_SAMPLE.phone}</p></div>
+            <div className="px-2 py-1.5"><p className="text-[5.5px] text-black">email</p><p className="text-[7.5px] text-[#007AFF] truncate">{DEMO_SAMPLE.email}</p></div>
+            <div className="px-2 py-1.5"><p className="text-[5.5px] text-black">homepage</p><p className="text-[7.5px] text-[#007AFF] truncate">{DEMO_CARD_QR}</p></div>
           </div>
         </div>
       </PhoneFrame>

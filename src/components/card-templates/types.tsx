@@ -261,7 +261,9 @@ export const SAMPLE_DATA: CardData = {
   phone: "(415) 555-0188",
   email: "alex@coastlinerealty.com",
   website: "coastlinehomes.com",
-  address: "1200 Ocean Ave, San Francisco, CA 94122",
+  // An address nobody lives at (owner, 2026-12-24: no real address in any
+  // demo). "1200 Ocean Ave, San Francisco, CA 94122" was a real-looking one.
+  address: "123 Example Street, San Francisco, CA",
   instagram: "@coastlinerealty",
   twitter: "@alexmorgan",
   tiktok: "@coastlinerealty",

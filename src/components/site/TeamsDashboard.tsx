@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CardScaler from "@/components/CardScaler";
 import InertPreview from "@/components/InertPreview";
 import ClassicPro from "@/components/card-templates/ClassicPro";
@@ -25,6 +25,7 @@ import { getSourceLabel } from "@/lib/source-labels";
 import { defaultEmployeeSort } from "@/lib/office-analytics-metrics";
 import { FOLLOW_UP_COPY, FOLLOW_UP_STATES, type FollowUpState } from "@/lib/lead-followup";
 import { MEMBER_STATUS_LABEL, type MemberStatus } from "@/lib/member-status";
+import { DEMO_CARD_QR } from "./demo-card";
 
 // A replica of the REAL Office admin at /office/admin — same shell, same four
 // tabs (Team, Analytics, Contacts, Branding), same labels. Copied from:
@@ -47,7 +48,7 @@ import { MEMBER_STATUS_LABEL, type MemberStatus } from "@/lib/member-status";
 // Same demo identity as SAMPLE_DATA (card-templates/types.tsx): Alex Morgan
 // (Realtor®) owns the office; the team works under "Coastline Realty".
 const COMPANY = "Coastline Realty";
-const WEBSITE = "coastlinehomes.com";
+const WEBSITE = "coastline.example";
 
 // The Coastline mark (public/marketing/demo-logo.svg) on a navy plate, so it
 // reads on light AND dark templates — the bare mark is white-only.
@@ -79,13 +80,13 @@ type Person = {
 
 // Licensed stock headshots (free for commercial use, no attribution required).
 const PEOPLE: Person[] = [
-  { id: "alex", name: "Alex Morgan", title: "Realtor®", email: "alex@coastlinerealty.com", photo: "/marketing/team/person1.jpg", views: 1240, leads: 128, cards: 2, lastActive: "2 hours ago", status: "active", owner: true, unique: 846, scans: 418, contacts: 187, swiftlink: 312, card: "2 cards" },
-  { id: "sofia", name: "Sofia Reyes", title: "Senior Agent", email: "sofia@coastlinerealty.com", photo: "/marketing/team/person2.jpg", views: 903, leads: 94, cards: 1, lastActive: "Yesterday", status: "active", unique: 610, scans: 297, contacts: 131, swiftlink: 204, card: "Sofia Reyes" },
-  { id: "marcus", name: "Marcus Lee", title: "Agent", email: "marcus@coastlinerealty.com", photo: "/marketing/team/person3.jpg", views: 588, leads: 61, cards: 1, lastActive: "3 days ago", status: "active", unique: 402, scans: 176, contacts: 84, swiftlink: 131, card: "Marcus Lee" },
-  { id: "elena", name: "Elena Diaz", title: "Agent", email: "elena@coastlinerealty.com", photo: "/marketing/team/person4.jpg", views: 511, leads: 52, cards: 1, lastActive: "5 days ago", status: "active", unique: 355, scans: 150, contacts: 69, swiftlink: 98, card: "Elena Diaz" },
-  { id: "dana", name: "Dana Ruiz", title: "Marketing Lead", email: "dana@coastlinerealty.com", photo: "/marketing/team/person5.jpg", views: 96, leads: 4, cards: 1, lastActive: "3 weeks ago", status: "idle", unique: 71, scans: 9, contacts: 3, swiftlink: 12, card: "Dana Ruiz" },
+  { id: "alex", name: "Alex Morgan", title: "Realtor®", email: "alex@coastline.example", photo: "/marketing/team/person1.jpg", views: 1240, leads: 128, cards: 2, lastActive: "2 hours ago", status: "active", owner: true, unique: 846, scans: 418, contacts: 187, swiftlink: 312, card: "2 cards" },
+  { id: "sofia", name: "Sofia Reyes", title: "Senior Agent", email: "sofia@coastline.example", photo: "/marketing/team/person2.jpg", views: 903, leads: 94, cards: 1, lastActive: "Yesterday", status: "active", unique: 610, scans: 297, contacts: 131, swiftlink: 204, card: "Sofia Reyes" },
+  { id: "marcus", name: "Marcus Lee", title: "Agent", email: "marcus@coastline.example", photo: "/marketing/team/person3.jpg", views: 588, leads: 61, cards: 1, lastActive: "3 days ago", status: "active", unique: 402, scans: 176, contacts: 84, swiftlink: 131, card: "Marcus Lee" },
+  { id: "elena", name: "Elena Diaz", title: "Agent", email: "elena@coastline.example", photo: "/marketing/team/person4.jpg", views: 511, leads: 52, cards: 1, lastActive: "5 days ago", status: "active", unique: 355, scans: 150, contacts: 69, swiftlink: 98, card: "Elena Diaz" },
+  { id: "dana", name: "Dana Ruiz", title: "Marketing Lead", email: "dana@coastline.example", photo: "/marketing/team/person5.jpg", views: 96, leads: 4, cards: 1, lastActive: "3 weeks ago", status: "idle", unique: 71, scans: 9, contacts: 3, swiftlink: 12, card: "Dana Ruiz" },
 ];
-const INVITE = { name: "Priya Shah", email: "priya@coastlinerealty.com", sent: "Sep 12" };
+const INVITE = { name: "Priya Shah", email: "priya@coastline.example", sent: "Sep 12" };
 
 const sum = (f: (p: Person) => number) => PEOPLE.reduce((s, p) => s + f(p), 0);
 // The Team tab's numbers are all time (as in the real console); the fictional
@@ -97,20 +98,20 @@ const CONTACTS_ALL_TIME = allTime(sum((p) => p.leads));
 
 type Lead = { id: string; name: string; email: string | null; phone: string | null; by: string; followUp: FollowUpState; when: string };
 const LEADS: Lead[] = [
-  { id: "l1", name: "Sarah Chen", email: "sarah@acme.com", phone: "(415) 555-0126", by: "Sofia Reyes", followUp: "running", when: "2 hours ago" },
-  { id: "l2", name: "Marcus Webb", email: "m.webb@northgate.co", phone: null, by: "Alex Morgan", followUp: "none", when: "5 hours ago" },
-  { id: "l3", name: "Jordan Kim", email: "jordan.kim@vela.io", phone: "(415) 555-0173", by: "Marcus Lee", followUp: "running", when: "Yesterday" },
-  { id: "l4", name: "Rachel Owens", email: "rachel@brightpath.io", phone: "(512) 555-0180", by: "Elena Diaz", followUp: "done", when: "2 days ago" },
-  { id: "l5", name: "Tom Farrell", email: "tom@farrell.dev", phone: "(628) 555-0114", by: "Sofia Reyes", followUp: "paused", when: "3 days ago" },
-  { id: "l6", name: "Nina Patel", email: "nina.patel@gmail.com", phone: "(415) 555-0192", by: "Alex Morgan", followUp: "running", when: "4 days ago" },
+  { id: "l1", name: "Sarah Chen", email: "sarah@acme.example", phone: "(415) 555-0126", by: "Sofia Reyes", followUp: "running", when: "2 hours ago" },
+  { id: "l2", name: "Marcus Webb", email: "m.webb@northgate.example", phone: null, by: "Alex Morgan", followUp: "none", when: "5 hours ago" },
+  { id: "l3", name: "Jordan Kim", email: "jordan.kim@vela.example", phone: "(415) 555-0173", by: "Marcus Lee", followUp: "running", when: "Yesterday" },
+  { id: "l4", name: "Rachel Owens", email: "rachel@brightpath.example", phone: "(512) 555-0180", by: "Elena Diaz", followUp: "done", when: "2 days ago" },
+  { id: "l5", name: "Tom Farrell", email: "tom@farrell.example", phone: "(628) 555-0114", by: "Sofia Reyes", followUp: "paused", when: "3 days ago" },
+  { id: "l6", name: "Nina Patel", email: "nina.patel@email.example", phone: "(415) 555-0192", by: "Alex Morgan", followUp: "running", when: "4 days ago" },
   { id: "l7", name: "David Brooks", email: null, phone: "(650) 555-0147", by: "Marcus Lee", followUp: "none", when: "5 days ago" },
-  { id: "l8", name: "Grace Liu", email: "grace@harborlane.com", phone: "(415) 555-0135", by: "Alex Morgan", followUp: "done", when: "1 week ago" },
+  { id: "l8", name: "Grace Liu", email: "grace@harborlane.example", phone: "(415) 555-0135", by: "Alex Morgan", followUp: "done", when: "1 week ago" },
 ];
 const MORE_LEADS: Lead[] = [
-  { id: "l9", name: "Omar Haddad", email: "omar@haddad.co", phone: "(510) 555-0166", by: "Elena Diaz", followUp: "running", when: "1 week ago" },
-  { id: "l10", name: "Claire Novak", email: "claire.novak@outlook.com", phone: null, by: "Sofia Reyes", followUp: "done", when: "1 week ago" },
-  { id: "l11", name: "Ben Carter", email: "ben@cartercap.com", phone: "(415) 555-0108", by: "Dana Ruiz", followUp: "none", when: "2 weeks ago" },
-  { id: "l12", name: "Maya Singh", email: "maya.singh@gmail.com", phone: "(628) 555-0151", by: "Alex Morgan", followUp: "running", when: "2 weeks ago" },
+  { id: "l9", name: "Omar Haddad", email: "omar@haddad.example", phone: "(510) 555-0166", by: "Elena Diaz", followUp: "running", when: "1 week ago" },
+  { id: "l10", name: "Claire Novak", email: "claire.novak@email.example", phone: null, by: "Sofia Reyes", followUp: "done", when: "1 week ago" },
+  { id: "l11", name: "Ben Carter", email: "ben@cartercap.example", phone: "(415) 555-0108", by: "Dana Ruiz", followUp: "none", when: "2 weeks ago" },
+  { id: "l12", name: "Maya Singh", email: "maya.singh@email.example", phone: "(628) 555-0151", by: "Alex Morgan", followUp: "running", when: "2 weeks ago" },
 ];
 
 const FOLLOW_UP_TONE: Record<FollowUpState, string> = {
@@ -203,6 +204,17 @@ const searchCls = "flex-1 bg-gray-900 border border-gray-800 rounded-xl px-3.5 p
 
 // ── Team ────────────────────────────────────────────────────────────────────
 
+// A control that acts in the real Office console but not in this demo. Drawn
+// exactly like the button it stands for, but as a span: no focus, no hover, not
+// announced as a button. A demo button that looks live and then does nothing
+// reads as broken (audit 2026-12-23: Tour, + Add team member, Manage, Remind,
+// the drawer's actions, Export).
+function Pictured({ className, children }: { className: string; children: React.ReactNode }) {
+  const cls = className.split(/\s+/).filter((c) => c && !c.startsWith("hover:") && c !== "transition-colors");
+  const hasDisplay = cls.some((c) => /^(inline-flex|inline-block|flex|block|grid)$/.test(c));
+  return <span className={[...cls, hasDisplay ? "" : "inline-block", "cursor-default select-none"].filter(Boolean).join(" ")}>{children}</span>;
+}
+
 function TeamTab() {
   const [open, setOpen] = useState<Person | null>(null);
   const seatsUsed = PEOPLE.length + 1;
@@ -211,12 +223,12 @@ function TeamTab() {
   return (
     <div>
       <div className="mb-3">
-        <button type="button" className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-300 bg-purple-500/10 hover:bg-purple-500/15 border border-purple-500/25 rounded-full px-3 py-1.5 transition-colors shrink-0">
+        <Pictured className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-300 bg-purple-500/10 hover:bg-purple-500/15 border border-purple-500/25 rounded-full px-3 py-1.5 transition-colors shrink-0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-3.5 h-3.5">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m0 0a6 6 0 016 6c0 2-1 3-2 4s-1.5 2-1.5 3h-5c0-1-.5-2-1.5-3s-2-2-2-4a6 6 0 016-6z" />
           </svg>
           Tour
-        </button>
+        </Pictured>
       </div>
       <PageHead
         title="Your team"
@@ -227,9 +239,9 @@ function TeamTab() {
               <span className="text-gray-300 font-semibold tabular-nums">{seatsUsed} of {seatsPurchased}</span> seats in use
               <span className="tabular-nums"> · {seatsPurchased - seatsUsed} unused</span>
             </span>
-            <button type="button" className="bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold px-4 py-2 rounded-full transition-colors shrink-0">
+            <Pictured className="bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold px-4 py-2 rounded-full transition-colors shrink-0">
               + Add team member
-            </button>
+            </Pictured>
           </div>
         }
       />
@@ -304,8 +316,8 @@ function TeamTab() {
             <div className="col-span-6 @3xl:col-span-2"><StatusChip status="invite_sent" /></div>
             <div className="col-span-12 @3xl:col-span-2 flex @3xl:justify-end">
               <span className="inline-flex items-center gap-2 flex-wrap justify-end">
-                <button type="button" className="text-[0.6875rem] font-semibold text-purple-300 hover:text-purple-200 bg-purple-500/10 hover:bg-purple-500/15 px-2.5 py-1 rounded-full transition-colors">Remind</button>
-                <button type="button" className="text-[0.6875rem] font-semibold text-gray-300 hover:text-white bg-gray-800 hover:bg-gray-700 px-2.5 py-1 rounded-full transition-colors">Manage</button>
+                <Pictured className="text-[0.6875rem] font-semibold text-purple-300 hover:text-purple-200 bg-purple-500/10 hover:bg-purple-500/15 px-2.5 py-1 rounded-full transition-colors">Remind</Pictured>
+                <Pictured className="text-[0.6875rem] font-semibold text-gray-300 hover:text-white bg-gray-800 hover:bg-gray-700 px-2.5 py-1 rounded-full transition-colors">Manage</Pictured>
               </span>
             </div>
           </div>
@@ -330,6 +342,17 @@ function BigStat({ label, value, explainer }: { label: string; value: number; ex
 
 // TeamList's detail drawer, held inside the demo frame (absolute, not fixed).
 function PersonDrawer({ person, onClose }: { person: Person; onClose: () => void }) {
+  // Escape closes it and focus starts on Close, like the site's other popups
+  // (audit 2026-12-23: it could only be closed with the mouse).
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+  useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onCloseRef.current(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const action = "text-xs font-semibold text-gray-300 hover:text-white bg-gray-800 hover:bg-gray-700 px-3.5 py-2 rounded-full transition-colors";
   return (
     <div className="absolute inset-0 z-20 flex justify-end" role="dialog" aria-label={`${person.name} details`}>
@@ -344,7 +367,7 @@ function PersonDrawer({ person, onClose }: { person: Person; onClose: () => void
               <p className="text-gray-600 text-[0.6875rem] truncate">{person.email}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-gray-500 hover:text-white text-2xl leading-none px-1 shrink-0">×</button>
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="text-gray-500 hover:text-white text-2xl leading-none px-1 shrink-0">×</button>
         </div>
         <div className="mb-4"><StatusChip status={person.status} /></div>
         <p className="text-[0.625rem] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">All time</p>
@@ -365,10 +388,10 @@ function PersonDrawer({ person, onClose }: { person: Person; onClose: () => void
           Last active: <span className="text-gray-300">{person.lastActive}</span>
         </p>
         <div className="flex flex-wrap gap-2 mb-5">
-          <button type="button" className={action}>View live card ↗</button>
-          <button type="button" className={action}>Copy card link</button>
-          <button type="button" className={action}>Show QR code</button>
-          <button type="button" className={action}>Manage their cards</button>
+          <Pictured className={action}>View live card ↗</Pictured>
+          <Pictured className={action}>Copy card link</Pictured>
+          <Pictured className={action}>Show QR code</Pictured>
+          <Pictured className={action}>Manage their cards</Pictured>
         </div>
         {person.owner ? (
           <p className="text-[0.6875rem] text-gray-600 pt-4 border-t border-gray-800">
@@ -376,9 +399,9 @@ function PersonDrawer({ person, onClose }: { person: Person; onClose: () => void
           </p>
         ) : (
           <div className="pt-4 border-t border-gray-800">
-            <button type="button" className="text-xs font-semibold text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/15 px-3.5 py-2 rounded-full transition-colors">
+            <Pictured className="text-xs font-semibold text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/15 px-3.5 py-2 rounded-full transition-colors">
               Remove from team
-            </button>
+            </Pictured>
           </div>
         )}
       </aside>
@@ -471,9 +494,9 @@ function AnalyticsTab() {
       <p className="text-[0.6875rem] font-semibold text-gray-500 uppercase tracking-wider mb-2">Your team</p>
       <div className="flex flex-col @xl:flex-row gap-2.5 mb-4">
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by employee or card name…" aria-label="Search employees or cards" className={searchCls} />
-        <button type="button" className="text-xs font-semibold text-gray-300 hover:text-white bg-gray-800 hover:bg-gray-700 px-3.5 py-2.5 rounded-xl transition-colors text-center whitespace-nowrap">
+        <Pictured className="text-xs font-semibold text-gray-300 hover:text-white bg-gray-800 hover:bg-gray-700 px-3.5 py-2.5 rounded-xl transition-colors text-center whitespace-nowrap">
           Export CSV
-        </button>
+        </Pictured>
       </div>
       {rows.length === 0 ? (
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-10 text-center">
@@ -548,12 +571,12 @@ function LeadsTab() {
           {`Showing ${rows.length} of ${total.toLocaleString()} contacts`}
           {visible.length !== rows.length && ` · ${visible.length} match your filters`}
         </p>
-        <button type="button" className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-300 hover:text-white border border-gray-700 hover:border-gray-500 px-3 py-1.5 rounded-lg transition-colors">
+        <Pictured className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-300 hover:text-white border border-gray-700 hover:border-gray-500 px-3 py-1.5 rounded-lg transition-colors">
           <svg viewBox="0 0 16 16" fill="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
             <path fillRule="evenodd" d="M8 1a.75.75 0 01.75.75v6.19l1.22-1.22a.75.75 0 111.06 1.06l-2.5 2.5a.75.75 0 01-1.06 0l-2.5-2.5a.75.75 0 111.06-1.06l1.22 1.22V1.75A.75.75 0 018 1zM1.5 10.5a.75.75 0 01.75.75v1.5c0 .138.112.25.25.25h11a.25.25 0 00.25-.25v-1.5a.75.75 0 011.5 0v1.5A1.75 1.75 0 0113.5 14.5h-11A1.75 1.75 0 01.75 12.75v-1.5a.75.75 0 01.75-.75z" clipRule="evenodd" />
           </svg>
           Export all as CSV
-        </button>
+        </Pictured>
       </div>
 
       <div className="flex flex-col @xl:flex-row gap-2.5 mb-4">
@@ -698,7 +721,7 @@ function CardBranding() {
   const [website, setWebsite] = useState(WEBSITE);
   const [phone, setPhone] = useState("(415) 555-0100");
   const [fax, setFax] = useState("(415) 555-0101");
-  const [address, setAddress] = useState({ street: "1200 Ocean Ave", unit: "", city: "San Francisco", state: "CA", zip: "94122" });
+  const [address, setAddress] = useState({ street: "123 Example Street", unit: "", city: "San Francisco", state: "CA", zip: "" });
   const [template, setTemplate] = useState<string>("classic-pro");
   const [design, setDesign] = useState<TemplateStyle>({});
   const [lockTemplate, setLockTemplate] = useState(true);
@@ -713,12 +736,12 @@ function CardBranding() {
     title: "Sales Manager",
     company: company || "Your company",
     phone: phone || "(415) 555-0188",
-    email: "dana@" + (website ? website.replace(/^https?:\/\//, "").replace(/\/.*$/, "") : "company.com"),
+    email: "dana@" + (website ? website.replace(/^https?:\/\//, "").replace(/\/.*$/, "") : "yourcompany.example"),
     website: website || "",
     address: addrLine || undefined,
     initials: "DL",
     logoUrl,
-    cardUrl: "swiftcard.me/dana",
+    cardUrl: DEMO_CARD_QR,
     customization: { ...design, logoShape },
   });
 
@@ -783,7 +806,7 @@ function CardBranding() {
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-400 mb-1.5">Website</label>
-                <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="coastlinehomes.com" className={inputCls} />
+                <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="coastline.example" className={inputCls} />
               </div>
             </div>
 

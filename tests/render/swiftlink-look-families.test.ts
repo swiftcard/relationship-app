@@ -63,7 +63,7 @@ describe("the Glass family renders as glass", () => {
       await page.waitForTimeout(150);
       return await page.evaluate(() => {
         const sheet = document.querySelector(".sc-sl-sheet") as HTMLElement;
-        const name = sheet.querySelector("h1") as HTMLElement;
+        const name = sheet.querySelector("[data-sl-name]") as HTMLElement; // the name: h1 on the page, p when embedded
         const content = name.closest("div[class*='pb-9']") as HTMLElement;
         const cs = getComputedStyle(content);
         // The wash layer is the only full-bleed child carrying a gradient.

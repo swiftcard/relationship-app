@@ -401,7 +401,7 @@ export default function BillingManager() {
           {renewalLine ? `${renewalLine} · ` : ""}Renews {fmtDate(sub.currentPeriodEnd)}
         </p>
       )}
-      {!isPaid && <p className="text-xs text-gray-500 mb-4">Pro unlocks unlimited cards and contacts, text and AI-written follow-ups, custom card design, and full stats on who viewed your card.</p>}
+      {!isPaid && <p className="text-xs text-gray-500 mb-4">Pro unlocks unlimited cards, no monthly limit on new contacts, text and AI-written follow-ups, custom card design, and full stats on who viewed your card.</p>}
 
       {sub.paymentFailed && (
         <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-3">
@@ -674,7 +674,7 @@ function ChangePlanModal({ sub, onClose, onCancelInstead, onChanged }: {
       <div className="space-y-2.5">
         {/* Pro */}
         <PlanRow
-          name="Pro" price={proMo} desc="Unlimited everything, for one person."
+          name="Pro" price={proMo} desc="The full version, for one person."
           current={sub.plan === "pro" && onInterval}
           switchLabel={sub.plan === "pro" ? (interval === "annual" ? "Switch to annual" : "Switch to monthly") : undefined}
           busy={busy === "pro"}

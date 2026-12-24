@@ -5,7 +5,8 @@ import PhoneFrame, { StatusBar, phoneScreenWidth } from "@/components/PhoneFrame
 import CardScaler from "@/components/CardScaler";
 import InertPreview from "@/components/InertPreview";
 import ClassicPro from "@/components/card-templates/ClassicPro";
-import { SAMPLE_DATA, withoutSocials } from "@/components/card-templates/types";
+import { withoutSocials } from "@/components/card-templates/types";
+import { DEMO_CARD_QR, DEMO_CARD_URL, DEMO_SAMPLE, onDemoCard } from "./demo-card";
 
 // Two white-screen iPhones showing the ways to share a SwiftCard:
 //   1) Apple Wallet — the real PASS, credit cards tucked below
@@ -14,7 +15,7 @@ import { SAMPLE_DATA, withoutSocials } from "@/components/card-templates/types";
 // the QR modal; the pass face already carries the QR, so it said nothing the
 // Wallet phone doesn't — owner cut it 2026-08-14.)
 
-const CARD_URL = "https://swiftcard.me/alexmorgan";
+const CARD_URL = DEMO_CARD_URL;
 
 // The demo card, in the shape the pass generator reads. WalletPassFace derives
 // the colours and the band layout from this exactly as the real pass does, so
@@ -24,7 +25,7 @@ const PASS_CARD: WalletPassCard = {
   title: "Realtor®",
   company: "Coastline Realty",
   phone: "(415) 555-0188",
-  email: "alex@coastline.com",
+  email: "alex@coastline.example",
   // The same demo headshot the rest of the marketing site uses for Alex,
   // pre-cropped square on her face. The full-frame demo-girl.jpg centres on
   // her collar, so a circular crop of it cuts her chin off — real uploads come
@@ -37,7 +38,7 @@ const PASS_CARD: WalletPassCard = {
 
 // The card page sitting behind the share sheet, and the thumbnail inside it —
 // the real template with the site's demo identity.
-const PAGE_CARD = withoutSocials(SAMPLE_DATA);
+const PAGE_CARD = onDemoCard(withoutSocials(DEMO_SAMPLE));
 
 const TUCKED = [
   { grad: "linear-gradient(120deg,#1a1a2e,#3a3a5c)", tail: "2084", network: "VISA" },
@@ -192,7 +193,7 @@ export function ShareSheetScreen() {
           </InertPreview>
           <span className="min-w-0 flex-1">
             <span className="block text-slate-900 text-[0.6875rem] font-bold leading-tight truncate">Alex Morgan&apos;s SwiftCard</span>
-            <span className="block text-slate-400 text-[0.5625rem] truncate">swiftcard.me/alexmorgan</span>
+            <span className="block text-slate-400 text-[0.5625rem] truncate">{DEMO_CARD_QR}</span>
             <span className="block text-[#007AFF] text-[0.5625rem] font-medium mt-0.5">Options ›</span>
           </span>
           <span className="w-[18px] h-[18px] rounded-full bg-slate-200/90 grid place-items-center text-slate-500 shrink-0" aria-hidden="true">

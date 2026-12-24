@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Eyebrow from "@/components/site/Eyebrow";
+import { marketingShare } from "@/lib/share-meta";
 import SiteNav from "@/components/site/SiteNav";
-import SiteFooterMini from "@/components/site/SiteFooterMini";
-import ScrollProgress from "@/components/ScrollProgress";
-import ScrollReveal from "@/components/ScrollReveal";
+import SiteFooter from "@/components/site/SiteFooter";
 import NativeHidden from "@/components/NativeHidden";
-import HomeHeadingReveal from "@/components/site/HomeHeadingReveal";
+import { ClosingCta, Section, SectionHeader, TextLink } from "@/components/site/paper";
 import { integrationNames } from "@/components/site/integration-brands";
 import { PLAY_STORE_URL } from "@/lib/app-store";
 import { PLAN_LIMITS, PLAN_PRICES, TRIAL_DAYS } from "@/lib/plan";
+import { META } from "@/lib/template-style-presets";
 import { jsonLdScript } from "@/lib/brand";
 import "@/app/home.css";
 
@@ -29,9 +27,17 @@ import "@/app/home.css";
 // from the product. Pricing answers ride inside NativeHidden (App Review
 // 3.1.1: the iOS shell must not show our pricing). The same array feeds the
 // FAQPage JSON-LD, one source.
+//
+// 2026-12 redesign (step 12): on plain paper, and every answer re-checked
+// against plan-content's PLAN_FEATURES and the knowledge base. Follow-up is
+// switched on per contact; texts and AI are Pro; your own colors are Pro;
+// named viewers are only people who shared their details; NFC cards from
+// other brands work only when their maker hasn't locked them; no reply time.
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://swiftcard.me";
 const SRC = "faq_page"; // registered SIGNUP_SOURCE — keeps this page's conversions separable
+
+const TEMPLATE_COUNT = Object.keys(META).length;
 
 const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 const PRO_MONTHLY = usd(PLAN_PRICES.PRO_MONTHLY_CENTS);
@@ -41,14 +47,13 @@ const OFFICE_SEAT = usd(PLAN_PRICES.OFFICE_MONTHLY_PER_SEAT_CENTS);
 export const metadata: Metadata = {
   title: "SwiftCard FAQ: Android, Pricing, NFC, Follow-Up and More",
   description:
-    "Straight answers about SwiftCard: does it work on Android, is it free, do recipients need an app, how lead capture and automatic follow-up work, and what Pro adds.",
+    "Straight answers about SwiftCard: does it work on Android, is it free, do recipients need an app, how lead capture and follow-up work, and what Pro adds.",
   alternates: { canonical: `${APP_URL}/faq` },
-  openGraph: {
+  ...marketingShare({
     title: "SwiftCard: frequently asked questions",
     description: "Does it work on Android? Is it free? Do they need an app? How does follow-up work? Every answer, in one place.",
-    url: `${APP_URL}/faq`,
-    siteName: "SwiftCard",
-  },
+    path: "/faq",
+  }),
 };
 
 type Faq = { q: string; a: string; pricing?: true };
@@ -64,7 +69,7 @@ const GROUPS: Group[] = [
     items: [
       {
         q: "What is SwiftCard?",
-        a: "SwiftCard is a digital business card that does the follow-up. You build one card, share it by QR code, link, NFC tap, Apple Wallet or Apple Watch, and the person you meet saves your contact in one tap and can share theirs back. Every new contact lands in your built-in CRM, and SwiftCard can send the follow-up email and text for you.",
+        a: "SwiftCard is a digital business card that helps you follow up. You build a card and share it by QR code, link, NFC tap, Apple Wallet or Apple Watch. The person you meet saves your contact in one tap and can share theirs back. Every new contact lands in your contacts list, and when you switch follow-up on for a contact, SwiftCard sends the follow-up email for you (and texts, on Pro).",
       },
       {
         q: "Does SwiftCard work on Android?",
@@ -80,12 +85,12 @@ const GROUPS: Group[] = [
       },
       {
         q: "Is SwiftCard free?",
-        a: `Yes, there is a free plan with no time limit. It includes ${PLAN_LIMITS.FREE_CARD_LIMIT} digital business card, all the card designs, QR, link and NFC sharing, Apple Wallet, your Swift Links page with ${PLAN_LIMITS.FREE_MAX_LINKS} extra links, the Swift Signature email signature, a contacts list with notes, automatic follow-up emails you can switch on for any contact, and basic stats. On Free, you can save up to ${PLAN_LIMITS.FREE_LEADS_PER_MONTH} new contacts a month.`,
+        a: `Yes, there is a free plan with no time limit. It includes ${PLAN_LIMITS.FREE_CARD_LIMIT} digital business card, all ${TEMPLATE_COUNT} card designs, QR, link and NFC sharing, Apple Wallet, your Swift Links page with ${PLAN_LIMITS.FREE_MAX_LINKS} extra links, the Swift Signature email signature, a contacts list with notes, automatic follow-up emails you can switch on for any contact, and basic stats. On Free, you can save up to ${PLAN_LIMITS.FREE_LEADS_PER_MONTH} new contacts a month.`,
         pricing: true,
       },
       {
         q: "How much does SwiftCard Pro cost?",
-        a: `Pro is ${PRO_MONTHLY} a month or ${PRO_ANNUAL} a year, with a ${TRIAL_DAYS}-day free trial and no contract. Pro removes the limits: unlimited cards and contacts, follow-up by text message as well as email, AI-written follow-ups, the AI card designer, the paper business card scanner, custom designs and colors, viewer locations and full view history. Subscriptions bought on iPhone are billed and canceled through Apple.`,
+        a: `Pro is ${PRO_MONTHLY} a month or ${PRO_ANNUAL} a year, with a ${TRIAL_DAYS}-day free trial and no contract. Pro lifts the Free plan's limits on cards, contacts and links, and adds follow-up by text message as well as email, AI-written follow-ups, the AI card designer, the paper business card scanner, your own colors, the cities your views come from, and who viewed your card when they've shared their details with you. Subscriptions bought on iPhone are billed and canceled through Apple.`,
         pricing: true,
       },
       {
@@ -104,11 +109,11 @@ const GROUPS: Group[] = [
       },
       {
         q: "Do I need to buy an NFC card?",
-        a: "No. QR, link and Apple Wallet need nothing extra. If you want tap-to-share, SwiftCard writes your card link to any blank NFC tag or card, which costs a few dollars online. There is no SwiftCard-branded hardware to buy.",
+        a: "No. QR, link and Apple Wallet need nothing extra. If you want tap-to-share, put your card link on a blank NFC tag or card. On Android, Chrome writes it from your dashboard: Other ways to share, then NFC card, then \"Write to a tag\". On iPhone, use a free NFC writing app such as NFC Tools. There is no SwiftCard-branded hardware to buy.",
       },
       {
-        q: "Can I use SwiftCard with an NFC card I already own from Popl, Blinq, Dot or another brand?",
-        a: "Yes. NFC cards store a link, and SwiftCard can write your new card link to the tag you already have. After that, a tap opens your SwiftCard.",
+        q: "Can I use SwiftCard with an NFC card I already own from another brand?",
+        a: "Often, yes. An NFC card stores a link. If its maker hasn't locked it, you can write your SwiftCard link over the old one, and after that a tap opens your SwiftCard. Some brands lock their cards so only their own app can change them, and those can't be rewritten.",
       },
       {
         q: "What happens when someone taps or scans my card?",
@@ -125,15 +130,15 @@ const GROUPS: Group[] = [
     items: [
       {
         q: "How does lead capture work?",
-        a: "Every card has a share-back form. When someone fills it in, they land in your contacts with the time, the source of the share and any notes you add. You get a notification the moment it happens.",
+        a: "Every card has a share-back form. When someone fills it in, they land in your contacts with the time, the source of the share and any notes you add. You get a notification when it happens.",
       },
       {
         q: "Does SwiftCard follow up automatically?",
-        a: "Yes. Switch follow-up on for a contact and SwiftCard sends the email for you on schedule. On Pro, follow-ups also go by text message, AI writes the message for each contact, and replies come back into the same thread. Texts are sent from a registered sender and honor STOP.",
+        a: "Yes, once you switch it on. Turn follow-up on for a contact and SwiftCard sends the email for you on schedule. On Pro, follow-ups also go by text message and AI writes the message for each contact. A text reply shows in that contact's Conversation tab and pauses the follow-ups still waiting, so nobody who has answered gets an automatic message. Texts come from SwiftCard's number, signed with your name, and a STOP reply stops them.",
       },
       {
         q: "Will I know when someone views my card?",
-        a: "Yes. You get a notification when your card or your Swift Links page is viewed, with the source of the view. Repeat opens within a session are counted once, and crawler traffic is filtered out. Pro adds viewer cities and the full view history.",
+        a: "Yes. You get a notification when your card or your Swift Links page is viewed, with the source of the view. Repeat opens within 30 minutes count once, and bot traffic is filtered out. Pro adds the cities your views come from, and who viewed your card when they've shared their details with you.",
       },
       {
         q: "Which CRMs does SwiftCard integrate with?",
@@ -147,11 +152,11 @@ const GROUPS: Group[] = [
     items: [
       {
         q: "Can I design my own card?",
-        a: "Every plan includes the designer templates with your photo, logo and colors. Pro adds the AI card designer: give it your headshot, logo and colors, or a photo of the paper card you already have, and it rebuilds the design with your details. Pro also unlocks premium finishes and photo or video backgrounds.",
+        a: `Every plan includes all ${TEMPLATE_COUNT} designer templates with your photo and logo. Pro adds the AI card designer: give it your headshot, logo and colors, or a photo of a card you like, and it redraws the design with your details. Pro also adds your own colors, premium finishes and photo or video backgrounds.`,
       },
       {
         q: "Does SwiftCard have a link-in-bio page?",
-        a: "Yes. Swift Links is a link-in-bio page backed by your card. It counts every visit, names its source, and has a Connect button so visitors can save your contact and share theirs back. It is included on the free plan.",
+        a: `Yes. Swift Links is a link-in-bio page that comes with your card. It counts visits, shows where they came from, and has a Connect button so visitors can share their details with you. It's on the free plan with all your socials and ${PLAN_LIMITS.FREE_MAX_LINKS} extra links.`,
       },
       {
         q: "Is there a plan for teams and offices?",
@@ -171,35 +176,30 @@ export default function FaqPage() {
     mainEntity: ALL.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
   };
   return (
-    <main className="hp sc-canvas-white min-h-screen bg-cream flex flex-col">
+    <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqJsonLd) }} />
-      <ScrollProgress />
-      <ScrollReveal />
-      <HomeHeadingReveal />
       <SiteNav />
 
-      <section className="hp-page-hero text-center px-5 sm:px-6 pt-28 sm:pt-36 pb-12">
-        <div className="relative" data-hp-head>
-          <div className="mb-4"><Eyebrow dark={false}>FAQ</Eyebrow></div>
-          <h1 className="rd-display text-[clamp(2.1rem,4.4vw,3rem)] text-slate-900 mb-4 max-w-2xl mx-auto [text-wrap:balance]">Frequently asked questions</h1>
-          <p className="hp-lede max-w-xl mx-auto">
-            Straight answers about how SwiftCard works, what is free, and what happens after someone taps your card.
-          </p>
-        </div>
-      </section>
+      <main className="hp overflow-clip">
+        <div className="mk">
+          <Section labelledBy="faq-title" className="pt-28 sm:pt-36">
+            <SectionHeader as="h1" id="faq-title" label="FAQ" title="Frequently asked questions" lede="Straight answers about how SwiftCard works, what's free, and what happens after someone taps your card." />
+          </Section>
 
-      <div className="hp-soft flex-1">
-        <div className="max-w-2xl mx-auto w-full px-5 sm:px-6 pt-10 pb-16">
-          {GROUPS.map((g) => {
-            const section = (
-              <section key={g.label} className="mb-12" aria-label={g.label}>
-                <div className="mb-5"><Eyebrow dark={false}>{g.label}</Eyebrow></div>
-                <div className="flex flex-col gap-4">
+          {/* One section per group. Every question is an h2 with its answer
+              in plain text under it (SEO audit 2026-10-14), so the group's
+              name is a label that names the landmark, not another heading. */}
+          {GROUPS.map((g, i) => {
+            const id = `faq-${g.label.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+            return (
+              <Section key={g.label} id={id} tone={i % 2 === 0 ? "paper-2" : "paper"} labelledBy={`${id}-label`}>
+                <p id={`${id}-label`} className="mk-label">{g.label}</p>
+                <div className="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-2">
                   {g.items.map((f) => {
                     const block = (
-                      <article key={f.q} className="rd-card-l px-6 py-5">
-                        <h2 className="text-slate-900 font-semibold text-[1.0625rem] leading-snug [text-wrap:balance]">{f.q}</h2>
-                        <p className="text-ink-muted text-[0.9375rem] mt-2.5 leading-relaxed">{f.a}</p>
+                      <article key={f.q}>
+                        <h2 className="mk-h4">{f.q}</h2>
+                        <p className="mk-body mt-2">{f.a}</p>
                       </article>
                     );
                     // Pricing answers are hidden inside the iOS shell (3.1.1);
@@ -207,36 +207,32 @@ export default function FaqPage() {
                     return f.pricing ? <NativeHidden key={f.q}>{block}</NativeHidden> : block;
                   })}
                 </div>
-              </section>
+              </Section>
             );
-            return section;
           })}
 
-          <div className="text-center mt-4">
-            <Link href={`/cards/new?src=${SRC}`} className="rd-btn rd-btn-primary rd-btn-lg">
-              Create your free card →
-            </Link>
-            <p className="text-slate-500 text-[0.875rem] mt-5">
-              Something not answered here? <Link href="/contact" className="text-brand underline underline-offset-2">Ask a real person</Link>. We reply within 24 hours.
-            </p>
-          </div>
+          <Section id="more" labelledBy="more-title">
+            <SectionHeader id="more-title" label="Keep exploring" title="Something not answered here?" lede="Write to us with the contact form, or email hello@swiftcard.me." />
+            <ul className="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+              <li><TextLink href="/contact">Contact us</TextLink></li>
+              {/* Pricing is a link to our prices: hidden in the iOS shell (3.1.1). */}
+              <NativeHidden><li><TextLink href="/pricing">Pricing</TextLink></li></NativeHidden>
+              <li><TextLink href="/compare">Compare alternatives</TextLink></li>
+              <li><TextLink href="/products/lead-capture">Lead capture</TextLink></li>
+              <li><TextLink href="/products/wallet">Apple Wallet</TextLink></li>
+              <li><TextLink href="/download" prefetch={false}>Get the app</TextLink></li>
+            </ul>
+          </Section>
+
+          <ClosingCta
+            title="Start with a free card."
+            body="Build your card, share it, and keep everyone you meet in one list."
+            action={{ href: `/cards/new?src=${SRC}`, label: "Create your free card" }}
+          />
         </div>
-      </div>
+      </main>
 
-      <div className="hp-soft">
-        <section className="max-w-2xl mx-auto w-full px-5 sm:px-6 pb-16 text-center">
-          <div className="mb-3"><Eyebrow dark={false}>Keep exploring</Eyebrow></div>
-          <div className="flex flex-wrap justify-center gap-2">
-            <Link href="/pricing" className="text-[0.8125rem] text-slate-600 hover:text-slate-900 hover:border-slate-300 rounded-full px-3.5 py-1.5 bg-white border border-slate-200 transition-colors">Pricing</Link>
-            <Link href="/compare" className="text-[0.8125rem] text-slate-600 hover:text-slate-900 hover:border-slate-300 rounded-full px-3.5 py-1.5 bg-white border border-slate-200 transition-colors">Compare alternatives</Link>
-            <Link href="/products/lead-capture" className="text-[0.8125rem] text-slate-600 hover:text-slate-900 hover:border-slate-300 rounded-full px-3.5 py-1.5 bg-white border border-slate-200 transition-colors">Lead capture</Link>
-            <Link href="/products/wallet" className="text-[0.8125rem] text-slate-600 hover:text-slate-900 hover:border-slate-300 rounded-full px-3.5 py-1.5 bg-white border border-slate-200 transition-colors">Apple Wallet</Link>
-            <Link href="/download" className="text-[0.8125rem] text-slate-600 hover:text-slate-900 hover:border-slate-300 rounded-full px-3.5 py-1.5 bg-white border border-slate-200 transition-colors">Get the app</Link>
-          </div>
-        </section>
-      </div>
-
-      <SiteFooterMini />
-    </main>
+      <SiteFooter />
+    </div>
   );
 }

@@ -2,8 +2,8 @@
 
 import SocialLinkIntercept from "@/components/SocialLinkIntercept";
 import CardActionLinks from "@/components/CardActionLinks";
-import { SAMPLE_DATA } from "@/components/card-templates/types";
 import { buildConnectLinks } from "@/lib/social-url";
+import { DEMO_CARD_SLUG, DEMO_SAMPLE } from "./demo-card";
 
 // The card page's "Swift Links" box, as the marketing mockups show it.
 //
@@ -22,16 +22,16 @@ import { buildConnectLinks } from "@/lib/social-url";
 // (SocialLinkIntercept's "rail", CardActionLinks) are the live components,
 // not copies, so a change there lands here for free.
 
-const FIRST = SAMPLE_DATA.name.split(" ")[0];
+const FIRST = DEMO_SAMPLE.name.split(" ")[0];
 
 // The same connect links the live card builds (website + socials). "rail"
 // splits them itself: the website becomes a capsule, the socials become discs.
 const CONNECT_LINKS = buildConnectLinks({
-  website: SAMPLE_DATA.website,
-  linkedin: SAMPLE_DATA.linkedin,
-  instagram: SAMPLE_DATA.instagram,
-  tiktok: SAMPLE_DATA.tiktok,
-  twitter: SAMPLE_DATA.twitter,
+  website: DEMO_SAMPLE.website,
+  linkedin: DEMO_SAMPLE.linkedin,
+  instagram: DEMO_SAMPLE.instagram,
+  tiktok: DEMO_SAMPLE.tiktok,
+  twitter: DEMO_SAMPLE.twitter,
 });
 
 // Bio and links match the live demo card (/demo-realty) so the marketing
@@ -43,8 +43,8 @@ const BIO = "Bay Area homes, from first tour to closing day. Let's find yours.";
 // LinkedIn" came back as "Connect on Link…", which reads as a bug in a mockup
 // even though it is the real component behaving correctly.
 const ACTION_LINKS = [
-  { label: "Book a viewing", url: "https://coastlinehomes.com" },
-  { label: "Current listings", url: "https://coastlinehomes.com" },
+  { label: "Book a viewing", url: "https://coastline.example" },
+  { label: "Current listings", url: "https://coastline.example" },
   { label: "Client reviews", url: "https://linkedin.com/in/alexmorgan" },
 ];
 
@@ -66,22 +66,23 @@ export default function DemoSwiftLinks({ compact = true }: { compact?: boolean }
 
       <div className={compact ? "my-3" : "my-4"}>{RULE}</div>
 
-      <div style={{ pointerEvents: "none" }}>
+      <div inert style={{ pointerEvents: "none" }}>
         <SocialLinkIntercept
           links={CONNECT_LINKS}
-          cardOwner="alexmorgan"
+          cardOwner={DEMO_CARD_SLUG}
           ownerFirstName={FIRST}
           variant="rail"
-          // A marketing mock is not a visitor on a card. pointerEvents:none
-          // above already makes these untappable, but that is a style someone
-          // could remove while redesigning; this says it in the contract.
+          // A marketing mock is not a visitor on a card. `inert` above makes
+          // these untappable and keeps them out of the Tab order, but that is
+          // markup someone could remove while redesigning; this says it in
+          // the contract.
           suppressTracking
         />
       </div>
 
       <div className={compact ? "my-3" : "my-4"}>{RULE}</div>
 
-      <div style={{ pointerEvents: "none" }}>
+      <div inert style={{ pointerEvents: "none" }}>
         <CardActionLinks links={ACTION_LINKS} />
       </div>
     </>

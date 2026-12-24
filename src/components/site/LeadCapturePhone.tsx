@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import CardScaler from "@/components/CardScaler";
 import PhotoFirst from "@/components/card-templates/PhotoFirst";
-import { SAMPLE_DATA, withoutSocials } from "@/components/card-templates/types";
+import { withoutSocials } from "@/components/card-templates/types";
 import type { CardData } from "@/components/card-templates/types";
 import ShareButton from "@/components/ShareButton";
 import DemoSwiftLinks from "./DemoSwiftLinks";
 import { cardPageTheme } from "@/lib/card-page-theme";
 import PhoneFrame, { StatusBar, phoneScreenWidth } from "@/components/PhoneFrame";
+import { DEMO_CARD_URL, DEMO_HEADSHOT_SMALL, DEMO_SAMPLE, onDemoCard } from "./demo-card";
 
 // The lead-capture page phone: the REAL card-open experience exactly as a
 // visitor sees it when they open a SwiftCard link — the real card template plus
@@ -19,9 +20,9 @@ import PhoneFrame, { StatusBar, phoneScreenWidth } from "@/components/PhoneFrame
 // network); everything else is display-only. Nothing here ever counts as real
 // traffic.
 
-const CARD: CardData = { ...withoutSocials(SAMPLE_DATA), photoUrl: "/marketing/demo-girl.jpg" };
-const FIRST = SAMPLE_DATA.name.split(" ")[0];
-const DEMO_URL = "https://swiftcard.me/alexmorgan";
+const CARD: CardData = onDemoCard({ ...withoutSocials(DEMO_SAMPLE), photoUrl: DEMO_HEADSHOT_SMALL });
+const FIRST = DEMO_SAMPLE.name.split(" ")[0];
+const DEMO_URL = DEMO_CARD_URL;
 
 // The live page borrows the card's palette — same derivation, same wash.
 const THEME = cardPageTheme(null, "photo-first");
@@ -29,15 +30,17 @@ const THEME = cardPageTheme(null, "photo-first");
 const Panel = "w-full rounded-2xl p-4 shadow-sm";
 const panelStyle = { background: "#fff", border: "1px solid #E4DDD4" } as const;
 
-function LinkExperience() {
+function LinkExperience({ shareRef }: { shareRef?: RefObject<HTMLDivElement | null> }) {
   const [saved, setSaved] = useState(false);
   const [shared, setShared] = useState(false);
 
   return (
     <div className="px-4 pt-2 pb-8" style={{ background: THEME.pageBackground, ["--sc-accent" as string]: THEME.accent, ["--sc-accent-text" as string]: THEME.accentText }}>
       <div className="mx-auto max-w-[300px] flex flex-col gap-4">
-        {/* The real card template — contact links are display-only in the demo */}
-        <div className="rounded-2xl overflow-hidden" style={{ pointerEvents: "none" }}>
+        {/* The real card template. Inert, not only pointer-events:none: the
+            template renders real tel:/mailto:/https: links for a person who
+            doesn't exist, and pointer-events alone left them in the Tab order. */}
+        <div inert className="rounded-2xl overflow-hidden" style={{ pointerEvents: "none" }}>
           <CardScaler><PhotoFirst data={CARD} /></CardScaler>
         </div>
 
@@ -66,7 +69,7 @@ function LinkExperience() {
         </div>
 
         {/* Share your info back (the lead-capture handshake) */}
-        <div className={Panel} style={panelStyle}>
+        <div ref={shareRef} className={Panel} style={panelStyle}>
           <p className="text-slate-900 font-bold text-[0.8125rem] tracking-tight mb-2">Share your info with {FIRST}</p>
           {shared ? (
             <div className="py-3 text-center">
@@ -106,20 +109,74 @@ function LinkExperience() {
             "Show QR Code" control was removed from the card page: a sharer's
             tool sitting in a viewer's flow). */}
         <div className={Panel} style={panelStyle}>
-          <ShareButton url={DEMO_URL} text={`Connect with ${FIRST} and save their contact instantly.`} label="Share this card" warm={false} />
+          <ShareButton url={DEMO_URL} text={`Connect with ${FIRST} and save their contact.`} label="Share this card" warm={false} />
         </div>
       </div>
     </div>
   );
 }
 
-export default function LeadCapturePhone() {
+export default function LeadCapturePhone({
+  caption = true,
+  startAt = "top",
+}: {
+  /** The "Exactly what they see" line above the phone. Off where the page
+   *  labels the phone itself (the homepage's frame caption). */
+  caption?: boolean;
+  /** Where the phone's screen starts. "share" opens it on the "Share your info"
+   *  form, for a section about getting their details back (the homepage). */
+  startAt?: "top" | "share";
+} = {}) {
+  const screenRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const shareRef = useRef<HTMLDivElement>(null);
+
+  // Scroll the phone's own screen (never the page) so the form sits near its
+  // top. The card above it is measured after mount (CardScaler), which moves
+  // the form, so this re-aims while that settles and stops for good the moment
+  // the visitor touches the phone.
+  useEffect(() => {
+    if (startAt !== "share") return;
+    const screen = screenRef.current, form = shareRef.current, bar = barRef.current;
+    if (!screen || !form || !bar) return;
+    let done = false;
+    // Just under the status bar, which stays put while the page scrolls. The
+    // page is short, so the screen often stops at its end with the form lower
+    // than that, and the edge of the bar then cuts through whatever row is
+    // there (the social icons, leaving 1px slivers). So: if a row straddles
+    // the bar's edge, scroll back until it shows whole, with the cut in the
+    // gap above it.
+    const aim = () => {
+      if (done) return;
+      screen.scrollTop += form.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 12;
+      const cut = bar.getBoundingClientRect().bottom;
+      const boxes = [...(bar.nextElementSibling?.querySelectorAll("*") ?? [])]
+        .map((e) => e.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.height > 0);
+      const across = boxes.filter((r) => r.top < cut - 0.5 && r.bottom > cut + 0.5 && r.height < 120);
+      if (!across.length) return;
+      const rowTop = Math.min(...across.map((r) => r.top));
+      const above = boxes.filter((r) => r.bottom <= rowTop + 0.5).map((r) => r.bottom);
+      const gapMid = above.length ? (Math.max(...above) + rowTop) / 2 : rowTop - 6;
+      screen.scrollTop -= cut - gapMid;
+    };
+    const stop = () => { done = true; ro.disconnect(); };
+    const ro = new ResizeObserver(aim);
+    ro.observe(form.parentElement ?? form);
+    aim();
+    const give = window.setTimeout(stop, 1500);
+    screen.addEventListener("pointerdown", stop, { once: true });
+    screen.addEventListener("wheel", stop, { once: true, passive: true });
+    screen.addEventListener("touchstart", stop, { once: true, passive: true });
+    return () => { window.clearTimeout(give); stop(); };
+  }, [startAt]);
+
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="flex items-center gap-1.5 text-white/45 text-[0.75rem] font-medium">
+      {caption && <div className="flex items-center gap-1.5 text-white/45 text-[0.75rem] font-medium">
         <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M12 5v14M12 19l-4-4M12 19l4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
         Exactly what they see when they open your card
-      </div>
+      </div>}
       {/* One shared iPhone for the whole site — see components/PhoneFrame.
           650, not 600. The screen is a scrolling viewport over a ~1190px card
           page, so where it cuts is a choice — and it should cut on a boundary,
@@ -128,9 +185,16 @@ export default function LeadCapturePhone() {
           Swift Links row, with the next one peeking so the page reads as
           scrollable; the share form is the next thing a scroll reveals. */}
       <PhoneFrame width={300} statusBar={false} screenStyle={{ height: 650, background: "#FAF7F2" }}>
-        <div className="absolute inset-0 overflow-y-auto rd-scrollbar-none">
-          <StatusBar width={phoneScreenWidth(300)} />
-          <LinkExperience />
+        <div ref={screenRef} className="absolute inset-0 overflow-y-auto rd-scrollbar-none">
+          {/* Stays at the top while the page scrolls under it, as Safari's
+              does, in the colour of the page where the screen opens: the
+              wash's first stop at the top, plain paper down at the share form
+              (the wash is gone by 420px). Scrolled with the page, the
+              homepage's view put the social icons under the Dynamic Island. */}
+          <div ref={barRef} data-status-bar className="sticky top-0 z-[25]" style={{ background: startAt === "share" ? "#FAF7F2" : `color-mix(in srgb, ${THEME.accent} 10%, #FAF7F2)` }}>
+            <StatusBar width={phoneScreenWidth(300)} />
+          </div>
+          <LinkExperience shareRef={shareRef} />
         </div>
       </PhoneFrame>
     </div>

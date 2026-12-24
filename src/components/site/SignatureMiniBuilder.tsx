@@ -75,7 +75,7 @@ export default function SignatureMiniBuilder({ linkedinEnabled = false }: { link
     title: sketch.title || "Your Title",
     company: sketch.company || "Your Company",
     phone: sketch.phone || "(555) 000-0000",
-    email: sketch.email || "you@email.com",
+    email: sketch.email || "you@email.example",
     website: sketch.website,
     address: "",
     initials: (sketch.name || "Y")[0].toUpperCase(),
@@ -126,9 +126,9 @@ export default function SignatureMiniBuilder({ linkedinEnabled = false }: { link
       subtitle: "These sit inside the card so anyone can reach you in one tap.",
       content: (
         <>
-          <Field label="Email" type="email" placeholder="alex@morganandco.com" value={sketch.email} onChange={(e) => patch({ email: e.target.value })} autoFocus />
+          <Field label="Email" type="email" placeholder="alex@morganco.example" value={sketch.email} onChange={(e) => patch({ email: e.target.value })} autoFocus />
           <Field label="Phone" type="tel" placeholder="(555) 123-4567" value={sketch.phone} onChange={(e) => patch({ phone: e.target.value })} />
-          <Field label="Website" placeholder="morganco.com" value={sketch.website} onChange={(e) => patch({ website: e.target.value })} />
+          <Field label="Website" placeholder="morganco.example" value={sketch.website} onChange={(e) => patch({ website: e.target.value })} />
         </>
       ),
     },
@@ -139,7 +139,7 @@ export default function SignatureMiniBuilder({ linkedinEnabled = false }: { link
         <div className="space-y-5">
           <div>
             <ImageUpload guest field="photo" shape="circle" currentUrl={sketch.headshot} label="Headshot" adjustKey={photoAdjustKey} onUploaded={(u) => patch({ headshot: u || null })} />
-            <ProfilePhotoSuggest guest email={sketch.email} linkedinEnabled={linkedinEnabled} returnTo="/?builder=signature" scope="builder:signature" beforeLeave={holdForHop} onConfirm={(u) => patch({ headshot: u })} />
+            <ProfilePhotoSuggest guest email={sketch.email} linkedinEnabled={linkedinEnabled} returnTo="/products/email-signatures?builder=signature" scope="builder:signature" beforeLeave={holdForHop} onConfirm={(u) => patch({ headshot: u })} />
           </div>
           <div>
             <ImageUpload guest field="logo" shape="square" currentUrl={sketch.logo} label="Company logo" onUploaded={(u) => patch({ logo: u || null })} />
@@ -186,16 +186,21 @@ export default function SignatureMiniBuilder({ linkedinEnabled = false }: { link
 
   return (
     <>
-      <div className="flex justify-center mt-8" data-reveal="fade">
-        <button
-          ref={triggerRef}
-          type="button"
-          onClick={() => { reset(); setStep(0); setOpen(true); }}
-          className="rd-btn rd-btn-primary rd-btn-lg"
-        >
-          See how your Swift Signature would look
-        </button>
-      </div>
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => { reset(); setStep(0); setOpen(true); }}
+        // The paper secondary button (app/marketing.css): since the 2026-12
+        // redesign this sits beside "Create your free Swift Signature" on
+        // /products/email-signatures, its only page.
+        className="mk-btn mk-btn-secondary mk-btn-lg"
+        // At 390px this label needs 360px inside a 350px button, so it was
+        // cut off (audit 2026-12-23). It wraps to two lines on a phone and
+        // stays one line wherever it fits (.mk-btn wraps too; kept explicit).
+        style={{ whiteSpace: "normal", lineHeight: 1.25, textAlign: "center" }}
+      >
+        See how your Swift Signature would look
+      </button>
 
       <MiniBuilderModal
         open={open}

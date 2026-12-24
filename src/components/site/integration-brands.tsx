@@ -90,9 +90,9 @@ export const INTEGRATIONS: IntegrationBrand[] = [
   },
   {
     name: "Zapier",
-    short: "6,000+ apps",
+    short: "No-code Zaps",
     blurb:
-      "Connect SwiftCard to 6,000+ apps with a no-code Zap. Send a Slack ping, add a Notion row, or kick off an email sequence the moment a lead comes in.",
+      "Connect SwiftCard to thousands of other apps with a no-code Zap. Send a Slack ping, add a Notion row, or kick off an email sequence the moment a lead comes in.",
     logo: (
       <svg viewBox="0 0 24 24" className="w-full h-full" fill="none" stroke="#FF4F00" strokeWidth={3.2} strokeLinecap="round" aria-hidden="true">
         <path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5" />

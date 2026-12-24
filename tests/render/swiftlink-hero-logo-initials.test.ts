@@ -67,7 +67,7 @@ describe("the Swift Links page header — logo and initials", () => {
       );
       await page.waitForTimeout(150);
       return await page.evaluate(() => {
-        const name = document.querySelector("h1") as HTMLElement;
+        const name = document.querySelector("[data-sl-name]") as HTMLElement; // the name: h1 on the page, p when embedded
         const content = name.closest("div[class*='pb-9']") as HTMLElement;
         const img = document.querySelector("img[alt='Aaron Lavi']") as HTMLImageElement | null;
         const r = img?.getBoundingClientRect();

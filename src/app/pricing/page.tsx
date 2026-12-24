@@ -7,7 +7,6 @@ import { detectNativeApp, useIsNativeApp } from "@/lib/platform";
 import SiteNav from "@/components/site/SiteNav";
 import SiteFooter from "@/components/site/SiteFooter";
 import ScrollReveal from "@/components/ScrollReveal";
-import ScrollProgress from "@/components/ScrollProgress";
 import { PLAN_LIMITS, TRIAL_DAYS } from "@/lib/plan";
 import { promoLabel, promoFitsPurchase, promoSeats, scopeLabel, seatsLabel, type PromoRow } from "@/lib/promo";
 import MobilePlanTabs, { type PlanTier } from "@/components/MobilePlanTabs";
@@ -15,8 +14,10 @@ import {
   BillingToggle, FreePlanCard, ProPlanCard, ProWebPrice, OfficePlanCard, OfficeWebPrice, OfficeSeatPicker, officeTotalLabel,
   PLAN_GRID_CLASS, FREE_CTA_CLASS, PRO_CTA_CLASS, PRO_CTA_LINK_CLASS, OFFICE_CTA_CLASS, OFFICE_CTA_LINK_CLASS, PRO_FINE_PRINT_CLASS,
 } from "@/components/PlanTierCards";
-import HomeHeadingReveal from "@/components/site/HomeHeadingReveal";
 import BookDemoButton from "@/components/demo/BookDemoButton";
+import { ClosingCta, Section, SectionHeader } from "@/components/site/paper";
+import PlanCompareTable from "@/components/site/PlanCompareTable";
+import { PRICING_FAQ } from "@/components/site/pricing-faq";
 import "@/app/home.css";
 
 
@@ -173,36 +174,41 @@ export default function PricingPage() {
   if (native) return null;
 
   return (
-    <div className="bg-white text-slate-900 min-h-screen">
-      <ScrollProgress />
+    <div className="text-slate-900 min-h-screen">
       <ScrollReveal />
-      <HomeHeadingReveal />
       <SiteNav />
 
+      {/* The 2026-12 redesign (approved plan, step 9): the page around the
+          plan cards is plain paper (`.mk`, app/marketing.css). The cards
+          themselves are PlanTierCards, shared with the app's plan screens,
+          which must look the same everywhere (owner, 2026-09-30), so they are
+          unchanged; `.hp` keeps their tokens, including the darker slate-500
+          their small print needs for contrast. */}
       <main className="hp overflow-clip">
-        {/* Hero */}
-        <section className="hp-page-hero pt-28 pb-14 sm:pt-40 sm:pb-16 text-center">
-          <div className="relative max-w-3xl mx-auto px-5 sm:px-6">
-            <div data-hp-head>
-              <h1 className="rd-display text-slate-900 text-[clamp(2.4rem,5.5vw,4rem)]">
-                Simple, honest <span className="hp-fill">pricing.</span>
-              </h1>
-              <p className="hp-lede mt-5 max-w-lg mx-auto">
-                Free forever to start. Upgrade when your network grows. No contracts, cancel anytime.
-              </p>
-            </div>
+        <div className="mk">
+        <Section labelledBy="pricing-title" className="pt-28 pb-12 sm:pt-36 sm:pb-14">
+          {/* Not "Simple, honest pricing." (a stock line, plan C.10), not the
+              plan's "Pay when you want follow-up on autopilot" (follow-up
+              emails are on every plan), and not "Unlimited on Pro": every
+              account has a daily ceiling on texts and emails and hourly
+              limits on the scanner and AI (owner, 2026-12-23). */}
+          <SectionHeader as="h1" id="pricing-title" label="Pricing" align="center"
+            title="Free to start. Pro adds more."
+            lede="Free has your card, Swift Links, your email signature and follow-up emails, with limits. Pro has no cap on cards, links or new contacts a month, and adds follow-up texts, AI-written messages and your CRM. Office gives your whole team Pro, on one brand." />
+          <p className="mk-body mt-3 text-center">No contracts. Cancel anytime.</p>
 
-            {/* Monthly / Annual toggle */}
-            {/* Hidden (space kept) on a phone with the Free tab open, where it
-                changes nothing — same rule as PlanCards. */}
-            <BillingToggle annual={annual} onToggle={() => setAnnual(!annual)} hideOnPhone={mobileTier === "free"} className="mt-8" reveal />
+          {/* Monthly / Annual toggle */}
+          {/* Hidden (space kept) on a phone with the Free tab open, where it
+              changes nothing — same rule as PlanCards. */}
+          <div className="mt-8 flex justify-center">
+            <BillingToggle annual={annual} onToggle={() => setAnnual(!annual)} hideOnPhone={mobileTier === "free"} reveal />
           </div>
-        </section>
+        </Section>
 
         {/* Plans — Pro is deliberately not a peer of the other two: it sits
             taller, on top, and is the only card with the aurora fill, so the
             eye lands on it first and the free plan reads as the trial it is. */}
-        <div className="hp-soft pt-10 sm:pt-14">
+        <div className="mk-paper-2 pt-10 sm:pt-14">
         <div className="max-w-6xl mx-auto w-full px-5 sm:px-6">
           <MobilePlanTabs active={mobileTier} onChangeAction={setMobileTier} />
         </div>
@@ -329,6 +335,34 @@ export default function PricingPage() {
             </details>
           )}
         </section>
+        </div>
+
+        {/* The same plans and the same claims as the cards, side by side
+            (plan-compare.ts names the PLAN_FEATURES line behind every row). */}
+        <Section id="compare" labelledBy="compare-title">
+          <SectionHeader id="compare-title" label="Compare plans" title="What each plan includes." />
+          <div className="mt-8 sm:mt-10">
+            <PlanCompareTable />
+          </div>
+        </Section>
+
+        <Section id="questions" tone="paper-2" labelledBy="questions-title">
+          <SectionHeader id="questions-title" label="Questions" title="Trials, canceling and refunds." />
+          <dl className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">
+            {PRICING_FAQ.map((f) => (
+              <div key={f.q}>
+                <dt className="mk-h4">{f.q}</dt>
+                <dd className="mk-body mt-2">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+
+        <ClosingCta
+          title="Start with a free card."
+          body="Your card is live as soon as you save it. Upgrade whenever you need more."
+          action={{ href: "/cards/new", label: "Create your free card" }}
+        />
         </div>
       </main>
 

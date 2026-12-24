@@ -69,13 +69,27 @@ export function resolveRowStyle(link: Pick<SizedLink, "rowStyle">, pageStyle?: s
 }
 
 /**
+ * One of the site's own marketing pictures (public/marketing/<name>.jpg), by
+ * path. The marketing Swift Links demo shows these on its tiles; as a path
+ * they load from whichever server is showing the page, where an absolute
+ * https://swiftcard.me URL made every local build and preview fetch
+ * production, directly and again through /api/img-proxy (audit 2026-12-23).
+ * One segment, lowercase name, image extension: nothing else matches, so a
+ * user who typed one in could only ever show one of our own pictures.
+ */
+export const OWN_MARKETING_IMAGE = /^\/marketing\/[a-z0-9-]+\.(?:jpe?g|png|webp)$/;
+
+/**
  * The uploaded media a tile may show. HTTPS-only: the URL rides in the
  * client-writable customization blob, so anything else is dropped rather than
- * rendered. Free never renders tiles, so it never renders media either.
+ * rendered. The one exception is OWN_MARKETING_IMAGE, a same-origin path to
+ * our own static pictures. Free never renders tiles, so it never renders media
+ * either.
  */
 export function tileMedia(link: Pick<SizedLink, "media">, paid: boolean): LinkMedia | null {
   const m = link.media;
-  if (!paid || !m || typeof m.url !== "string" || !/^https:\/\//i.test(m.url)) return null;
+  if (!paid || !m || typeof m.url !== "string") return null;
+  if (!/^https:\/\//i.test(m.url) && !(m.type === "image" && OWN_MARKETING_IMAGE.test(m.url))) return null;
   if (m.type !== "image" && m.type !== "video") return null;
   return { url: m.url, type: m.type };
 }

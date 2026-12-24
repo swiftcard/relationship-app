@@ -15,7 +15,7 @@ const BADGE = "src/components/AppStoreBadge.tsx";
 
 // Every consumer, and what each one is for.
 const CONSUMERS: [string, string][] = [
-  ["src/app/page.tsx", "homepage hero, right of See how it works — phones only"],
+  ["src/components/site/HomeHero.tsx", "homepage hero, right of See a real card — phones only"],
   ["src/components/site/SiteNav.tsx", "desktop header, left of Log in"],
   ["src/components/site/SiteFooter.tsx", "footer"],
   ["src/components/WelcomePlan.tsx", "/welcome — card is live (new signup)"],
@@ -131,7 +131,7 @@ describe("one look, the header's", () => {
   it("is the header's size everywhere but the phone hero", () => {
     expect(src).not.toMatch(/md: {/);
     for (const [f] of CONSUMERS) {
-      if (f === "src/app/page.tsx") continue;
+      if (f === "src/components/site/HomeHero.tsx") continue;
       expect(read(f), f).not.toMatch(/<(AppStoreBadge|StoreBadges)[^>]*size="(md|lg)"/);
     }
   });
@@ -177,15 +177,20 @@ describe("placement", () => {
   // removing the hero one left a phone with no App Store link above the fold
   // at all. Measured on the live site at 390px before the change: one painted
   // badge on the whole page, in the footer, 13,071px down.
-  it("hero: the badge is beside 'See how it works', and only on phones", () => {
-    const src = read("src/app/page.tsx");
+  // 2026-12 redesign: the hero moved into components/site/HomeHero.tsx, the
+  // name box (HeroClaim) became the one primary action and comes first, and
+  // the row under it is the quiet "See a real card" with this badge beside it.
+  it("hero: the badge is beside 'See a real card', and only on phones", () => {
+    const src = read("src/components/site/HomeHero.tsx");
+    expect(read("src/app/page.tsx")).toContain("<HomeHero />");
     const cta = src.indexOf('id="hero-cta"');
     expect(cta).toBeGreaterThan(-1);
-    expect(src.slice(cta)).toContain("See how it works");
-    // Order: the button, then the badge, then the claim box.
+    expect(src.slice(cta)).toContain("See a real card");
+    // Order: the claim box, then the button, then the badge.
+    expect(src.indexOf("<HeroClaim"), "the claim box comes first").toBeGreaterThan(-1);
+    expect(src.indexOf("<HeroClaim")).toBeLessThan(cta);
     const badge = src.indexOf("<StoreBadges", cta);
     expect(badge, "the badge must come after the CTA").toBeGreaterThan(cta);
-    expect(src.indexOf("<HeroClaim", cta), "the claim box stays last").toBeGreaterThan(badge);
     expect(src.slice(badge, badge + 120)).toContain('className="lg:hidden"');
   });
 
@@ -293,15 +298,15 @@ describe("self-activating contract", () => {
 // caused). Both halves are pinned here because either one alone reads as
 // arbitrary.
 describe("the hero badge and the nav badge are complements", () => {
-  const hero = read("src/app/page.tsx");
+  const hero = read("src/components/site/HomeHero.tsx");
   const nav = read("src/components/site/SiteNav.tsx");
 
-  it("the hero carries a phone-only badge beside See how it works", () => {
-    const row = hero.slice(hero.indexOf('id="hero-cta"') - 900, hero.indexOf("<HeroClaim"));
+  it("the hero carries a phone-only badge beside See a real card", () => {
+    const row = hero.slice(hero.indexOf('id="hero-cta"') - 900, hero.indexOf("</div>", hero.indexOf("<StoreBadges")));
     expect(row, "the badges must sit in the same row as the CTA").toContain("<StoreBadges");
     expect(row).toMatch(/<StoreBadges[^>]*className="lg:hidden"/);
     // size="lg" is the one built for this slot — 50px tall, matching the
-    // .rd-btn-lg beside it to the pixel. Any other size and the two sit a
+    // button beside it (min-h-[52px]) to the pixel. Any other size and the two sit a
     // couple of pixels off, which is the sort of thing you cannot unsee.
     expect(row).toMatch(/<StoreBadges[^>]*size="lg"/);
   });
@@ -324,7 +329,7 @@ describe("the hero badge and the nav badge are complements", () => {
     // It is tuned to one specific neighbour. Reusing it somewhere without that
     // 50px button beside it would inherit padding chosen for a 343px column.
     const users = CONSUMERS.map(([f]) => f).filter((f) => /size="lg"/.test(read(f)));
-    expect(users).toEqual(["src/app/page.tsx"]);
+    expect(users).toEqual(["src/components/site/HomeHero.tsx"]);
   });
 });
 

@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import type { Browser, Page } from "playwright";
 import { appCss, launchBrowser } from "./harness";
 import { TRIAL_DAYS, PLAN_PRICES } from "@/lib/plan";
+import { PLAN_DESCRIPTIONS } from "@/lib/plan-content";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THE PLAN STEP, AS A PERSON SEES IT — web and iPhone app, phone and desktop.
@@ -182,7 +183,8 @@ for (const native of [false, true]) {
         expect(m.proText).toMatch(new RegExp(`Free\\s+for your first ${TRIAL_DAYS} days`));
         expect(m.proText).toMatch(/then \$4\.99 \/ month · cancel anytime/);
         expect(m.proText).toContain(`Try Pro free for ${TRIAL_DAYS} days →`);
-        expect(m.proText).toContain("MOST POPULAR");
+        // No "most popular" chip on any plan chooser (owner, 2026-12-23).
+        expect(m.proText).not.toMatch(/most popular/i);
         if (native) return; // annual is offered in Apple's sheet in the app
 
         await page.click('button[aria-label="Toggle annual billing"]');
@@ -284,11 +286,11 @@ describe("what only the app does", () => {
   it("nothing moves when StoreKit answers: the price keeps its space", async () => {
     // StoreKit still answering: no price, no trial answer yet.
     const loading = { status: "loading", monthly: null, trial: null };
-    const measure = (page: Page) => page.evaluate(() => {
+    const measure = (page: Page) => page.evaluate((proDesc) => {
       const pro = [...document.querySelectorAll("div.rounded-\\[28px\\]")].find((d) => d.querySelector("p")?.textContent === "Pro")!;
-      const desc = [...pro.querySelectorAll("p")].find((p) => p.textContent === "Everything, unlimited.")!;
+      const desc = [...pro.querySelectorAll("p")].find((p) => p.textContent === proDesc)!;
       return desc.getBoundingClientRect().top - pro.getBoundingClientRect().top;
-    });
+    }, PLAN_DESCRIPTIONS.pro);
     const a = await open({ width: 390, native: true, offer: loading });
     const b = await open({ width: 390, native: true });
     try {

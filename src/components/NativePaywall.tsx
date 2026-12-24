@@ -19,7 +19,7 @@ import { detectNativeApp, detectNativePlatform } from "@/lib/platform";
 // Short, countable unlocks for the sheet — no prices, no numbers that could
 // drift from StoreKit.
 const PERKS = [
-  "Unlimited cards and new contacts",
+  "Unlimited cards, and no monthly limit on new contacts",
   "Follow-ups by text, with every message written by AI",
   "Scan a paper business card and AI types it in for you",
   "Custom card design, premium finishes, your own colors",
@@ -389,7 +389,7 @@ function PaywallSheet({ onClose, onPurchased, period }: { onClose: () => void; o
               Go Pro
             </p>
             <p className="mt-1 text-[0.8125rem] text-white/85">
-              Everything, unlimited: cards, contacts, AI drafts, the scanner and the custom designer.
+              Unlimited cards, no monthly limit on contacts, AI drafts, the scanner and the custom designer.
             </p>
           </div>
         </div>

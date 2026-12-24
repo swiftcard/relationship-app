@@ -11,7 +11,17 @@
 .hp {
   --hp-ink: #0B1022;
   --hp-ink-2: #3B4256;
-  --hp-ink-3: #6B7288;
+  /* Contrast (WCAG 1.4.3, audit 2026-12-23): the muted grey measured 4.46:1
+     on the soft sections and 3.86:1 on their blue glow; this one is 5.29:1
+     and 4.58:1. */
+  --hp-ink-3: #5F6680;
+  /* Tailwind's slate-500 (#62748e) is the site's secondary text, and on the
+     soft sections (#F5F7FB, 4.44:1), #EFF3FB (4.28:1) and the blue glow
+     (3.84:1) it fell short of 4.5:1 on ~75 elements. Inside .hp only (the
+     marketing pages; the app never renders it) it is one step darker:
+     5.83:1 on white, 5.43:1 soft, 5.24:1 #EFF3FB, 4.70:1 glow. No marketing
+     dark section uses slate-500 text (the dark footer uses white/55). */
+  --color-slate-500: #56667f;
   --hp-soft: #F5F7FB;
   --hp-line: rgba(11, 16, 34, 0.08);
   --hp-navy: #080B18;
@@ -55,83 +65,17 @@
 .sc-js [data-hp-head].is-in > :nth-child(n+4) { transition-delay: .42s; }
 .sc-js [data-hp-head].is-in .hp-fill { transition-delay: .55s; }
 
-/* ── Hero headline word ──────────────────────────────────────────────────── */
-/* "shares" stays on the line before; the changing word gets its own line, so
-   a longer word never reflows the rest of the headline. */
-.hp-word-line { display: inline; }
-.hp-word-slot { display: block; white-space: nowrap; }
-.hp-word-box { position: relative; display: inline-block; }
-/* Gradient text is only painted inside the element box, and a glyph like the
-   "g" in "everything" overhangs its advance width — so the right edge of the g
-   was cut off. Padding gives the paint room; the equal negative margin keeps
-   the layout (and the underline width) where it was. */
-.hp-word { display: inline-block; padding: 0 0.12em 0.08em 0; margin-right: -0.12em; }
-.hp-word-in { animation: hp-word-in 0.55s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes hp-word-in {
-  from { opacity: 0; transform: translateY(0.35em); filter: blur(8px); }
-  to { opacity: 1; transform: none; filter: blur(0); }
-}
-.hp-swoosh { position: absolute; left: 0; right: 0; bottom: -0.12em; width: 100%; height: 0.24em; overflow: visible; }
-.hp-swoosh path { stroke-dasharray: 1; stroke-dashoffset: 0; }
-.sc-js .hp-swoosh path { stroke-dashoffset: 1; }
-/* Hidden between landings: an undrawn round-capped stroke still paints its cap as a dot. */
-.sc-js .hp-swoosh { opacity: 0; }
-.sc-js .hp-swoosh.hp-swoosh-on { opacity: 1; }
-.sc-js .hp-swoosh-on path { animation: hp-draw 0.9s cubic-bezier(.6,0,.2,1) 0.35s forwards; }
-@keyframes hp-draw { to { stroke-dashoffset: 0; } }
-
-/* ── Signup box: a gradient ring that slowly travels around it ───────────── */
-@property --hp-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
-.hp-ring { position: relative; isolation: isolate; border-radius: 999px; padding: 2px; width: 100%;
-  background: conic-gradient(from var(--hp-angle), #1D3FB8, #2563EB, #4DA8F5, #BFE0FF, #4DA8F5, #2563EB, #1D3FB8);
-  animation: hp-spin 5s linear infinite; }
-@media (min-width: 640px) { .hp-ring { width: auto; } }
-.hp-ring::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; z-index: -1;
-  background: inherit; filter: blur(14px); opacity: 0.4; }
-@keyframes hp-spin { to { --hp-angle: 360deg; } }
-
 /* Flat buttons on this page (the site-wide shine sweep is switched off here). */
 .hp .rd-btn::before { display: none; }
-.hp .rd-claim-glare { display: none; }
 
-/* ── "See how it works": very light glitter (owner, 2026-09-17) ─────────────
-   Tiny stars scattered over the whole face of the button, each fading in and
-   out on its own offset of one slow cycle, so at any moment only one or two
-   are faintly visible. Positions and sizes are set inline in page.tsx. */
-.hp-sparkle { position: relative; overflow: visible; }
-.hp-sparks { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.hp-spark { position: absolute; color: #4DA8F5; opacity: 0; transform: translate(-50%, -50%) scale(.4);
-  animation: hp-twinkle 5.2s ease-in-out infinite; }
-@keyframes hp-twinkle {
-  0%, 70%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.4) rotate(0deg); }
-  80% { opacity: .55; transform: translate(-50%, -50%) scale(1) rotate(30deg); }
-  90% { opacity: .18; transform: translate(-50%, -50%) scale(.75) rotate(55deg); }
-}
-
-/* ── Hero feature list: gradient-stroked icons, two columns ──────────────── */
-.hp-feat { display: flex; align-items: center; gap: 0.7rem; color: var(--hp-ink); font-size: 0.97rem; line-height: 1.35; font-weight: 500; }
+/* ── Icon tile (the Teams cards here; the product, /for and contact pages) ─ */
 .hp-feat-ico { flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
   background: #fff; box-shadow: 0 1px 2px rgba(11,16,34,.06), inset 0 0 0 1px rgba(37,99,235,.16); }
-
-/* ── Feature ribbon under the hero ───────────────────────────────────────── */
-/* A quiet band (owner, 2026-10-19: the full-strength gradient strip "looks
-   very aggressive … too overwhelming", but keep it). A light blue tint with
-   hairlines above and below, brand-blue text, and ends that fade into the
-   page, so it reads as a caption to the hero rather than a banner. */
-.hp-ribbon { background: linear-gradient(115deg, #EEF3FF 0%, #E8F0FF 50%, #EBF5FF 100%);
-  border-block: 1px solid rgba(37,99,235,.12); color: #1D3FB8;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%); }
-/* The ticker never pauses: no hover/focus/touch state may touch play-state. */
-.hp-ribbon-track { display: flex; width: max-content; animation: marquee 48s linear infinite; animation-play-state: running !important;
-  will-change: transform; backface-visibility: hidden; }
 
 /* ── How it works ────────────────────────────────────────────────────────── */
 .hp-step { position: relative; background: #fff; border: 1px solid var(--hp-line); border-radius: 24px; padding: 1rem 1rem 1.5rem;
   transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
 .hp-step:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -30px rgba(29,63,184,.35); }
-.hp-step-stage { position: relative; height: 272px; border-radius: 16px; overflow: hidden; display: grid; place-items: center;
-  background: radial-gradient(120% 90% at 50% 0%, rgba(77,168,245,.18), transparent 62%), var(--hp-soft); }
 .hp-step-num { font-family: var(--font-display), var(--font-geist-sans), sans-serif; font-weight: 700; font-size: 0.85rem;
   width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; color: #fff; background: var(--rd-aurora); flex-shrink: 0; }
 /* The track above the three steps: a thick brand-gradient line with a bright
@@ -158,13 +102,6 @@
 
 /* The camera focus brackets in the Share picture. */
 .hp-scan-corner { position: absolute; width: 10px; height: 10px; border-style: solid; border-color: #FFD60A; }
-
-/* Step 1: rings pulsing out of the QR screen. */
-.hp-pulse { position: absolute; left: 50%; top: 50%; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 999px;
-  border: 2px solid #4DA8F5; opacity: 0; animation: hp-pulse 2.6s cubic-bezier(.2,.6,.3,1) infinite; }
-.hp-pulse:nth-child(2) { animation-delay: .85s; }
-.hp-pulse:nth-child(3) { animation-delay: 1.7s; }
-@keyframes hp-pulse { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(2.3); opacity: 0; } }
 
 /* Step 2 & 3: little UI rows that pop in when the step reveals. */
 .hp-chip-row { background: #fff; border-radius: 14px; box-shadow: 0 12px 30px -14px rgba(11,16,34,.25), 0 0 0 1px rgba(11,16,34,.05); }
@@ -201,11 +138,9 @@
 .hp-btn-white:hover { transform: translateY(-2px); box-shadow: 0 24px 50px -18px rgba(5,10,40,.6); }
 
 @media (prefers-reduced-motion: reduce) {
-  .hp-spark, .hp-ring, .hp-ribbon, .hp-ribbon-track, .hp-track-line::after, .hp-node::after, .hp-pulse, .hp-final, .hp-final-rings span, .hp-word-in { animation: none !important; }
-  .hp-pulse { opacity: .35; }
+  .hp-track-line::after, .hp-node::after, .hp-final, .hp-final-rings span { animation: none !important; }
   .sc-js .hp-fill { transition: none; background-position: 0% 0; }
   .sc-js [data-hp-head] > * { opacity: 1; transform: none; transition: none; }
-  .sc-js .hp-swoosh path { stroke-dashoffset: 0; }
   .sc-js [data-reveal] .hp-pop { opacity: 1; transform: none; transition: none; }
 }
 
@@ -227,71 +162,22 @@
   background: radial-gradient(60% 54% at 50% -13%, rgba(77,168,245,.16), transparent 70%), #fff; }
 
 /* ── AI Card Designer showcase (/templates, components/site/AiDesignerShowcase) ─
-   Two panels with a quiet gradient edge — the same frame the in-app AI buttons
-   wear (sc-magic-frame in CustomCardDesigner), toned down for a light page.
-   Everything moving here is stilled under reduced motion. */
-.hp-ai-panel { position: relative; border-radius: 26px; padding: 1.5px; isolation: isolate;
-  background: linear-gradient(110deg, rgba(37,99,235,.55), rgba(124,58,237,.45), rgba(6,182,212,.5), rgba(37,99,235,.55));
-  background-size: 300% 300%; animation: hp-ai-border 8s ease-in-out infinite;
-  box-shadow: 0 30px 60px -36px rgba(29,63,184,.35); }
-.hp-ai-panel-in { background: #fff; border-radius: 24.5px; padding: 1.5rem; height: 100%; display: flex; flex-direction: column; }
-@media (min-width: 640px) { .hp-ai-panel-in { padding: 1.75rem; } }
-@keyframes hp-ai-border { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-.hp-ai-ico { flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff;
-  background: linear-gradient(135deg, #2563eb, #7c3aed); box-shadow: 0 10px 22px -10px rgba(99,102,241,.7); }
-
-/* The brief: one quiet row of what the owner gives the designer. */
-.hp-ai-brief { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
-.hp-ai-brief-item { display: inline-flex; align-items: center; gap: .5rem; font-size: .75rem; font-weight: 500; color: var(--hp-ink-3); white-space: nowrap; }
-.hp-ai-swatch { width: 22px; height: 22px; border-radius: 999px; box-shadow: 0 0 0 2px #fff; transition: background .6s cubic-bezier(.2,.7,.2,1); }
-.hp-ai-chip { display: inline-block; font-size: .75rem; font-weight: 600; padding: .2rem .6rem; border-radius: 999px; min-width: 4.4rem; text-align: center;
-  background: #fff; color: #1D3FB8; box-shadow: inset 0 0 0 1px rgba(37,99,235,.25); }
-.hp-ai-generate { display: inline-flex; align-items: center; gap: .35rem; font-size: .7rem; font-weight: 600; color: #fff; white-space: nowrap; margin-left: auto;
-  padding: .4rem .7rem; border-radius: 999px; background: linear-gradient(90deg, #2563eb, #7c3aed); box-shadow: 0 8px 18px -8px rgba(99,102,241,.7); }
-
-/* The stage the cards sit on: the homepage step stage's soft light. */
-.hp-ai-stage { border-radius: 18px; padding: 1.1rem;
-  background: radial-gradient(120% 90% at 50% 0%, rgba(77,168,245,.16), transparent 62%), var(--hp-soft); }
-@media (min-width: 640px) { .hp-ai-stage { padding: 1.5rem; } }
+   Since the 2026-12 redesign the showcase is plain paper (app/marketing.css,
+   .mk-ai-*). What stays here is the crossfade between the example cards and
+   the dots that pick one; the crossfade is stilled under reduced motion. */
 
 /* The three designs, stacked; one on top at a time. */
 .hp-ai-slide { opacity: 0; transform: scale(.965) translateY(8px);
   transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
 .hp-ai-slide.is-on { opacity: 1; transform: none; }
-.hp-ai-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(11,16,34,.18); transition: transform .3s, background .3s; padding: 0; }
-.hp-ai-dot[data-on] { background: var(--rd-aurora); transform: scale(1.35); }
-.hp-ai-dot::after { content: ""; position: absolute; inset: -8px; } /* a finger-sized target around a small dot */
-.hp-ai-dot { position: relative; }
-
-/* The uploaded card: a photo with a scan light passing over it. */
-.hp-ai-photo { position: relative; background: #fff; padding: 6px; border-radius: 14px; transform: rotate(-3deg);
-  box-shadow: 0 24px 40px -22px rgba(11,16,34,.45), 0 0 0 1px rgba(11,16,34,.06); overflow: hidden; }
-.hp-ai-scan { position: absolute; left: 0; right: 0; top: -30%; height: 30%; pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgba(77,168,245,.28) 50%, rgba(37,99,235,.55) 92%, transparent);
-  animation: hp-ai-scan 3.2s cubic-bezier(.45,0,.35,1) infinite; }
-@keyframes hp-ai-scan { 0% { top: -30%; } 70%, 100% { top: 105%; } }
-.hp-ai-file { position: absolute; left: 0; bottom: -10px; display: inline-flex; align-items: center; gap: .3rem;
-  font-size: .6875rem; font-weight: 600; color: #3B4256; background: #fff; padding: .25rem .55rem; border-radius: 999px;
-  box-shadow: 0 8px 20px -10px rgba(11,16,34,.4), 0 0 0 1px rgba(11,16,34,.08); }
-.hp-ai-file-you { left: auto; right: 8px; color: #fff; background: var(--rd-aurora); box-shadow: 0 8px 20px -10px rgba(29,63,184,.6); }
-.hp-ai-arrow { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: #fff;
-  box-shadow: 0 10px 24px -12px rgba(29,63,184,.5), 0 0 0 1px rgba(37,99,235,.18); }
-.hp-ai-arrow-spark { position: absolute; top: -5px; right: -4px; color: #7c3aed; animation: hp-twinkle 3.4s ease-in-out infinite; opacity: 0; }
-
-/* The four steps: compact tiles under the track. */
-.hp-track-4 .hp-track-line { left: 12.5%; right: 12.5%; }
-.hp-track-4 > div:nth-child(5) .hp-node::after { animation-delay: 1.95s; }
-.hp-ai-step { background: #fff; border: 1px solid var(--hp-line); border-radius: 20px; padding: 1.15rem 1.15rem 1.3rem;
-  transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
-.hp-ai-step:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -30px rgba(29,63,184,.3); }
-/* On desktop the track carries the numbers (same rule as .hp-step; unlayered
-   home.css outranks a Tailwind md:hidden, so it is repeated here). */
-@media (min-width: 768px) { .hp-ai-step .hp-step-num { display: none; } }
+/* The button IS the 24px target (WCAG 2.5.8); the 8px dot is drawn inside it.
+   It used to be an 8px button with a bigger ::after, which measured 8×8 and
+   whose neighbours' areas overlapped (audit 2026-12-23). */
+.hp-ai-dot { position: relative; width: 24px; height: 24px; padding: 0; border-radius: 999px; background: none; }
+.hp-ai-dot::before { content: ""; position: absolute; left: 8px; top: 8px; width: 8px; height: 8px; border-radius: 999px; background: rgba(11,16,34,.18); transition: transform .3s, background .3s; }
+.hp-ai-dot[data-on]::before { background: #14359F; transform: scale(1.35); }
 
 @media (prefers-reduced-motion: reduce) {
-  .hp-ai-panel, .hp-ai-scan, .hp-ai-arrow-spark { animation: none !important; }
-  .hp-ai-scan { display: none; }
-  .hp-ai-arrow-spark { opacity: .6; }
   .hp-ai-slide { transition: none; }
 }
 

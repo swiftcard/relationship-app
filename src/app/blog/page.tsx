@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { marketingShare } from "@/lib/share-meta";
 import Eyebrow from "@/components/site/Eyebrow";
 import Link from "next/link";
 import SiteNav from "@/components/site/SiteNav";
@@ -16,10 +17,14 @@ export const revalidate = 300;
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://swiftcard.me";
 
+const DESCRIPTION =
+  "Guides and honest comparisons on digital business cards, lead capture, follow-up, and networking that actually converts.";
+
 export const metadata: Metadata = {
   title: "Blog | SwiftCard",
-  description: "Guides and honest comparisons on digital business cards, lead capture, follow-up, and networking that actually converts.",
+  description: DESCRIPTION,
   alternates: { canonical: `${APP_URL}/blog` },
+  ...marketingShare({ title: "The SwiftCard blog", description: DESCRIPTION, path: "/blog" }),
 };
 
 export default async function BlogIndexPage() {

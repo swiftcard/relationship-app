@@ -1,4 +1,5 @@
 import { MiniQR } from "@/components/card-templates/MiniQR";
+import { DEMO_CARD_URL } from "./demo-card";
 
 // The Apple Watch visual — the product itself, not a photograph.
 //
@@ -80,7 +81,7 @@ export default function WatchShareImage() {
                   (Tailwind emits !important), so the code fills this square and
                   scales with the watch instead of sitting at one size. */}
               <div className="aspect-square w-[90%] rounded-[10px] bg-white p-[3.5%] [&>[data-qr]]:!h-full [&>[data-qr]]:!w-full">
-                <MiniQR size={128} url="https://swiftcard.me/alexmorgan" fg="#0E1017" />
+                <MiniQR size={128} url={DEMO_CARD_URL} fg="#0E1017" />
               </div>
             </div>
 

@@ -64,7 +64,7 @@ VALUES
    'local-business',
    '{"accentColor":"#d97706",
      "bio":"Bay Area homes, from first tour to closing day. Let''s find yours.",
-     "address":"1200 Ocean Ave\nSan Francisco\nCA 94122",
+     "address":"123 Example Street\nSan Francisco, CA",
      "links":[
        {"emoji":"","label":"Book a viewing","url":"https://calendly.com"},
        {"emoji":"","label":"Current listings","url":"https://www.zillow.com"},

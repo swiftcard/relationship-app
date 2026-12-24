@@ -133,12 +133,13 @@ export function ProPlanCard({
   /** Button, fine print and any error, under the feature list. */
   children: ReactNode;
 }) {
+  // No "most popular" chip on any plan chooser: nothing measures it, so it
+  // isn't said (owner, 2026-12-23, for /pricing and then for the app too).
   const style: CSSProperties = { background: "var(--rd-aurora)", boxShadow: "0 40px 90px -30px rgba(37,99,235,0.6)" };
   if (reveal) style.transitionDelay = "90ms";
   return (
     <div data-reveal={reveal ? "" : undefined} className={`${tierClass(offTab)} sc-dark-sheet relative rounded-[28px] p-6 sm:p-8 flex flex-col overflow-hidden md:-mt-6 md:mb-0 md:z-10 ring-1 ring-blue-500/20`} style={style}>
       <div className="absolute inset-0 opacity-25" style={{ background: "radial-gradient(120% 90% at 20% -10%, rgba(255,255,255,0.6), transparent 55%)" }} />
-      <div className="absolute top-6 right-6 z-[4] bg-white/25 text-white text-[0.6875rem] font-bold px-3 py-1 rounded-full">MOST POPULAR</div>
       <div className="relative z-[2] flex flex-col flex-1">
         <p className="text-[1.4rem] font-extrabold tracking-tight text-black mb-3">Pro</p>
         {price}
@@ -150,8 +151,7 @@ export function ProPlanCard({
       </div>
       {/* The glare: a soft light band sweeping across the card, one even pass
           every 4s (owner, 2026-07-12; softened 2026-11-03). It sits over the
-          content (z-2) and under MOST POPULAR
-          (z-4), and the card's overflow-hidden clips it to the rounded edge.
+          content (z-2), and the card's overflow-hidden clips it to the rounded edge.
           The 2026-09-17 marketing redesign dropped it from /pricing while
           clearing glare off the homepage, and when this card was lifted from
           /pricing it came without one — so every plan chooser lost it.

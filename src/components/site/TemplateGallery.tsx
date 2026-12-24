@@ -8,13 +8,14 @@ import PhotoFirst from "@/components/card-templates/PhotoFirst";
 import LocalBusiness from "@/components/card-templates/LocalBusiness";
 import LuxuryMinimal from "@/components/card-templates/LuxuryMinimal";
 import LogoFirst from "@/components/card-templates/LogoFirst";
-import { SAMPLE_DATA, withoutSocials } from "@/components/card-templates/types";
+import { withoutSocials } from "@/components/card-templates/types";
 import type { CardData } from "@/components/card-templates/types";
 import ShareButton from "@/components/ShareButton";
 import CardMiniBuilder from "./CardMiniBuilder";
 import { cardPageTheme } from "@/lib/card-page-theme";
 import DemoSwiftLinks from "./DemoSwiftLinks";
 import PhoneFrame, { StatusBar, phoneScreenWidth } from "@/components/PhoneFrame";
+import { DEMO_CARD_URL, DEMO_HEADSHOT_SMALL, DEMO_SAMPLE, onDemoCard } from "./demo-card";
 
 // Interactive template gallery for the homepage. It renders the REAL card
 // templates (same components, same sample data as /templates and the live
@@ -25,12 +26,12 @@ import PhoneFrame, { StatusBar, phoneScreenWidth } from "@/components/PhoneFrame
 // exactly like opening a SwiftCard link. All interactions are local, so
 // nothing here ever counts as real traffic.
 
-const CARD: CardData = withoutSocials(SAMPLE_DATA);
-const FIRST = SAMPLE_DATA.name.split(" ")[0];
-const DEMO_URL = "https://swiftcard.me/alexmorgan";
+const CARD: CardData = onDemoCard(withoutSocials(DEMO_SAMPLE));
+const FIRST = DEMO_SAMPLE.name.split(" ")[0];
+const DEMO_URL = DEMO_CARD_URL;
 
 // Photo First is face-forward, so it gets a real headshot (royalty-free portrait).
-const PHOTO_FIRST_DATA: CardData = { ...CARD, photoUrl: "/marketing/demo-girl.jpg" };
+const PHOTO_FIRST_DATA: CardData = { ...CARD, photoUrl: DEMO_HEADSHOT_SMALL };
 
 // Logo First leads with the company mark, so it gets the demo wordmark for the
 // same reason Photo First gets a face: without one it falls back to initials and
@@ -63,8 +64,10 @@ function LinkExperience({ id, Component, data }: { id: string; Component: Tmpl["
   return (
     <div className="px-4 pt-2 pb-8" style={{ background: theme.pageBackground, ["--sc-accent" as string]: theme.accent, ["--sc-accent-text" as string]: theme.accentText }}>
       <div className="mx-auto max-w-[300px] flex flex-col gap-4">
-        {/* The real card template — contact links are display-only in the demo */}
-        <div className="rounded-2xl overflow-hidden" style={{ pointerEvents: "none" }}>
+        {/* The real card template. Inert, not only pointer-events:none: the
+            template renders real tel:/mailto:/https: links for a person who
+            doesn't exist, and pointer-events alone left them in the Tab order. */}
+        <div inert className="rounded-2xl overflow-hidden" style={{ pointerEvents: "none" }}>
           <CardScaler><Component data={data} /></CardScaler>
         </div>
 
@@ -122,7 +125,7 @@ function LinkExperience({ id, Component, data }: { id: string; Component: Tmpl["
             "Show QR Code" control was removed from the card page: a sharer's
             tool sitting in a viewer's flow). */}
         <div className={Panel} style={panelStyle}>
-          <ShareButton url={DEMO_URL} text={`Connect with ${FIRST} and save their contact instantly.`} label="Share this card" warm={false} />
+          <ShareButton url={DEMO_URL} text={`Connect with ${FIRST} and save their contact.`} label="Share this card" warm={false} />
         </div>
       </div>
     </div>
@@ -135,24 +138,20 @@ export default function TemplateGallery({ linkedinEnabled = false }: { linkedinE
 
   return (
     <div className="grid lg:grid-cols-[0.82fr_1.18fr] gap-12 items-start">
-      {/* Phone — reflects the hovered template's live link experience */}
-      <div className="flex flex-col items-center gap-3 order-2 lg:order-1 lg:sticky lg:top-24">
-        <div className="flex items-center gap-1.5 text-slate-500 text-[0.75rem] font-medium">
-          <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M12 5v14M12 19l-4-4M12 19l4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          Scroll on phone to view
-        </div>
-        {/* One shared iPhone for the whole site — see components/PhoneFrame. */}
-        <PhoneFrame width={300} statusBar={false} screenStyle={{ height: 600, background: "#FAF7F2" }}>
-          <div className="absolute inset-0 overflow-y-auto rd-scrollbar-none">
-            <StatusBar width={phoneScreenWidth(300)} />
-            <LinkExperience key={activeT.id} id={activeT.id} Component={activeT.Component} data={activeT.data ?? CARD} />
-          </div>
-        </PhoneFrame>
-      </div>
-
+      {/* The tiles come first in the HTML because they come first on a phone.
+          They used to follow the phone in the source and be moved above it
+          with order-1, so a paint while the page was still loading showed
+          the phone high up, then pushed it down as each row of tiles
+          arrived: a 0.14 layout shift on /products/digital-cards, where this
+          gallery is the first picture (Lighthouse, 2026-12-24). On desktop
+          each column is pinned to its cell (col-start), not ordered: with
+          lg:order the tiles would sit in the narrow left column until the
+          phone arrived, be sized there by CardScaler, then jump right. */}
       {/* Template grid — every real template, name above each */}
-      <div className="order-1 lg:order-2">
-        <p className="rd-eyebrow text-slate-600 mb-5" data-reveal="fade">
+      <div className="lg:col-start-2 lg:row-start-1">
+        {/* Sentence case, balanced: as a letter-spaced capitals eyebrow it
+            wrapped to a lone "LIVE" on a phone (review pass, 2026-12-23). */}
+        <p className="mb-5 text-[0.9375rem] font-semibold leading-snug text-slate-700 text-balance" data-reveal="fade">
           {/* "hover" is meaningless on a phone — same sentence, the verb the
               device actually supports (owner mobile pass, 2026-09-17). */}
           Six designer templates: <span className="sm:hidden">tap</span><span className="hidden sm:inline">hover</span> any to see it live
@@ -209,6 +208,21 @@ export default function TemplateGallery({ linkedinEnabled = false }: { linkedinE
           <CardMiniBuilder linkedinEnabled={linkedinEnabled} />
         </div>
       </div>
+      {/* Phone — reflects the hovered template's live link experience */}
+      <div className="flex flex-col items-center gap-3 lg:col-start-1 lg:row-start-1 lg:sticky lg:top-24">
+        <div className="flex items-center gap-1.5 text-slate-500 text-[0.75rem] font-medium">
+          <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M12 5v14M12 19l-4-4M12 19l4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          Scroll on phone to view
+        </div>
+        {/* One shared iPhone for the whole site — see components/PhoneFrame. */}
+        <PhoneFrame width={300} statusBar={false} screenStyle={{ height: 600, background: "#FAF7F2" }}>
+          <div className="absolute inset-0 overflow-y-auto rd-scrollbar-none">
+            <StatusBar width={phoneScreenWidth(300)} />
+            <LinkExperience key={activeT.id} id={activeT.id} Component={activeT.Component} data={activeT.data ?? CARD} />
+          </div>
+        </PhoneFrame>
+      </div>
+
     </div>
   );
 }
