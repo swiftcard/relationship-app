@@ -23,11 +23,11 @@ const SRC = "view_tracking_page"; // registered SIGNUP_SOURCE — keeps this pag
 export const metadata: Metadata = {
   title: "A Business Card That Tracks Who Viewed It | SwiftCard",
   description:
-    "SwiftCard tells you when your business card is viewed, with instant notifications, traffic sources, repeat visits, and viewer locations. Free to start.",
+    "SwiftCard tells you when your business card is viewed, with a notification for each visit, traffic sources, repeat visits, and viewer locations. Free to start.",
   alternates: { canonical: `${APP_URL}/business-card-view-tracking` },
   ...marketingShare({
     title: "A business card that tracks who viewed it",
-    description: "Instant view notifications, traffic sources, repeat visits, and viewer locations, built into your digital business card.",
+    description: "View notifications, traffic sources, repeat visits, and viewer locations, built into your digital business card.",
     path: "/business-card-view-tracking",
   }),
 };

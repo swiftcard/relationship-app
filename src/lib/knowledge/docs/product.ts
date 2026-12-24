@@ -27,7 +27,7 @@ export const productDocs = defineDocs([
       "what do you sell", "explain swiftcard", "what can you do",
     ],
     answer:
-      "SwiftCard is a digital business card. You build a card once and share it by link, QR code, Apple Wallet pass, or an NFC card — the other person needs no app, because it opens in their browser and saves to their contacts in one tap. Everyone who shares their details back lands in your contacts, with follow-up that can run automatically. Build one free in about a minute at swiftcard.me/cards/new.",
+      "SwiftCard is a digital business card. You build a card once and share it by link, QR code, Apple Wallet pass, or an NFC card — the other person needs no app, because it opens in their browser and saves to their contacts in one tap. Everyone who shares their details back lands in your contacts, with follow-up that can run automatically. Build one free at swiftcard.me/cards/new; it goes live as soon as you save it.",
     detail:
       "One account can hold several cards. Every card gets two public pages: the card page at swiftcard.me/<your-url>, and a Swift Links page at swiftcard.me/links/<your-url> — a link-in-bio with your photo, bio, social icons, video previews and custom buttons. The same card also powers Swift Signature (your live card in your email footer) and the Apple Wallet pass. Nothing about receiving a card requires the recipient to install anything.",
   },

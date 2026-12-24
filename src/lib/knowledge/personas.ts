@@ -54,4 +54,4 @@ export const OFFICE_ADMIN_NATIVE_FALLBACK =
   "I'm your Admin Console assistant. I can help you find things in the Team, Analytics, Contacts, and Branding tabs — like inviting a teammate, setting company branding, seeing per-person analytics, or exporting your team's contacts. Try asking \"How do I invite someone?\" or \"Where do I set our branding?\"";
 
 export const SALES_FALLBACK =
-  "I can help with questions about SwiftCard — what it is, pricing, and how it works. For anything else, reach the team at swiftcard.me/contact. Want to see it in action? You can build a free card in about 60 seconds at swiftcard.me/cards/new.";
+  "I can help with questions about SwiftCard — what it is, pricing, and how it works. For anything else, reach the team at swiftcard.me/contact. Want to see it in action? You can build a free card at swiftcard.me/cards/new.";

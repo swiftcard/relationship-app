@@ -297,7 +297,7 @@ export default function Home() {
           {/* ═══════════════ CLOSING ═══════════════ */}
           <ClosingCta
             title="Be the one they remember."
-            body="Make your free card in about a minute and share it today."
+            body="Make your free card, then share it by link or QR code as soon as you save it."
             action={{ href: "/cards/new", label: "Create your free card" }}
             className="border-t border-[var(--mk-line)]"
           />

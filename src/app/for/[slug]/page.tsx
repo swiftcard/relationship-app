@@ -60,14 +60,14 @@ const FOR_VERTICALS: Record<string, Vertical> = {
     ],
     scenes: [
       { t: "Open houses", d: "Print your QR by the door or hold up the Apple Wallet pass. Tap \"At an event? Tag today's contacts\" before the first visitor, and everyone who shares their details that day is saved with the open house and the time." },
-      { t: "Showings & caravans", d: "Tap your NFC card on their phone and your card opens instantly, no app needed. It works even when they're holding keys, a leash, and a coffee." },
+      { t: "Showings & caravans", d: "Hold your NFC card to their phone and your card opens in their browser, no app needed (an iPhone shows a banner they tap first). It works even when they're holding keys, a leash, and a coffee." },
       { t: "Listing presentations", d: "Your Swift Links page carries your active listings, reviews, and booking link. It's one URL that's always current, unlike a printed flyer." },
       { t: "Every email you send", d: "Swift Signature puts your live card at the bottom of every message, so sellers and referrals can save you in one tap." },
       { t: "Automatic follow-up", d: "Switch on a follow-up for a new lead and the emails and texts go out on your schedule while you're still hosting. Reply STOP compliance is built in." },
       { t: "Your brokerage brand", d: "On a team? SwiftCard Office keeps every agent's card on brand while each agent keeps their own leads." },
     ],
     faq: [
-      { q: "How do buyers share their info at an open house?", a: "They scan your QR code (printed, on your phone, or on your Apple Wallet pass), see your card, and tap \"Share your info\". Their name, phone, and email land in your SwiftCard contacts instantly, tagged with the time and source." },
+      { q: "How do buyers share their info at an open house?", a: "They scan your QR code (printed, on your phone, or on your Apple Wallet pass), see your card, and tap \"Share your info\". Their name, phone, and email are saved to your SwiftCard contacts as soon as they send them, tagged with the time and source." },
       { q: "Do buyers need to download an app?", a: "No. Your card opens in their phone's browser. Saving your contact and sharing theirs back both work with zero installs." },
       { q: "Can it replace my open-house sign-in sheet?", a: "Yes. A printed QR by the door does the same job with typed, accurate contact details, and every entry is timestamped in your dashboard instead of on paper." },
       { q: "Does it work with my CRM?", a: "SwiftCard syncs leads to Salesforce, GoHighLevel, Pipedrive, HubSpot, and Google Contacts, connects to thousands of other apps through Zapier, and exports CSV." },
@@ -166,7 +166,7 @@ const FOR_VERTICALS: Record<string, Vertical> = {
     persona: "lawyer",
     label: "Legal",
     metaTitle: "Digital Business Card for Lawyers & Law Firms",
-    metaDesc: "A professional digital business card for attorneys: share your contact instantly, capture potential clients' details discreetly, and keep every referral warm.",
+    metaDesc: "A digital business card for attorneys: share your contact by tap or QR code, capture potential clients' details discreetly, and keep every referral warm.",
     h1: "A card as buttoned-up as your practice.",
     sub: "Networking events, court hallways, referral lunches: share a polished card in one tap, and give potential clients a discreet way to send you their details and describe their matter in their own words.",
     pains: [
@@ -178,7 +178,7 @@ const FOR_VERTICALS: Record<string, Vertical> = {
       { t: "Bar events & conferences", d: "One tap or scan and your details are saved, with your practice areas and bio one link deeper." },
       { t: "Referral network", d: "Colleagues pass your card on in one tap, so the people they refer get your real details, not a half-remembered name." },
       { t: "Discreet intake", d: "\"Share your info\" lets a potential client send their name, contact details, and a short note about their matter privately, from their own phone." },
-      { t: "Your firm page, current", d: "Swift Links holds your practice areas, publications, bar admissions, and consultation booking link. You update it in seconds, without going through a webmaster." },
+      { t: "Your firm page, current", d: "Swift Links holds your practice areas, publications, bar admissions, and consultation booking link. You change it yourself, and the same link shows the update as soon as you save, without going through a webmaster." },
       { t: "Email signature that works", d: "Swift Signature puts your live card under every email, so clients save you without asking." },
       { t: "Firm-wide consistency", d: "SwiftCard Office keeps every attorney's card on the firm's brand, each with their own contact book." },
     ],
@@ -215,7 +215,7 @@ const FOR_VERTICALS: Record<string, Vertical> = {
       { q: "Can my card show my photography?", a: "Yes. The Photo First template leads with your image, and your Swift Links page holds full galleries, video reels, and package tiles." },
       { q: "How do people book me from the card?", a: "Your booking or calendar link sits on your card and links page, so they're one tap from your calendar the moment you meet." },
       { q: "What happens at events where I'm busy shooting?", a: "A printed QR on a welcome sign or table card captures inquiries all night. Every scan can save your contact and send theirs back." },
-      { q: "Do clients need an app to see it?", a: "No. Everything opens in their phone's browser instantly." },
+      { q: "Do clients need an app to see it?", a: "No. Everything opens in their phone's browser." },
       { q: "What does it cost?", a: "The card, portfolio page, contact capture, and follow-up emails are free. Pro adds unlimited link tiles, video previews, follow-up texts, and full analytics." },
     ],
   },
@@ -343,7 +343,7 @@ export default async function VerticalPage({ params }: { params: Promise<{ slug:
                   <ButtonLink href={builderHref} size="lg">Create your free card</ButtonLink>
                   {pricing}
                 </div>
-                <p className="mk-muted mt-5">Free to start · No app for them to download · Live in 60 seconds</p>
+                <p className="mk-muted mt-5">Free to start · No app for them to download · Live as soon as you save</p>
               </div>
               <figure className="m-0 flex min-w-0 flex-col items-center">
                 {/* This profession's OWN SwiftCard, exactly as the product
@@ -388,7 +388,7 @@ export default async function VerticalPage({ params }: { params: Promise<{ slug:
           {/* 5. The close. "See pricing" is web only, as it always was. */}
           <ClosingCta
             title="Your next client is one tap away."
-            body={`The digital business card built for ${v.audience}. Free, and ready in 60 seconds.`}
+            body={`The digital business card built for ${v.audience}. Free to start, and live as soon as you save it.`}
             action={{ href: builderHref, label: "Create your free card" }}
             secondary={pricing}
           />

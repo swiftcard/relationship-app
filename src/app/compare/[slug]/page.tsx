@@ -161,12 +161,12 @@ const COMPETITORS: Record<string, Competitor> = {
     ],
     honest: "Popl's pages describe a platform for capturing leads at events: an AI badge scanner, follow-up emails through Event Flows, contact enrichment and connections to the big CRMs, with team pricing quoted by its sales team after an evaluation. They also mention a free plan and Pro plans for individuals. SwiftCard is built for one person or a small team that wants to start on its own, with follow-up by email or text that you switch on for each contact.",
     ours: [
-      { t: "Start without a sales call", d: "Make your card free in a few minutes and share it the same day, by QR code, link, Apple Wallet or NFC." },
+      { t: "Start without a sales call", d: "Make your card for free and share it as soon as it's saved, by QR code, link, Apple Wallet or NFC." },
       { t: "Texts as well as emails", d: "On Pro, follow-up can go out as a text message. When someone replies STOP, SwiftCard stops texting them." },
       OURS.links,
     ],
     migration: {
-      intro: "Your card is your own details, so you can rebuild it in a few minutes.",
+      intro: "Your card is your own details, so moving means entering them once in SwiftCard's builder.",
       steps: [
         { t: "Create your card free", d: "Enter your details at swiftcard.me/cards/new and pick a design. You don't need any hardware." },
         NFC_STEP,
@@ -198,7 +198,7 @@ const COMPETITORS: Record<string, Competitor> = {
     honest: "Blinq's pages describe a well-featured digital card: a free plan with two cards, an email signature, Apple and Google Wallet, sharing back, AI note-taking and contact enrichment, and connections to Salesforce, HubSpot and Dynamics 365. SwiftCard covers the card, sharing back and the signature too, and also includes a links page for your social bios and follow-up emails or texts you switch on for each contact.",
     ours: [OURS.followUp, OURS.links, OURS.copyCard],
     migration: {
-      intro: "Your card is your own details, so you can rebuild it in a few minutes.",
+      intro: "Your card is your own details, so moving means entering them once in SwiftCard's builder.",
       steps: [
         { t: "Rebuild the card", d: "Enter your details at swiftcard.me/cards/new and pick a design. On Pro, upload a picture of your current card and the AI designer rebuilds it with your details." },
         { t: "Share the new link", d: "Put your SwiftCard link where the old one was: your email signature, QR codes, NFC cards and social bios." },
@@ -230,7 +230,7 @@ const COMPETITORS: Record<string, Competitor> = {
     honest: "HiHello's pages describe a full digital card product: a free Personal plan with two cards, email signatures and a contact manager on every plan, Apple and Google Wallet, NFC card programming on paid plans, sharing-back forms on Business, and connections to Salesforce, HubSpot and Microsoft Dynamics. SwiftCard covers the same ground for one person, and also includes a links page for your social bios and follow-up emails or texts you switch on for each contact.",
     ours: [OURS.followUp, OURS.links, OURS.copyCard],
     migration: {
-      intro: "Your card is your own details, so you can rebuild it in a few minutes.",
+      intro: "Your card is your own details, so moving means entering them once in SwiftCard's builder.",
       steps: [
         { t: "Create your card", d: "Build it free at swiftcard.me/cards/new. On Pro, add a separate card for each role, each with its own address, design and contacts." },
         { t: "Make your new signature", d: "Swift Signature turns your card into an email signature for Gmail, Outlook and Apple Mail: a picture of your card that links to your card page." },
@@ -266,7 +266,7 @@ const COMPETITORS: Record<string, Competitor> = {
       OURS.followUp,
     ],
     migration: {
-      intro: "Your card is your own details, so you can rebuild it in a few minutes, and your NFC card may be able to come with you.",
+      intro: "Your card is your own details, so moving means entering them once in SwiftCard's builder, and your NFC card may be able to come with you.",
       steps: [
         { t: "Create your card free", d: "Enter your details at swiftcard.me/cards/new and pick a design. On Pro, upload a picture of your current card and the AI designer rebuilds it with your details." },
         NFC_STEP,
@@ -295,12 +295,12 @@ const COMPETITORS: Record<string, Competitor> = {
     ],
     honest: "Linq's page about business cards says it no longer sells digital business cards, NFC cards, mini cards, badges or Linq One team plans, and asks existing card customers to contact its support team with questions. It doesn't say what happens to existing cards, so check with Linq about yours. If you want a new home for your card, SwiftCard is free to start and works with any NFC card that isn't locked.",
     ours: [
-      { t: "A free card today", d: "Make your card in a few minutes and share it by QR code, link, Apple Wallet or NFC." },
+      { t: "A free card today", d: "Make your card for free and share it by QR code, link, Apple Wallet or NFC as soon as it's saved." },
       { t: "Everyone you meet, in one list", d: "People who send you their details land in your Contacts list, where you can add notes and switch on follow-up." },
       { t: "A team version", d: "SwiftCard Office gives every teammate a card in your company's design, with their own contacts, under one admin dashboard." },
     ],
     migration: {
-      intro: "Your card is your own details, so you can rebuild it in a few minutes.",
+      intro: "Your card is your own details, so moving means entering them once in SwiftCard's builder.",
       steps: [
         { t: "Rebuild your card", d: "Enter your details at swiftcard.me/cards/new and pick a design. On Pro, upload a picture of your current card and the AI designer rebuilds it with your details." },
         NFC_STEP,
@@ -451,7 +451,7 @@ export default async function AlternativePage({ params }: { params: Promise<{ sl
 
           <ClosingCta
             title="Start with a free card."
-            body="Build it in a few minutes, share it today, and keep your old card until you're sure."
+            body="Make it free, share it as soon as it's saved, and keep your old card until you're sure."
             action={{ href: builderHref, label: "Create your free card" }}
           />
         </div>

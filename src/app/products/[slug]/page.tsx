@@ -165,7 +165,7 @@ const PRODUCTS: Record<string, Product> = {
         { q: "Can I see who visits?", a: "You see every view, where it came from and every link they tapped. On Pro, a visit from someone who has shared their details with you shows their name." },
       ],
     },
-    close: { title: "Give your bio a page that reports back.", body: "Build it from your card in a few minutes. It's free to start." },
+    close: { title: "Give your bio a page that reports back.", body: "It comes with your card: add your links in the same builder. It's free to start." },
   },
 
   "email-signatures": {

@@ -360,7 +360,7 @@ export default function PricingPage() {
 
         <ClosingCta
           title="Start with a free card."
-          body="It takes about a minute. Upgrade whenever you need more."
+          body="Your card is live as soon as you save it. Upgrade whenever you need more."
           action={{ href: "/cards/new", label: "Create your free card" }}
         />
         </div>

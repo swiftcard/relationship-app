@@ -138,7 +138,7 @@ export default function ComparePage() {
 
           <ClosingCta
             title="Start with a free card."
-            body="Build it in a few minutes, share it today, and keep your old card until you're sure."
+            body="Make it free, share it as soon as it's saved, and keep your old card until you're sure."
             action={{ href: "/cards/new", label: "Create your free card" }}
           />
         </div>

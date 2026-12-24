@@ -247,7 +247,7 @@ export default function CardMiniBuilder({ linkedinEnabled = false }: { linkedinE
             Never add a min-height: with an aspect ratio it derives the WIDTH
             and pushes the box off a phone's edge. The content fits a 320px
             phone's 140×80 tile — the title wraps to two lines there and the
-            "60 seconds" line only shows from sm up. `relative overflow-hidden`
+            "No signup needed" line only shows from sm up. `relative overflow-hidden`
             clips the glare sweep. The button is outline-none, so keyboard
             focus shows here as a ring, like the templates' focus outline. */}
         <div
@@ -261,7 +261,7 @@ export default function CardMiniBuilder({ linkedinEnabled = false }: { linkedinE
           </span>
           <div className="min-w-0">
             <p className="text-slate-800 font-semibold text-[0.8125rem] sm:text-[0.9375rem] leading-tight text-balance">See how your card looks</p>
-            <p className="hidden sm:block text-slate-500 text-[0.75rem] leading-tight mt-1">60 seconds · no signup</p>
+            <p className="hidden sm:block text-slate-500 text-[0.75rem] leading-tight mt-1">No signup needed</p>
           </div>
         </div>
       </button>
