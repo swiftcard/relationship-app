@@ -263,6 +263,26 @@ describe("no doc sends a user to a page that does not exist", () => {
   });
 });
 
+// /compare/[slug] is one dynamic route, so the check above passes any
+// /compare/<anything>. Step 12a of the 2026-12 redesign took the Dot page down
+// (it redirects to /compare) and the sales chat kept offering
+// "dot-alternative" by name. Every rival page the knowledge base names must be
+// one the compare page actually builds.
+describe("compare pages named in the knowledge base exist", () => {
+  const src = readFileSync(join(process.cwd(), "src/app/compare/[slug]/page.tsx"), "utf8");
+  const built = new Set([...src.matchAll(/^\s{2}"([a-z0-9-]+-alternative)":\s*\{/gm)].map((m) => m[1]));
+  const named = [...new Set([...corpusText.matchAll(/\b([a-z0-9]+-alternative)\b/g)].map((m) => m[1]))];
+
+  it("reads the compare page's slugs (guards the matcher)", () => {
+    expect(built.size).toBeGreaterThanOrEqual(5);
+    expect(named.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it.each(named)("%s is a compare page", (slug) => {
+    expect(built.has(slug), `${slug} is named in the knowledge base but /compare/${slug} is not built`).toBe(true);
+  });
+});
+
 describe("relative paths stay off the marketing surface's user-facing text", () => {
   it("visitor docs address the site by name, not by bare path", () => {
     // A visitor may be reading the chat on any page; "/pricing" alone is
