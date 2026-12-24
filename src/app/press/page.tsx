@@ -145,7 +145,7 @@ export default function PressPage() {
           </Section>
 
           <Section id="screenshots" labelledBy="shots-title">
-            <SectionHeader id="shots-title" label="Assets" title="Screenshots" lede="The current App Store screenshots. Free to use in coverage of SwiftCard." />
+            <SectionHeader id="shots-title" label="Assets" title="Screenshots" lede="The current App Store screenshots. The names and numbers on them are sample data, not real accounts. Free to use in coverage of SwiftCard." />
             <ul className="mt-10 grid grid-cols-1 min-[390px]:grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
               {SCREENSHOTS.map((s) => (
                 <li key={s.file} className="flex flex-col gap-3">

@@ -121,6 +121,9 @@ for (const { name, Page, h1, order, cta } of PAGES) {
           if (name === "/press") {
             expect(m.words, at).toContain("Swift Card Inc.");
             expect(m.words, `${at}: the App Store date Apple gives`).toContain("September 2, 2026");
+            // The App Store screenshots carry made-up names and numbers (a
+            // dashboard showing 4,336 views); the page says so.
+            expect(m.words, `${at}: the screenshots' numbers are labelled sample data`).toMatch(/sample data/);
           }
         } finally {
           await page.close();
