@@ -120,7 +120,16 @@ export default function ContactPage() {
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-5">
+                  <form
+                    onSubmit={handleSubmit}
+                    // method="post" (owner, 2026-12-24): before hydration there
+                    // is no submit handler, and the HTML default without a
+                    // method is GET. The fields carry no name today, so nothing
+                    // would reach the URL, but a name added later for autofill
+                    // would put the visitor's email and message in it.
+                    method="post"
+                    className="space-y-5"
+                  >
                     <div>
                       <h2 className="mk-h3">Send us a message</h2>
                       <p className="mk-body mt-2">It goes to the SwiftCard inbox at {INBOX}.</p>
