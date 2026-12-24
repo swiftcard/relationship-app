@@ -138,23 +138,17 @@ export default function TemplateGallery({ linkedinEnabled = false }: { linkedinE
 
   return (
     <div className="grid lg:grid-cols-[0.82fr_1.18fr] gap-12 items-start">
-      {/* Phone — reflects the hovered template's live link experience */}
-      <div className="flex flex-col items-center gap-3 order-2 lg:order-1 lg:sticky lg:top-24">
-        <div className="flex items-center gap-1.5 text-slate-500 text-[0.75rem] font-medium">
-          <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M12 5v14M12 19l-4-4M12 19l4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          Scroll on phone to view
-        </div>
-        {/* One shared iPhone for the whole site — see components/PhoneFrame. */}
-        <PhoneFrame width={300} statusBar={false} screenStyle={{ height: 600, background: "#FAF7F2" }}>
-          <div className="absolute inset-0 overflow-y-auto rd-scrollbar-none">
-            <StatusBar width={phoneScreenWidth(300)} />
-            <LinkExperience key={activeT.id} id={activeT.id} Component={activeT.Component} data={activeT.data ?? CARD} />
-          </div>
-        </PhoneFrame>
-      </div>
-
+      {/* The tiles come first in the HTML because they come first on a phone.
+          They used to follow the phone in the source and be moved above it
+          with order-1, so a paint while the page was still loading showed
+          the phone high up, then pushed it down as each row of tiles
+          arrived: a 0.14 layout shift on /products/digital-cards, where this
+          gallery is the first picture (Lighthouse, 2026-12-24). On desktop
+          each column is pinned to its cell (col-start), not ordered: with
+          lg:order the tiles would sit in the narrow left column until the
+          phone arrived, be sized there by CardScaler, then jump right. */}
       {/* Template grid — every real template, name above each */}
-      <div className="order-1 lg:order-2">
+      <div className="lg:col-start-2 lg:row-start-1">
         {/* Sentence case, balanced: as a letter-spaced capitals eyebrow it
             wrapped to a lone "LIVE" on a phone (review pass, 2026-12-23). */}
         <p className="mb-5 text-[0.9375rem] font-semibold leading-snug text-slate-700 text-balance" data-reveal="fade">
@@ -214,6 +208,21 @@ export default function TemplateGallery({ linkedinEnabled = false }: { linkedinE
           <CardMiniBuilder linkedinEnabled={linkedinEnabled} />
         </div>
       </div>
+      {/* Phone — reflects the hovered template's live link experience */}
+      <div className="flex flex-col items-center gap-3 lg:col-start-1 lg:row-start-1 lg:sticky lg:top-24">
+        <div className="flex items-center gap-1.5 text-slate-500 text-[0.75rem] font-medium">
+          <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2}><path d="M12 5v14M12 19l-4-4M12 19l4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          Scroll on phone to view
+        </div>
+        {/* One shared iPhone for the whole site — see components/PhoneFrame. */}
+        <PhoneFrame width={300} statusBar={false} screenStyle={{ height: 600, background: "#FAF7F2" }}>
+          <div className="absolute inset-0 overflow-y-auto rd-scrollbar-none">
+            <StatusBar width={phoneScreenWidth(300)} />
+            <LinkExperience key={activeT.id} id={activeT.id} Component={activeT.Component} data={activeT.data ?? CARD} />
+          </div>
+        </PhoneFrame>
+      </div>
+
     </div>
   );
 }
