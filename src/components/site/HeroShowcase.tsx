@@ -95,7 +95,7 @@ const PERSONAS: Persona[] = [
     key: "realtor", job: "Realtor", Template: PhotoFirst, handle: "mayasellshomes",
     subtitle: "Realtor® · Harbor & Vine Realty", accent: "#6D28D9",
     bio: "Helping Bay Area families find home for 12 years. 200+ closings and counting.",
-    subject: "Re: 12 Harbor Lane, Saturday showing",
+    subject: "Re: 12 Example Lane, Saturday showing",
     message: "Saturday at 11 works. I'll meet you out front, and I'll bring the disclosures and the HOA packet.",
     data: p({
       name: "Maya Castillo", title: "Realtor®", company: "Harbor & Vine Realty",
@@ -106,7 +106,7 @@ const PERSONAS: Persona[] = [
     }),
     look: getLook("aurora"),
     socials: soc([["Instagram", "#"], ["LinkedIn", "#"], ["Facebook", "#"], ["YouTube", "#"]]),
-    featured: "Just listed · 12 Harbor Lane",
+    featured: "Just listed · 12 Example Lane",
     grid: ["Open houses", "What's my home worth?"],
     compact: "Book a private showing",
     signoff: "Talk soon,",

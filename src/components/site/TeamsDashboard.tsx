@@ -721,7 +721,7 @@ function CardBranding() {
   const [website, setWebsite] = useState(WEBSITE);
   const [phone, setPhone] = useState("(415) 555-0100");
   const [fax, setFax] = useState("(415) 555-0101");
-  const [address, setAddress] = useState({ street: "1200 Ocean Ave", unit: "", city: "San Francisco", state: "CA", zip: "94122" });
+  const [address, setAddress] = useState({ street: "123 Example Street", unit: "", city: "San Francisco", state: "CA", zip: "" });
   const [template, setTemplate] = useState<string>("classic-pro");
   const [design, setDesign] = useState<TemplateStyle>({});
   const [lockTemplate, setLockTemplate] = useState(true);

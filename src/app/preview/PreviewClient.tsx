@@ -75,7 +75,7 @@ const CARDS: DemoCard[] = [
     data: {
       name: "Alex Morgan", title: "Realtor®", company: "Coastline Realty",
       phone: "(415) 555-0188", email: "alex@coastline.example", website: "coastline.example",
-      address: "1200 Ocean Ave\nSan Francisco\nCA 94122", initials: "AM", photoUrl: null, logoUrl: null, customization: { accentColor: "#d97706" },
+      address: "123 Example Street\nSan Francisco, CA", initials: "AM", photoUrl: null, logoUrl: null, customization: { accentColor: "#d97706" },
     },
   },
 ];

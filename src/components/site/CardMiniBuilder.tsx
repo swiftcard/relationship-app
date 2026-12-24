@@ -161,7 +161,7 @@ export default function CardMiniBuilder({ linkedinEnabled = false }: { linkedinE
           <Field label="Phone" type="tel" placeholder="(555) 123-4567" value={sketch.phone} onChange={(e) => patch({ phone: e.target.value })} autoFocus />
           <Field label="Email" type="email" placeholder="alex@morganco.example" value={sketch.email} onChange={(e) => patch({ email: e.target.value })} />
           <Field label="Website" placeholder="morganco.example" value={sketch.website} onChange={(e) => patch({ website: e.target.value })} />
-          <Field label="Street address" placeholder="123 Main Street" value={sketch.street} onChange={(e) => patch({ street: e.target.value })} />
+          <Field label="Street address" placeholder="123 Example Street" value={sketch.street} onChange={(e) => patch({ street: e.target.value })} />
           <div className="grid grid-cols-3 gap-2">
             <Field label="City" placeholder="New York" value={sketch.city} onChange={(e) => patch({ city: e.target.value })} />
             <Field label="State" placeholder="NY" value={sketch.stateRegion} onChange={(e) => patch({ stateRegion: e.target.value })} />
