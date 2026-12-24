@@ -162,32 +162,9 @@
   background: radial-gradient(60% 54% at 50% -13%, rgba(77,168,245,.16), transparent 70%), #fff; }
 
 /* ── AI Card Designer showcase (/templates, components/site/AiDesignerShowcase) ─
-   Two panels with a quiet gradient edge — the same frame the in-app AI buttons
-   wear (sc-magic-frame in CustomCardDesigner), toned down for a light page.
-   Everything moving here is stilled under reduced motion. */
-.hp-ai-panel { position: relative; border-radius: 26px; padding: 1.5px; isolation: isolate;
-  background: linear-gradient(110deg, rgba(37,99,235,.55), rgba(124,58,237,.45), rgba(6,182,212,.5), rgba(37,99,235,.55));
-  background-size: 300% 300%; animation: hp-ai-border 8s ease-in-out infinite;
-  box-shadow: 0 30px 60px -36px rgba(29,63,184,.35); }
-.hp-ai-panel-in { background: #fff; border-radius: 24.5px; padding: 1.5rem; height: 100%; display: flex; flex-direction: column; }
-@media (min-width: 640px) { .hp-ai-panel-in { padding: 1.75rem; } }
-@keyframes hp-ai-border { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-.hp-ai-ico { flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff;
-  background: linear-gradient(135deg, #2563eb, #7c3aed); box-shadow: 0 10px 22px -10px rgba(99,102,241,.7); }
-
-/* The brief: one quiet row of what the owner gives the designer. */
-.hp-ai-brief { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
-.hp-ai-brief-item { display: inline-flex; align-items: center; gap: .5rem; font-size: .75rem; font-weight: 500; color: var(--hp-ink-3); white-space: nowrap; }
-.hp-ai-swatch { width: 22px; height: 22px; border-radius: 999px; box-shadow: 0 0 0 2px #fff; transition: background .6s cubic-bezier(.2,.7,.2,1); }
-.hp-ai-chip { display: inline-block; font-size: .75rem; font-weight: 600; padding: .2rem .6rem; border-radius: 999px; min-width: 4.4rem; text-align: center;
-  background: #fff; color: #1D3FB8; box-shadow: inset 0 0 0 1px rgba(37,99,235,.25); }
-.hp-ai-generate { display: inline-flex; align-items: center; gap: .35rem; font-size: .7rem; font-weight: 600; color: #fff; white-space: nowrap; margin-left: auto;
-  padding: .4rem .7rem; border-radius: 999px; background: linear-gradient(90deg, #2563eb, #7c3aed); box-shadow: 0 8px 18px -8px rgba(99,102,241,.7); }
-
-/* The stage the cards sit on: the homepage step stage's soft light. */
-.hp-ai-stage { border-radius: 18px; padding: 1.1rem;
-  background: radial-gradient(120% 90% at 50% 0%, rgba(77,168,245,.16), transparent 62%), var(--hp-soft); }
-@media (min-width: 640px) { .hp-ai-stage { padding: 1.5rem; } }
+   Since the 2026-12 redesign the showcase is plain paper (app/marketing.css,
+   .mk-ai-*). What stays here is the crossfade between the example cards and
+   the dots that pick one; the crossfade is stilled under reduced motion. */
 
 /* The three designs, stacked; one on top at a time. */
 .hp-ai-slide { opacity: 0; transform: scale(.965) translateY(8px);
@@ -198,37 +175,9 @@
    whose neighbours' areas overlapped (audit 2026-12-23). */
 .hp-ai-dot { position: relative; width: 24px; height: 24px; padding: 0; border-radius: 999px; background: none; }
 .hp-ai-dot::before { content: ""; position: absolute; left: 8px; top: 8px; width: 8px; height: 8px; border-radius: 999px; background: rgba(11,16,34,.18); transition: transform .3s, background .3s; }
-.hp-ai-dot[data-on]::before { background: var(--rd-aurora); transform: scale(1.35); }
-
-/* The uploaded card: a photo with a scan light passing over it. */
-.hp-ai-photo { position: relative; background: #fff; padding: 6px; border-radius: 14px; transform: rotate(-3deg);
-  box-shadow: 0 24px 40px -22px rgba(11,16,34,.45), 0 0 0 1px rgba(11,16,34,.06); overflow: hidden; }
-.hp-ai-scan { position: absolute; left: 0; right: 0; top: -30%; height: 30%; pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgba(77,168,245,.28) 50%, rgba(37,99,235,.55) 92%, transparent);
-  animation: hp-ai-scan 3.2s cubic-bezier(.45,0,.35,1) infinite; }
-@keyframes hp-ai-scan { 0% { top: -30%; } 70%, 100% { top: 105%; } }
-.hp-ai-file { position: absolute; left: 0; bottom: -10px; display: inline-flex; align-items: center; gap: .3rem;
-  font-size: .6875rem; font-weight: 600; color: #3B4256; background: #fff; padding: .25rem .55rem; border-radius: 999px;
-  box-shadow: 0 8px 20px -10px rgba(11,16,34,.4), 0 0 0 1px rgba(11,16,34,.08); }
-.hp-ai-file-you { left: auto; right: 8px; color: #fff; background: var(--rd-aurora); box-shadow: 0 8px 20px -10px rgba(29,63,184,.6); }
-.hp-ai-arrow { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: #fff;
-  box-shadow: 0 10px 24px -12px rgba(29,63,184,.5), 0 0 0 1px rgba(37,99,235,.18); }
-.hp-ai-arrow-spark { position: absolute; top: -5px; right: -4px; color: #7c3aed; animation: hp-twinkle 3.4s ease-in-out infinite; opacity: 0; }
-
-/* The four steps: compact tiles under the track. */
-.hp-track-4 .hp-track-line { left: 12.5%; right: 12.5%; }
-.hp-track-4 > div:nth-child(5) .hp-node::after { animation-delay: 1.95s; }
-.hp-ai-step { background: #fff; border: 1px solid var(--hp-line); border-radius: 20px; padding: 1.15rem 1.15rem 1.3rem;
-  transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
-.hp-ai-step:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -30px rgba(29,63,184,.3); }
-/* On desktop the track carries the numbers (same rule as .hp-step; unlayered
-   home.css outranks a Tailwind md:hidden, so it is repeated here). */
-@media (min-width: 768px) { .hp-ai-step .hp-step-num { display: none; } }
+.hp-ai-dot[data-on]::before { background: #14359F; transform: scale(1.35); }
 
 @media (prefers-reduced-motion: reduce) {
-  .hp-ai-panel, .hp-ai-scan, .hp-ai-arrow-spark { animation: none !important; }
-  .hp-ai-scan { display: none; }
-  .hp-ai-arrow-spark { opacity: .6; }
   .hp-ai-slide { transition: none; }
 }
 

@@ -28,9 +28,17 @@ describe("P-04: the hero glow is a background, not a growing box", () => {
     expect(rule).toContain("overflow: hidden");
   });
 
-  it("the /templates headline has room for its fallback font on one line", () => {
+  it("the /templates headline cannot change lines when its font arrives", () => {
+    // Since the 2026-12 redesign (step 12) the headline is the paper h1
+    // (SectionHeader as="h1" → .mk-display), set in Geist. next/font gives
+    // Geist a fallback with matched metrics, so the line it wraps on is the
+    // same before and after the font loads: the Bricolage swap that caused
+    // P-04, and the -mx-6 room that worked around it, are both gone.
     const src = read("src/components/site/AiDesignerShowcase.tsx");
-    expect(src).toContain('className="rd-h2 text-[clamp(2.2rem,5vw,3.6rem)] text-slate-900 mt-4 lg:-mx-6"');
+    expect(src).toMatch(/<SectionHeader\s+as="h1"\s+id="ai-designer-heading"/);
+    expect(src).not.toMatch(/rd-h2|rd-display/);
+    expect(read("src/app/layout.tsx")).toMatch(/const geist = Geist\(\{ subsets: \["latin"\], variable: "--font-geist-sans" \}\)/);
+    expect(read("src/app/layout.tsx")).not.toMatch(/adjustFontFallback:\s*false/);
   });
 });
 
