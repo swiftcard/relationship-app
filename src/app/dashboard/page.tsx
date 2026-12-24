@@ -1157,7 +1157,7 @@ export default async function DashboardPage({
               feature="leads-cap"
               nativeCopy={
                 lockedCount > 0
-                  ? `Pro feature — ${lockedCount} new leads are locked this month. Unlimited leads are only available on the Pro plan`
+                  ? `Pro feature — ${lockedCount} new leads are locked this month. Pro has no monthly limit on new leads`
                   : LEADS_CAP_NATIVE_COPY
               }
               // Native: the notice with Apple's subscribe button (PlanNotice)
@@ -1173,7 +1173,7 @@ export default async function DashboardPage({
                       tier="pro"
                       copy={
                         lockedCount > 0
-                          ? `Pro feature — ${lockedCount} new leads are locked this month. Unlimited leads are only available on the Pro plan`
+                          ? `Pro feature — ${lockedCount} new leads are locked this month. Pro has no monthly limit on new leads`
                           : LEADS_CAP_NATIVE_COPY
                       }
                     />
@@ -1196,7 +1196,7 @@ export default async function DashboardPage({
                       {lockedCount > 0
                         ? `${lockedCount} new lead${lockedCount === 1 ? " is" : "s are"} locked this month. Upgrade to Pro to unlock ${lockedCount === 1 ? "it" : "them"} — and never miss the next one.`
                         : atLimit
-                          ? `You've used your ${FREE_LIMIT} free leads this month. Upgrade to Pro for unlimited.`
+                          ? `You've used your ${FREE_LIMIT} free leads this month. Upgrade to Pro for no monthly limit.`
                           : `${monthlyLeadsUsed}/${FREE_LIMIT} free leads used this month`}
                     </p>
                   </div>

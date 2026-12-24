@@ -323,11 +323,11 @@ export default async function ContactsPage({
         <div className="max-w-6xl mx-auto w-full px-6 pt-4">
           <PlanGate
             feature="leads-locked"
-            nativeCopy={`Pro feature — ${lockedCount} new leads are locked this month. Unlimited leads are only available on the Pro plan`}
+            nativeCopy={`Pro feature — ${lockedCount} new leads are locked this month. Pro has no monthly limit on new leads`}
             nativeContent={
               <PlanNotice
                 tier="pro"
-                copy={`Pro feature — ${lockedCount} new leads are locked this month. Unlimited leads are only available on the Pro plan`}
+                copy={`Pro feature — ${lockedCount} new leads are locked this month. Pro has no monthly limit on new leads`}
               />
             }
           >

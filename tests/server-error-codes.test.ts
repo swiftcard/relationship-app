@@ -25,7 +25,7 @@ const CONTRACTS: Contract[] = [
   {
     file: "src/app/api/leads/manual/route.ts",
     code: "LEAD_LIMIT_REACHED",
-    messageParts: ["free leads this month. Upgrade to Pro to add unlimited contacts."],
+    messageParts: ["free leads this month. Upgrade to Pro for no monthly limit on contacts."],
   },
   {
     file: "src/app/api/cards/route.ts",
@@ -59,7 +59,7 @@ const CONTRACTS: Contract[] = [
   {
     file: "src/app/api/scanner/route.ts",
     code: "SCANNER_PRO_ONLY",
-    messageParts: ["Scanning business cards is a Pro feature. Upgrade to scan unlimited cards."],
+    messageParts: ["Scanning business cards is a Pro feature. Upgrade to Pro to start scanning."],
   },
   {
     file: "src/app/api/settings/zapier/route.ts",

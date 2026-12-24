@@ -48,9 +48,9 @@ export default function UpgradeButton({ variant = "banner", placement = "unknown
             </svg>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-white font-semibold text-sm">Unlock unlimited leads</p>
+            <p className="text-white font-semibold text-sm">Unlock your new leads</p>
             <p className="text-blue-300 text-xs mt-0.5 leading-relaxed">
-              You&apos;ve hit the free limit. Go Pro for {PRO_PRICE} — unlimited leads, analytics, no branding.
+              You&apos;ve hit the free limit. Go Pro for {PRO_PRICE} — no monthly limit on leads, analytics, no branding.
             </p>
           </div>
         </div>

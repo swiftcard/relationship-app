@@ -17,6 +17,13 @@ import { OUTBOUND_DAILY_CAP } from "@/lib/outbound-cap";
 //
 // Covers the marketing pages, their shared pieces, the plan cards' copy and
 // the knowledge base the website's sales chat answers from.
+//
+// Owner, 2026-12-24: the app itself too, wording only. The billing screen,
+// the iOS paywall, the scanner's message, the contacts page (and the
+// dashboard, which shows the same notice), the upgrade button and the
+// contact-limit message all said "unlimited" for contacts, leads, the
+// scanner or Pro as a whole. The app screens that say "unlimited cards" or
+// "unlimited links", which is true, are listed here so they stay that way.
 
 const PAGES = [
   "src/app/page.tsx",
@@ -37,8 +44,26 @@ const PAGES = [
   "src/components/PlanCards.tsx",
   "src/components/PlanTierCards.tsx",
 ];
+const APP = [
+  "src/components/BillingManager.tsx",
+  "src/components/NativePaywall.tsx",
+  "src/app/api/scanner/route.ts",
+  "src/app/contacts/page.tsx",
+  "src/app/dashboard/page.tsx",
+  "src/components/UpgradeButton.tsx",
+  "src/lib/plan.ts",
+  "src/app/api/leads/manual/route.ts",
+  // Say "unlimited cards" or "unlimited links", which is true.
+  "src/app/api/cards/route.ts",
+  "src/app/api/drafts/claim/route.ts",
+  "src/components/AddCardButton.tsx",
+  "src/components/ProRequiredDialog.tsx",
+  "src/components/ProfileForm.tsx",
+  "src/lib/retention.ts",
+  "src/lib/tour-steps.ts",
+];
 const dir = (d: string) => readdirSync(d).filter((f) => /\.(ts|tsx)$/.test(f)).map((f) => join(d, f));
-const FILES = [...PAGES, ...dir("src/components/site"), ...dir("src/lib/knowledge/docs")];
+const FILES = [...PAGES, ...APP, ...dir("src/components/site"), ...dir("src/lib/knowledge/docs")];
 
 const OVERCLAIMS: [RegExp, string][] = [
   [/\bunlimited\s+on\s+pro\b/i, "Pro as a whole"],
@@ -48,6 +73,8 @@ const OVERCLAIMS: [RegExp, string][] = [
   [/\bunlimited\s+(?:cards\s+and\s+)?(?:new\s+)?(?:contacts|leads)\b/i, "contacts (120 an hour per card)"],
   [/\bunlimited\s+(?:sends?|sending|texts?|emails?|messages?|follow-?ups?|scans?|scanning|ai\b|drafts?)/i, "sending, the scanner or AI"],
   [/\bscan\s+unlimited\b/i, "the scanner (hourly limit)"],
+  // "Upgrade to Pro for unlimited." names nothing, so it reads as everything.
+  [/\bfor\s+unlimited\s*[.!?]/i, "Pro as a whole"],
 ];
 
 // Comments may describe the rule (this file's own reasons, for one), so only

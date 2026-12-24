@@ -104,7 +104,7 @@ const SITES: Site[] = [
     web: ["Export CSV", "more contacts are waiting for you"],
     native: [
       "Pro feature — Exporting contacts is only available on the Pro plan",
-      "new leads are locked this month. Unlimited leads are only available on the Pro plan",
+      "new leads are locked this month. Pro has no monthly limit on new leads",
     ],
   },
   {

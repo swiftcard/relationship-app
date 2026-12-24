@@ -17,7 +17,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 describe("F-DASH-01: the app's cap notice reads the plan", () => {
   it("the native copy is built from FREE_LEADS_PER_MONTH, with the words the app has always shown", () => {
     expect(LEADS_CAP_NATIVE_COPY).toBe(
-      `Pro feature — You've used your ${PLAN_LIMITS.FREE_LEADS_PER_MONTH} free leads this month. Unlimited leads are only available on the Pro plan`,
+      `Pro feature — You've used your ${PLAN_LIMITS.FREE_LEADS_PER_MONTH} free leads this month. Pro has no monthly limit on new leads`,
     );
     expect(read("src/lib/plan.ts")).toContain("${PLAN_LIMITS.FREE_LEADS_PER_MONTH} free leads this month");
   });
