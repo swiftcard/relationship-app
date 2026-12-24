@@ -90,7 +90,8 @@ describe("rate-us surfaces are hidden from Android browsers", () => {
     ["src/components/RateUsBanner.tsx", /<div className="sc-apple-only /],
     ["src/components/RateUsCard.tsx", /<div className="sc-apple-only /],
     ["src/app/settings/flows/page.tsx", /<div className="sc-apple-only [^"]*">\s*<div className="min-w-0">\s*<p[^>]*>Rate SwiftCard</],
-    ["src/components/site/AppStoreReviews.tsx", /<div className="sc-apple-only hp-card/],
+    // On paper since the 2026-12 redesign: the panel is .mk-panel, same surface.
+    ["src/components/site/AppStoreReviews.tsx", /<div className="sc-apple-only mk-panel/],
   ])("%s carries the class on the whole surface", (file, re) => {
     expect(code(file)).toMatch(re);
   });

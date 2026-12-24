@@ -149,7 +149,9 @@ const GUARDS: Guard[] = [
   // Product pages (2026-12 redesign): one quiet "Compare plans" link under the
   // questions, a paper TextLink in a paragraph, still inside NativeHidden.
   { file: "src/app/products/[slug]/page.tsx", patterns: [/<NativeHidden>(?:<p[^>]*>)?<(?:Text)?Link href="\/pricing"/] },
-  { file: "src/app/testimonials/page.tsx", patterns: [/<NativeHidden><Link href="\/pricing"/] },
+  // Why SwiftCard (2026-12 redesign): "See pricing" is the closing CTA's paper
+  // secondary button, still inside NativeHidden.
+  { file: "src/app/testimonials/page.tsx", patterns: [/<NativeHidden><(?:Button)?Link href="\/pricing"/] },
   // The cream pages (legal, company, blog, /compare, the SEO landing pages) no
   // longer each hand-roll their footer — SiteFooterMini is the one copy, so its
   // Pricing link is the one that has to stay gated. /compare keeps its own
