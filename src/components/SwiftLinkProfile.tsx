@@ -219,6 +219,7 @@ export default function SwiftLinkProfile({
   // the live page and in a phone that scrolls on its own (scrollHost). Not in
   // a static preview: there's no scroll there, so they would just sit still.
   const live = !embedded || scrollHost === "phone";
+  const NameTag = embedded ? "p" : "h1";
   const sheetRef = useRef<HTMLDivElement>(null);
 
   // Mini header fades in once the hero scrolls out from under it. Shorter
@@ -837,7 +838,14 @@ export default function SwiftLinkProfile({
               wraps, rather than drifting to the vertical middle of a two-line
               block. */}
           <div className="flex items-start justify-center gap-1.5 px-2">
-            <h1
+            <NameTag
+              // On the real page the name is the page's one h1. Embedded, the
+              // profile is a picture of someone's page inside another page (the
+              // designer's preview in the app, the marketing site's demo phones),
+              // and that page has its own h1: a second one there split the outline
+              // (/products/swiftlinks had two, SEO audit 2026-12). data-sl-name is
+              // how tests find the name either way.
+              data-sl-name=""
               // The name WRAPS; it is never truncated. This used to be
               // "overflow-hidden whitespace-nowrap text-ellipsis", so a long
               // name was cut off with an ellipsis — the page is someone's
@@ -854,7 +862,7 @@ export default function SwiftLinkProfile({
               style={{ fontSize: 32, letterSpacing: "0.25px", lineHeight: 1.15, color: textColor }}
             >
               {name}
-            </h1>
+            </NameTag>
             {/* shrink-0: the badge must keep its size and let the name take the
                 remaining width, otherwise the flex row squeezes the badge. */}
             {verified && <span className="shrink-0 mt-1.5"><VerifiedBadge /></span>}

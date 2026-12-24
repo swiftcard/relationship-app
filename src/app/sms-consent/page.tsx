@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "SMS Consent Overview | SwiftCard",
   description:
     "How people opt in to receive text messages on SwiftCard: where the consent disclosure appears, the exact wording shown, and how opt-out works.",
+  alternates: { canonical: "/sms-consent" },
 };
 
 const LAST_UPDATED = "August 12, 2026";

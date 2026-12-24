@@ -95,7 +95,7 @@ async function mount(browser: Browser, opts: Mount): Promise<Page> {
     if (o.serverHtmlOnly) w.renderStatic(props);
     else w.mount(props);
   }, { ...opts, links: LINKS, photoUrl: opts.photoUrl === undefined ? TWO_TONE : opts.photoUrl });
-  await page.waitForSelector("h1");
+  await page.waitForSelector("[data-sl-name]"); // the name: h1 on the live page, p in the editor preview
   return page;
 }
 
@@ -188,7 +188,7 @@ describe.each(engines)("Swift Links pinned header photo (%s)", (_name, engine) =
     const sheet = await page.evaluate(() => getComputedStyle(document.querySelector(".sc-sl-sheet")!).backgroundColor);
     // #6E4628 is a dark brown: kept as-is, with white text over it.
     expect(sheet).toBe("rgb(110, 70, 40)");
-    const name = await page.evaluate(() => getComputedStyle(document.querySelector("h1")!).color);
+    const name = await page.evaluate(() => getComputedStyle(document.querySelector("[data-sl-name]")!).color);
     expect(name).toBe("rgb(255, 255, 255)");
     await page.close();
   });

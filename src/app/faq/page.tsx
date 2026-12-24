@@ -47,7 +47,7 @@ const OFFICE_SEAT = usd(PLAN_PRICES.OFFICE_MONTHLY_PER_SEAT_CENTS);
 export const metadata: Metadata = {
   title: "SwiftCard FAQ: Android, Pricing, NFC, Follow-Up and More",
   description:
-    "Straight answers about SwiftCard: does it work on Android, is it free, do recipients need an app, how lead capture and automatic follow-up work, and what Pro adds.",
+    "Straight answers about SwiftCard: does it work on Android, is it free, do recipients need an app, how lead capture and follow-up work, and what Pro adds.",
   alternates: { canonical: `${APP_URL}/faq` },
   ...marketingShare({
     title: "SwiftCard: frequently asked questions",

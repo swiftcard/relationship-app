@@ -19,7 +19,7 @@ const DESCRIPTION =
   "How SwiftCard compares to Linktree, Popl and Blinq on plans and prices, from each company's own site, checked December 2026.";
 
 export const metadata: Metadata = {
-  title: "SwiftCard vs Linktree, Popl & Blinq | Digital Business Card Comparison",
+  title: "Compare SwiftCard with Linktree, Popl, Blinq and More | SwiftCard",
   alternates: { canonical: "/compare" },
   description: DESCRIPTION,
   ...marketingShare({ title: "SwiftCard vs Linktree, Popl and Blinq", description: DESCRIPTION, path: "/compare" }),

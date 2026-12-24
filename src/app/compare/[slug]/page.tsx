@@ -111,7 +111,7 @@ const OFFICE_ANSWER = `Yes. SwiftCard Office gives every teammate a card in your
 const COMPETITORS: Record<string, Competitor> = {
   "linktree-alternative": {
     name: "Linktree",
-    metaTitle: "Linktree Alternative: Link-in-Bio Page + Digital Business Card",
+    metaTitle: "Linktree Alternative With a Digital Business Card",
     metaDesc: "SwiftCard is a link-in-bio page and a digital business card in one: visitors can save your contact and send you theirs. Free to start.",
     heroSub: "Linktree is a link-in-bio page. SwiftCard gives you one too, called Swift Links, with a digital business card behind it that people save to their phone and a Connect button that sends you their details.",
     sources: ["linktr.ee/s/pricing", "linktr.ee/s/features"],
@@ -147,8 +147,8 @@ const COMPETITORS: Record<string, Competitor> = {
   },
   "popl-alternative": {
     name: "Popl",
-    metaTitle: "Popl Alternative: A Digital Business Card With Email and Text Follow-Up",
-    metaDesc: "SwiftCard is a free digital business card with a contacts list and follow-up by email and text. Compare it with Popl, from each company's own site, checked December 2026.",
+    metaTitle: "Popl Alternative: Digital Business Card + Follow-Up",
+    metaDesc: "SwiftCard is a free digital business card with a contacts list and follow-up you switch on. Compare it with Popl, from each site, checked December 2026.",
     heroSub: "Popl's site focuses on capturing leads at events for teams, with team pricing quoted by its sales team. SwiftCard is self-serve: start free on your own, and switch on email or text follow-up for anyone you meet.",
     sources: ["popl.co/pricing", "popl.co", "popl.co/pages/event-lead-capture"],
     facts: [
@@ -183,7 +183,7 @@ const COMPETITORS: Record<string, Competitor> = {
   },
   "blinq-alternative": {
     name: "Blinq",
-    metaTitle: "Blinq Alternative: SwiftCard vs Blinq on Price and Features",
+    metaTitle: "Blinq Alternative: SwiftCard vs Blinq, Compared",
     metaDesc: "SwiftCard vs Blinq: both start free. Compare paid plans, team pricing and features, from each company's own site, checked December 2026.",
     heroSub: "Blinq and SwiftCard both make a digital business card that people save in one tap and answer by sending their details back. SwiftCard also gives you a links page for your social bios, and follow-up emails or texts you can switch on for each contact.",
     sources: ["blinq.me/pricing", "blinq.me"],
@@ -215,8 +215,8 @@ const COMPETITORS: Record<string, Competitor> = {
   },
   "hihello-alternative": {
     name: "HiHello",
-    metaTitle: "HiHello Alternative: SwiftCard vs HiHello on Price and Features",
-    metaDesc: "SwiftCard vs HiHello: both start free and both make email signatures. Compare cards, paid plans and team pricing, from each company's own site, checked December 2026.",
+    metaTitle: "HiHello Alternative: SwiftCard vs HiHello, Compared",
+    metaDesc: "SwiftCard vs HiHello: both start free and both make email signatures. Compare cards, plans and team pricing from each site, checked December 2026.",
     heroSub: "HiHello and SwiftCard both make digital cards and email signatures, and both let the person you meet send their details back. SwiftCard also gives you a links page for your social bios, and follow-up emails or texts you can switch on for each contact.",
     sources: ["hihello.com/pricing", "hihello.com/features/lead-capture"],
     facts: [
@@ -283,8 +283,8 @@ const COMPETITORS: Record<string, Competitor> = {
   },
   "linq-alternative": {
     name: "Linq",
-    metaTitle: "Linq Alternative: Linq No Longer Sells Digital Business Cards",
-    metaDesc: "Linq's site says it no longer sells digital business cards or NFC cards (checked December 2026). SwiftCard is a free digital business card you can move to today.",
+    metaTitle: "Linq Alternative: Linq No Longer Sells Business Cards",
+    metaDesc: "Linq's site says it no longer sells digital business cards or NFC cards (checked December 2026). SwiftCard is a free digital business card to move to.",
     heroSub: "Linq's own site now says it no longer sells digital business cards, NFC cards or its Linq One team plans. If you need somewhere to rebuild your card, SwiftCard is free to start.",
     sources: ["linqapp.com/s/business-cards"],
     facts: [

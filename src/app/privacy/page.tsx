@@ -9,6 +9,7 @@ import "@/app/home.css";
 export const metadata: Metadata = {
   title: "Privacy Policy | SwiftCard",
   description: "How SwiftCard collects, uses, and protects your information.",
+  alternates: { canonical: "/privacy" },
 };
 
 // Plain-language privacy policy reflecting what the product actually does.

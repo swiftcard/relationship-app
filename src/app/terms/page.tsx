@@ -10,6 +10,7 @@ import NativeOnly from "@/components/NativeOnly";
 export const metadata: Metadata = {
   title: "Terms of Service | SwiftCard",
   description: "The terms that govern your use of SwiftCard.",
+  alternates: { canonical: "/terms" },
 };
 
 // Plain-language terms of service reflecting how the product actually works.

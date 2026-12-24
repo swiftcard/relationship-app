@@ -98,7 +98,7 @@ async function mount(opts: { embedded?: boolean; width?: number } = {}): Promise
   );
   await page.goto("https://swiftcard.me/links/alex-morgan");
   await page.evaluate((embedded) => (window as never as { mount: (e: boolean) => void }).mount(!!embedded), opts.embedded);
-  await page.waitForSelector("h1");
+  await page.waitForSelector("[data-sl-name]"); // the name: h1 on the live page, p in the editor preview
   return page;
 }
 

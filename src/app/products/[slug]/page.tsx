@@ -411,7 +411,7 @@ const PRODUCTS: Record<string, Product> = {
     label: "Integrations",
     title: "Contacts shouldn't sit in a dashboard nobody opens.",
     metaTitle: "Digital Business Card CRM Integrations",
-    metaDesc: `Connect SwiftCard to ${integrationNames()}. Every lead you capture flows into the tools you already use, in real time.`,
+    metaDesc: `Connect SwiftCard to ${integrationNames()}. On Pro, new contacts go to the tools you use.`,
     lede: `The moment someone shares their details, SwiftCard can send them to ${CRM_LIST}, to other apps through Zapier, or into a spreadsheet you download. Integrations are on Pro.`,
     demo: (
       <Shown sample="Sample contact">

@@ -98,7 +98,7 @@ describe("Swift Links page background", () => {
 
         // The content sheet is the element carrying the name — its own
         // background is what would cover the media.
-        const name = sheet.querySelector("h1") as HTMLElement | null;
+        const name = sheet.querySelector("[data-sl-name]") as HTMLElement | null; // the name: h1 on the page, p when embedded
         const sheetContent = name?.closest("div[class*='pb-9']") as HTMLElement | null;
         const row = sheet.querySelector("a[href^='https://example.com']") as HTMLElement | null;
 

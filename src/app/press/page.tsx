@@ -34,7 +34,7 @@ import { APP_STORE_URL } from "@/lib/app-store";
 // the marketing site (see marketing-site-static).
 
 const DESCRIPTION =
-  "Press information about SwiftCard, a digital business card from Swift Card Inc.: company facts, a product overview, the logo and screenshots, and how to reach the company.";
+  "The SwiftCard press kit: company facts about Swift Card Inc., a product overview, the logo, App Store screenshots and how to reach the company.";
 
 export const metadata: Metadata = {
   title: "Press & Media Kit | SwiftCard",
