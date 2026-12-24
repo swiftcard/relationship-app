@@ -234,7 +234,7 @@
      White panels on paper with one hairline; the example cards sit on the
      deeper cream. The "photo" of someone else's card is tilted and outlined
      rather than lifted: the one shadow stays on the product frames. */
-  .mk .mk-ai-panel { display: flex; flex-direction: column; height: 100%; padding: 24px; background: var(--mk-white); border: 1px solid var(--mk-line); border-radius: var(--mk-radius-lg); }
+  .mk .mk-ai-panel, .mk .mk-panel { display: flex; flex-direction: column; height: 100%; padding: 24px; background: var(--mk-white); border: 1px solid var(--mk-line); border-radius: var(--mk-radius-lg); }
   .mk .mk-ai-brief { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
   .mk .mk-ai-brief-item { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.4; color: var(--mk-ink-3); white-space: nowrap; }
   .mk .mk-ai-swatch { width: 22px; height: 22px; border-radius: 999px; box-shadow: 0 0 0 2px var(--mk-white); }
@@ -258,6 +258,16 @@
 
   /* The bar that appears once a template is chosen: paper glass over the page. */
   .mk .mk-applybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 16px 20px max(16px, env(safe-area-inset-bottom)); background: rgba(250, 247, 242, 0.94); -webkit-backdrop-filter: saturate(1.2) blur(12px); backdrop-filter: saturate(1.2) blur(12px); border-top: 1px solid var(--mk-line); }
+
+  /* ── A form on paper (/contact) ───────────────────────────────────────────
+     16px text in the fields, so an iPhone doesn't zoom in on focus; a
+     hairline that turns blue with a flat ring on focus. */
+  .mk .mk-field-label { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--mk-ink); }
+  .mk .mk-field { display: block; width: 100%; padding: 12px 14px; border: 1px solid var(--mk-line-strong); border-radius: 12px; background: var(--mk-white); font: inherit; font-size: 16px; line-height: 1.45; color: var(--mk-ink); outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  .mk .mk-field::placeholder { color: var(--mk-ink-3); }
+  .mk .mk-field:focus { border-color: var(--mk-blue); box-shadow: 0 0 0 3px rgba(20, 53, 159, 0.18); }
+  .mk .mk-field-select { appearance: none; padding-right: 40px; background-repeat: no-repeat; background-position: right 14px center; background-size: 12px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23334155' stroke-width='1.7'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .mk .mk-field-error { margin: 0; padding: 10px 14px; border: 1px solid #FECACA; border-radius: 12px; background: #FEF2F2; font-size: 15px; line-height: 1.45; color: #B91C1C; }
 
   /* ── SwiftCard next to another company (/compare) ─────────────────────────
      Words, not ticks: each cell says what that company's own site lists, so

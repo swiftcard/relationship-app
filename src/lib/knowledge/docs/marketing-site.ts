@@ -142,9 +142,9 @@ export const marketingDocs = defineDocs([
       "support", "contact you", "get help from a person", "phone number", "call you",
     ],
     answer:
-      "Use the contact form at swiftcard.me/contact — pick what it's about, and a real person replies by email, usually within one business day. There's no support phone line.",
+      "Use the contact form at swiftcard.me/contact (pick what it's about), or email hello@swiftcard.me. Someone on the team replies by email. There's no support phone line, and the site doesn't promise a reply time.",
     detail:
-      "The form asks for your name, email, a topic (General question, Help with my account, Teams & Offices, and so on) and your message. It replies to the email address entered, so a typo there means a lost reply. The team is in New York and answers on weekdays, US Eastern.",
+      "The form asks for your name, email, a topic (General question, Help with my account, Teams & Offices, and so on) and your message. It replies to the email address entered, so a typo there means a lost reply. The company is Swift Card Inc., in New York; there is no street address, phone number or personal contact on the site, on purpose.",
   },
   {
     id: "teams-and-offices-visitor",
