@@ -62,6 +62,22 @@ describe("it knows the market", () => {
     expect(brief).toMatch(/Never state a competitor's price/);
     for (const c of COMPETITORS.filter((x) => x.compare)) expect(INTERNAL_LINKS.map((l) => l.href)).toContain(c.compare);
   });
+
+  // Owner, 2026-12-24 (website redesign merge review): the brief still linked
+  // /compare/dot-alternative, which was taken down and redirects to /compare,
+  // and still called Linq "an established digital card company" after Linq
+  // stopped selling cards. A post written from it would have said both.
+  it("links only compare pages that exist, and doesn't sell Linq as a card company", () => {
+    const page = read("src/app/compare/[slug]/page.tsx");
+    const built = new Set([...page.matchAll(/^\s{2}"([a-z0-9-]+-alternative)":\s*\{/gm)].map((m) => `/compare/${m[1]}`));
+    expect(built.size).toBeGreaterThanOrEqual(5);
+    for (const c of COMPETITORS.filter((x) => x.compare)) expect(built.has(c.compare!), `${c.name}: ${c.compare}`).toBe(true);
+    const brief = marketBrief();
+    expect(brief).not.toContain("dot-alternative");
+    const linq = COMPETITORS.find((c) => c.name === "Linq")!;
+    expect(linq.what).toMatch(/no longer sells digital business cards/);
+    expect(linq.what).not.toMatch(/established digital card company|hardware line/);
+  });
 });
 
 describe("no hyphens, done in code", () => {
