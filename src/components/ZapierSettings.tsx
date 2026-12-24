@@ -128,7 +128,7 @@ export default function ZapierSettings({
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-white font-semibold text-sm">Zapier Webhook</p>
-          <p className="text-gray-500 text-xs">For anything not listed above — send leads to 6,000+ apps</p>
+          <p className="text-gray-500 text-xs">For anything not listed above — send leads to thousands of other apps</p>
         </div>
         {/* A saved webhook can always be removed — on any plan. Only adding
             one is Pro. */}
