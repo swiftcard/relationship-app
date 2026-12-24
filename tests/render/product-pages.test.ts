@@ -87,6 +87,10 @@ function measure() {
 }
 
 describe("every product page is the one template", () => {
+  it("Teams says who it is for (owner, 2026-12-24)", () => {
+    expect(html.teams).toContain("Built for brokerages, home-service companies and sales teams.");
+  });
+
   it("there are nine", () => {
     expect(SLUGS.sort()).toEqual(["analytics", "digital-cards", "email-signatures", "integrations", "lead-capture", "swiftlinks", "teams", "wallet", "watch"]);
   });

@@ -300,7 +300,7 @@ const PRODUCTS: Record<string, Product> = {
     title: "When someone leaves, their contacts shouldn't leave with them.",
     metaTitle: "Digital Business Cards for Teams & Offices",
     metaDesc: "Issue digital business cards to your whole team, keep every lead in one CRM, and sync to the tools you use. Shared templates, seats and team analytics.",
-    lede: "Office puts your whole team on matching cards. Set the logo, company details and design once, invite people by email, and every contact your team collects lands in one list that stays when someone leaves.",
+    lede: "Office puts your whole team on matching cards. Set the logo, company details and design once, invite people by email, and every contact your team collects lands in one list that stays when someone leaves. Built for brokerages, home-service companies and sales teams.",
     demo: <Shown sample="Sample team" className="w-full"><TeamsDashboard /></Shown>,
     wide: true,
     specifics: {
